@@ -8,7 +8,7 @@ description: Ligar o motor comportamental em sombra, promover regras a alerta, d
 
 O motor comportamental reconhece **sequências** de ações suspeitas num host, e não um evento isolado. Exemplo: um arquivo baixado, tornado executável e executado em seguida. Cada regra tem um identificador (`OEDR-BHV-0152`, por exemplo), uma versão, uma gravidade e uma confiança. As regras vêm num pacote assinado, junto com o agente.
 
-O motor roda no próprio host, no sensor do agente Linux. O agente Windows também traz o motor, mas está em pré-release (veja [Agente Windows](../instalacao/agente-windows.md)).
+O motor roda no próprio host, no sensor do agente Linux. O agente Windows também traz o motor, mas está em pré-release (veja [Agente Windows](instalacao/agente-windows.md)).
 
 :::info[Nada liga sozinho]
 O motor vem **desligado** em toda política. Cada etapa abaixo é uma decisão sua, tomada por política, e começa por um grupo piloto.
@@ -20,7 +20,7 @@ O motor vem **desligado** em toda política. Cada etapa abaixo é uma decisão s
 |---|---|---|
 | **Desligado** (padrão) | Nada é avaliado. | Nada. |
 | **Sombra** | O motor avalia todas as regras e relata cada sequência que fecha. Não alerta e não faz nada no host. | Observações no dispositivo, para medir o ruído de cada regra. |
-| **Alerta** | Só as regras que você promoveu, cada uma numa versão. As demais continuam em sombra. | Detecções em **Detecções**, com a cadeia de eventos ([Alertas](./alertas.md#alerta-comportamental)). |
+| **Alerta** | Só as regras que você promoveu, cada uma numa versão. As demais continuam em sombra. | Detecções em **Detecções**, com a cadeia de eventos ([Alertas](operacao/alertas.md#alerta-comportamental)). |
 | **Resposta automática** | Encerrar o processo, só para regras em alerta com permissão. **Nesta versão nenhuma ação é executada** (veja [abaixo](#4-resposta-automática)). | Contadores de propostas e recusas por dispositivo. |
 
 ## 1. Ligar a sombra num grupo piloto
@@ -120,6 +120,6 @@ O cartão **Estado da resposta por dispositivo**, abaixo do formulário, mostra 
 
 ## Limites desta versão
 
-- Em kernels antigos parte das regras não dispara, porque o sensor não recebe os eventos de que elas dependem. Veja as restrições de cada sistema em [Requisitos dos endpoints](../requisitos/endpoints.md#restrições-medidas-em-kernels-antigos).
+- Em kernels antigos parte das regras não dispara, porque o sensor não recebe os eventos de que elas dependem. Veja as restrições de cada sistema em [Requisitos dos endpoints](requisitos/endpoints.md#restrições-medidas-em-kernels-antigos).
 - No Windows (pré-release), o motor segue a mesma política de sombra e alerta, mas ainda não foi validado em host de cliente, e a resposta automática não se aplica.
-- Para diagnosticar o motor num host, veja [Solução de problemas do agente Linux](../solucao-de-problemas/agente-linux.md#motor-comportamental).
+- Para diagnosticar o motor num host, veja [Solução de problemas do agente Linux](solucao-de-problemas/agente-linux.md#motor-comportamental).

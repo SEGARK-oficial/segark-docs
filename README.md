@@ -31,7 +31,7 @@ npm run build            # falha em qualquer link quebrado
 |---|---|
 | Texto da doc (CentralOps e EDR) | PR neste repositório. Mudar código no CentralOps ou no EDR **não** altera a doc. |
 | Changelog do CentralOps | Automático: `npm run sync:changelog` lê as GitHub Releases (release-please) antes de cada build. Uma release nova aparece no próximo build: no máximo um dia, ou na hora com "Run workflow" no Actions. |
-| Changelog do EDR | À mão em `products/edr/docs/changelog.md`: o EDR ainda não publica releases. |
+| Changelog do EDR | À mão em `products/edr/docs/changelog.md` (e nas traduções em `i18n/`): um resumo por versão, com link para a release e o `CHANGELOG.md` de [segark-edr](https://github.com/SEGARK-oficial/segark-edr). |
 | Capturas do console do CentralOps | `frontend/scripts/docs-screenshots*.mjs` no CentralOps, gravando em `static/img/centralops/console/` deste repositório. |
 | Capturas do console do EDR | `e2e/run.sh docs-screenshots <dir>` no OpenEDR, com dados sintéticos (instruções em `docs/docs-screenshots.md` de lá). Depois, copie `<dir>/edr/` para `static/img/edr/` deste repositório. |
 
@@ -55,6 +55,7 @@ As versões seguem a **linha maior** de cada produto, como o Wazuh faz com 3.x e
 - Cada página responde a uma tarefa: preparar, instalar, operar, resolver.
 - Comandos completos, prontos para copiar. Valores de exemplo: `suaempresa`, `edr.suaempresa.com.br`, `10.0.0.0/8`.
 - Arquivos `.md` são CommonMark: admonition com título usa colchetes, `:::info[Título]`.
+- Links entre páginas do EDR partem da raiz da doc, sem `./` nem `../`: `[Portas e firewall](rede/portas-e-firewall.md)`. Só assim o link funciona em en/es, onde parte das páginas está traduzida em `i18n/` e o resto cai no texto em português.
 
 ### Capturas de tela
 

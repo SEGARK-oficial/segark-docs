@@ -1,0 +1,48 @@
+---
+title: Overview
+slug: /
+sidebar_position: 1
+description: What SEGARK EDR is, how the parts fit together and where to start.
+---
+
+# SEGARK EDR
+
+SEGARK EDR detects attacks on servers, helps you investigate what happened and responds on the host itself: it isolates the host, kills processes and quarantines files. It runs entirely in your environment.
+
+This documentation is for the people who install and operate it: system and network administrators and SecOps teams.
+
+:::warning[Beta]
+SEGARK EDR is in beta, in the early access program. Features marked as **lab** are off by default. The [Releases](https://www.segark.com/releases#edr) page shows the status of each feature.
+:::
+
+## The two parts
+
+| Part | What it does | Where it runs |
+|---|---|---|
+| **Platform** | Web console, API and the gateway the agents connect to. Stores alerts, telemetry and the audit trail. | One of your servers, with Docker Compose. |
+| **Agent** | Collects system events, detects threats by signature and by behavior, applies policies and runs response actions. | Each protected Linux server. The Windows agent is a pre-release, for evaluation only ([details](instalacao/agente-windows.md)). |
+
+## How data flows
+
+- The agent connects to the platform over TLS, on the **agent port** (default `9080`). The platform never opens a connection to the agent.
+- Alerts and telemetry stay on the platform, in your environment. Default retention is 90 days.
+- The platform downloads agent packages and detection content updates from the SEGARK distribution server (`dl.segark.com`), authenticated by your license.
+- Nothing from your environment is sent to SEGARK unless an administrator turns on [intelligence sharing](https://www.segark.com/privacy#inteligencia).
+
+## Source code
+
+The platform source code is published on GitHub at [SEGARK-oficial/segark-edr](https://github.com/SEGARK-oficial/segark-edr), under the Elastic License 2.0. Versions are listed under [Releases](https://github.com/SEGARK-oficial/segark-edr/releases) and the changes in each one are in [`CHANGELOG.md`](https://github.com/SEGARK-oficial/segark-edr/blob/main/CHANGELOG.md). The [installation](instalacao/plataforma.md) starts from that repository.
+
+## License
+
+Every installation uses a SEGARK license, including the free one, which covers up to 50 endpoints. Create an account at [segark.com](https://www.segark.com), generate the license in the portal and import it in the console under **Administration › License**.
+
+Going over the seat limit only stops **new** agents from registering. Agents that are already registered stay protected.
+
+## Where to start
+
+1. Check the [server](requisitos/servidor.md) and [endpoint](requisitos/endpoints.md) requirements.
+2. Open the [ports and firewall rules](rede/portas-e-firewall.md).
+3. [Install the platform](instalacao/plataforma.md) and do the [first login](instalacao/primeiro-acesso.md).
+4. [Install the agent](instalacao/agente-linux.md) on your servers.
+5. Turn on [behavioral detection](operacao/deteccao-comportamental.md) in shadow mode on a pilot group and measure the noise before promoting rules to alerts.

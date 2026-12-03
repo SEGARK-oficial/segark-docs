@@ -29,11 +29,11 @@ Dá para mudar status e responsável de vários alertas de uma vez, e deixar not
 
 ![Detalhe de um alerta com a árvore de processos e as ações de resposta](/img/edr/alertas/detalhe.png)
 
-Para agir sobre o host a partir do alerta, veja [Resposta](./resposta.md).
+Para agir sobre o host a partir do alerta, veja [Resposta](operacao/resposta.md).
 
 ## Alerta comportamental
 
-Uma regra do [motor comportamental](./deteccao-comportamental.md) promovida a alerta abre uma detecção como as outras. O detalhe dela traz o cartão **Cadeia comportamental**:
+Uma regra do [motor comportamental](operacao/deteccao-comportamental.md) promovida a alerta abre uma detecção como as outras. O detalhe dela traz o cartão **Cadeia comportamental**:
 
 - a regra, com o identificador e a versão (`OEDR-BHV-0152 v1`, por exemplo), e o título;
 - a gravidade e a confiança;

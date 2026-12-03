@@ -22,6 +22,23 @@ A regra geral: **os agentes sempre iniciam a conexão**. A plataforma não abre 
 
 Os números `9080` e `9443` são os padrões e podem ser trocados no `.env` (`OPENEDR_AGENT_PORT` e `OPENEDR_CONSOLE_PORT`).
 
+### Usar a porta 443 para os agentes {#porta-443}
+
+Se a rede dos endpoints só libera saída na `443`, publique o gateway nessa porta. Faça isso **antes** de gerar os comandos de instalação no console e de instalar os agentes. No `.env`:
+
+```ini
+OPENEDR_AGENT_PORT=443
+OPENEDR_PUBLIC_GATEWAY_URL=https://edr.suaempresa.com.br
+```
+
+A URL pode vir sem porta ou com `:443`. Depois rode `docker compose up -d` e libere a `443` no firewall no lugar da `9080`.
+
+Cuidados:
+
+- **Instalação que já tem agentes**: cada agente guarda no próprio config a URL com a porta antiga. Trocar a porta corta esses agentes até você reinstalá-los com um comando ou instalador gerado depois da troca. Para não perder nenhum, deixe as duas portas publicadas durante a transição.
+- **Balanceador ou proxy na frente**: os agentes fixam a chave pública do certificado do gateway (pinning). O balanceador precisa repassar o TLS sem terminar (TCP/TLS passthrough). Se ele abrir o TLS, os agentes recusam a conexão.
+- **Porta livre**: a `443` do servidor não pode estar em uso por outro serviço, como um servidor web.
+
 ### Acesso ao console
 
 O console escuta só em `127.0.0.1:9443`. Para acessar de outra máquina, escolha uma das opções:

@@ -18,14 +18,14 @@ Toda política nova parte destes valores:
 | Varredura em tempo real | Ligada |
 | Bloquear arquivo malicioso no acesso | Ligado |
 | Encerrar o processo pelas regras de detecção do sensor Linux (por exemplo, shell reverso) | Ligado |
-| [Motor comportamental](./deteccao-comportamental.md) | **Desligado**, inclusive a resposta automática dele (veja abaixo) |
-| Anti-ransomware | Bloqueio, com restauração dos arquivos ([detalhes](./anti-ransomware.md)) |
-| Autoproteção do agente | Bloqueia alterações nos arquivos e processos do agente (reduzida em kernels antigos: veja os [requisitos](../requisitos/endpoints.md#restrições-medidas-em-kernels-antigos)) |
+| [Motor comportamental](operacao/deteccao-comportamental.md) | **Desligado**, inclusive a resposta automática dele (veja abaixo) |
+| Anti-ransomware | Bloqueio, com restauração dos arquivos ([detalhes](operacao/anti-ransomware.md)) |
+| Autoproteção do agente | Bloqueia alterações nos arquivos e processos do agente (reduzida em kernels antigos: veja os [requisitos](requisitos/endpoints.md#restrições-medidas-em-kernels-antigos)) |
 | Desinstalação | Exige token de manutenção |
 | Reputação na nuvem | Ligada (só o SHA-256 do arquivo sai do host) |
 | Isolamento automático em detecção | **Desligado**: isolar um servidor por falso positivo o tira da rede |
 | Varredura agendada | **Desligada**: em servidores, a varredura em tempo real já cobre os arquivos em uso |
-| Machine learning | **Desligado** ([detalhes](./machine-learning.md)) |
+| Machine learning | **Desligado** ([detalhes](operacao/machine-learning.md)) |
 
 O formulário marca cada campo como **Recomendado** ou **Não recomendado**, e avisa quando uma mudança enfraquece a proteção.
 
@@ -43,7 +43,7 @@ A política **Proteção contra ameaças** controla o motor comportamental em tr
 | Aba **Promoção a alerta** | Quais regras, em qual versão, viram alerta | Nenhuma |
 | Aba **Resposta automática** | Trava, dry-run, teto por minuto e permissão por regra | Trava desligada, dry-run ligado, teto de 5 por minuto, nenhuma permissão |
 
-O passo a passo de cada uma está em [Detecção comportamental](./deteccao-comportamental.md).
+O passo a passo de cada uma está em [Detecção comportamental](operacao/deteccao-comportamental.md).
 
 ## Mudar com segurança
 
