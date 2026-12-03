@@ -38,7 +38,7 @@ Além das ações que você pede pelo console, o agente pode agir sozinho. Cada 
 
 As três primeiras dependem da **Prevenção ativa (aceite do cliente)**: sem ela, as detecções só geram alertas.
 
-A resposta do motor comportamental tem trava global, dry-run, teto por minuto e permissão por regra e versão, e **nesta versão não executa nenhuma ação**: em dry-run ela só registra o que faria. Veja [Detecção comportamental](./deteccao-comportamental.md#4-resposta-automática).
+A resposta do motor comportamental tem trava global, dry-run, teto por minuto e permissão por regra e versão, e **nesta versão não executa nenhuma ação**: em dry-run ela só registra o que faria. Veja [Detecção comportamental](operacao/deteccao-comportamental.md#4-resposta-automática).
 
 ## Live Response
 

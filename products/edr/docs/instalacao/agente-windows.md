@@ -18,8 +18,8 @@ O MSI instala o agente em **modo usuário**:
 - inspeção de scripts via AMSI;
 - varredura de arquivos e quarentena;
 - isolamento de rede pelo Firewall do Windows;
-- [motor comportamental](../operacao/deteccao-comportamental.md) em sombra e alerta, pela mesma política do Linux (sem resposta automática);
-- [modelo de machine learning de PE](../operacao/machine-learning.md), só em alerta.
+- [motor comportamental](operacao/deteccao-comportamental.md) em sombra e alerta, pela mesma política do Linux (sem resposta automática);
+- [modelo de machine learning de PE](operacao/machine-learning.md), só em alerta.
 
 A **proteção em kernel ainda não está disponível**: o driver do agente tem só assinatura de teste, e o MSI das versões de pré-lançamento não o instala.
 
@@ -40,4 +40,4 @@ Se algo falhar, o MSI desfaz a instalação. O motivo fica no log que a própria
 
 Para várias máquinas, distribua o MSI com a sua ferramenta de distribuição de software e use a mesma linha. Ao revogar o link no console, novas instalações com ele param de funcionar; os agentes já instalados continuam.
 
-O host precisa alcançar o gateway na porta do agente, como no Linux. Veja [Portas e firewall](../rede/portas-e-firewall.md).
+O host precisa alcançar o gateway na porta do agente, como no Linux. Veja [Portas e firewall](rede/portas-e-firewall.md).

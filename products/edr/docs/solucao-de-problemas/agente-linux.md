@@ -39,13 +39,13 @@ sudo /opt/sensor-spl/bin/sensor-updater status --config /etc/sensor-spl/updater.
 | `31` | Pouco espaço em disco | Libere espaço no diretório temporário |
 | `33` | Plataforma inalcançável ou link recusado | Veja abaixo |
 | `38` | Kernel sem suporte ao sensor eBPF (anterior à 4.18) | Atualize o kernel ou use `--allow-degraded` |
-| `39` | Kernel sem BTF | Veja [Requisitos dos endpoints](../requisitos/endpoints.md#kernel-sem-btf) |
+| `39` | Kernel sem BTF | Veja [Requisitos dos endpoints](requisitos/endpoints.md#kernel-sem-btf) |
 
 ### Código 33
 
 A mensagem diz a causa exata. As mais comuns:
 
-- **DNS ou conexão recusada**: o host não chega ao gateway. Teste `nc -vz edr.suaempresa.com.br 9080` e confira o firewall ([Portas e firewall](../rede/portas-e-firewall.md)).
+- **DNS ou conexão recusada**: o host não chega ao gateway. Teste `nc -vz edr.suaempresa.com.br 9080` e confira o firewall ([Portas e firewall](rede/portas-e-firewall.md)).
 - **TLS ou pin**: um proxy está inspecionando TLS no caminho, ou o certificado do gateway foi trocado sem atualizar os pins.
 - **Link expirado, revogado ou já usado**: gere outro comando. Cada download instala um host só.
 - **Sem assento de licença** (HTTP 409): a licença chegou ao limite. Libere assentos ou amplie a licença no portal.
@@ -118,11 +118,11 @@ stat -fc %T /sys/fs/cgroup      # cgroup2fs = v2; tmpfs = v1 ou híbrido
 ls -d /sys/fs/cgroup/unified    # existe no modo híbrido
 ```
 
-O que cada restrição significa por sistema está em [Requisitos dos endpoints](../requisitos/endpoints.md#restrições-medidas-em-kernels-antigos). Se um host em kernel novo mostrar programas que não sobem, gere o [pacote de diagnóstico](#primeiro-passo-o-pacote-de-diagnóstico) e fale com o suporte.
+O que cada restrição significa por sistema está em [Requisitos dos endpoints](requisitos/endpoints.md#restrições-medidas-em-kernels-antigos). Se um host em kernel novo mostrar programas que não sobem, gere o [pacote de diagnóstico](#primeiro-passo-o-pacote-de-diagnóstico) e fale com o suporte.
 
 ## Motor comportamental
 
-O estado do [motor comportamental](../operacao/deteccao-comportamental.md) de cada host aparece no dispositivo, aba **Eventos**, cartão **Motor comportamental (modo sombra)**. Ele mostra o que o agente informa no status: modo efetivo e da política, regras carregadas, políticas recusadas, eventos e observações descartados, falhas.
+O estado do [motor comportamental](operacao/deteccao-comportamental.md) de cada host aparece no dispositivo, aba **Eventos**, cartão **Motor comportamental (modo sombra)**. Ele mostra o que o agente informa no status: modo efetivo e da política, regras carregadas, políticas recusadas, eventos e observações descartados, falhas.
 
 No host:
 
@@ -134,11 +134,11 @@ Na partida o sensor registra o pacote e o modo, por exemplo `[COMPORTAMENTO] pac
 
 | No cartão | Causa provável | O que fazer |
 |---|---|---|
-| "O agente ainda não informou o estado do motor comportamental" | Agente anterior ao motor | [Atualize o agente](../operacao/atualizacoes.md) |
+| "O agente ainda não informou o estado do motor comportamental" | Agente anterior ao motor | [Atualize o agente](operacao/atualizacoes.md) |
 | **Modo da política** Desligado, embora a versão publicada esteja em Sombra | A política ainda não chegou ao host, ou foi recusada | Confira **Política aplicada** e **Políticas recusadas** no mesmo cartão. Depois de receber a política, o sensor a aplica em poucos segundos |
 | **Políticas recusadas** maior que zero | O agente recusou uma versão da política do motor e manteve a anterior | Colete o diagnóstico e fale com o suporte |
-| **Regras em alerta / com modo noutra versão**: o segundo número maior que zero | Uma regra promovida mudou de versão no pacote e voltou à sombra | [Promova a versão nova](../operacao/deteccao-comportamental.md#quando-uma-regra-muda-de-versão) com uma medição nova |
-| **Observações emitidas / descartadas**: descartes crescendo | Uma regra ruidosa bateu no teto de 60 por minuto no host | Veja a contagem por regra no mesmo cartão e [desligue a regra](../operacao/deteccao-comportamental.md#2-desligar-uma-regra-ruidosa) se for o caso |
+| **Regras em alerta / com modo noutra versão**: o segundo número maior que zero | Uma regra promovida mudou de versão no pacote e voltou à sombra | [Promova a versão nova](operacao/deteccao-comportamental.md#quando-uma-regra-muda-de-versão) com uma medição nova |
+| **Observações emitidas / descartadas**: descartes crescendo | Uma regra ruidosa bateu no teto de 60 por minuto no host | Veja a contagem por regra no mesmo cartão e [desligue a regra](operacao/deteccao-comportamental.md#2-desligar-uma-regra-ruidosa) se for o caso |
 | **Eventos avaliados / descartados (fila cheia)**: descartes crescendo | O host gera mais eventos do que o motor consegue avaliar | Colete o diagnóstico e fale com o suporte |
 | **Falhas contidas do motor** maior que zero | O motor falhou e recomeçou vazio. Depois de 5 falhas ele fica desligado até o sensor reiniciar | Colete o diagnóstico e fale com o suporte |
 | Uma regra nunca dispara num kernel antigo | O sensor não recebe os eventos de que ela depende | Veja a [cobertura do sensor](#cobertura-do-sensor) |

@@ -80,4 +80,4 @@ sudo /opt/sensor-spl/bin/sensor-installer uninstall --purge  # também apaga con
 
 A proteção contra adulteração exige um **token de manutenção**, emitido no console para aquele host. Isso impede que alguém com acesso ao servidor remova o agente sem deixar rastro.
 
-Se a instalação falhar, veja [Solução de problemas do agente](../solucao-de-problemas/agente-linux.md).
+Se a instalação falhar, veja [Solução de problemas do agente](solucao-de-problemas/agente-linux.md).

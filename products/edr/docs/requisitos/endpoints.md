@@ -45,7 +45,7 @@ Os testes são manuais e não são certificação.
 
 Medido com o agente atual, em host real: Red Hat Enterprise Linux 8.10 (kernel 4.18) e Ubuntu 20.04 (kernel 5.4). O Rocky Linux 8 usa o mesmo kernel do RHEL 8: planeje com as mesmas restrições.
 
-Nos dois sistemas o agente instala e o [motor comportamental](../operacao/deteccao-comportamental.md) roda em sombra e alerta. O que fica de fora:
+Nos dois sistemas o agente instala e o [motor comportamental](operacao/deteccao-comportamental.md) roda em sombra e alerta. O que fica de fora:
 
 | | RHEL 8.10 / Rocky Linux 8 (4.18) | Ubuntu 20.04 (5.4) |
 |---|---|---|
@@ -57,7 +57,7 @@ Nos dois sistemas o agente instala e o [motor comportamental](../operacao/detecc
 
 Há correções em andamento para os eventos de arquivo e de montagem e para a rede no cgroup híbrido. Esta página muda quando elas saírem numa versão.
 
-Para ver quantos programas do sensor subiram num host, veja [Cobertura do sensor](../solucao-de-problemas/agente-linux.md#cobertura-do-sensor).
+Para ver quantos programas do sensor subiram num host, veja [Cobertura do sensor](solucao-de-problemas/agente-linux.md#cobertura-do-sensor).
 
 ### Kernel sem BTF
 
@@ -69,4 +69,4 @@ Sem BTF o instalador para com o código `39` e não instala nada. Você pode:
 
 ## Windows
 
-O agente Windows está em **pré-release**: as versões de pré-lançamento trazem o instalador MSI, mas não há versão estável, e a proteção em kernel ainda não está disponível. Somente x64. Veja [Agente Windows](../instalacao/agente-windows.md).
+O agente Windows está em **pré-release**: as versões de pré-lançamento trazem o instalador MSI, mas não há versão estável, e a proteção em kernel ainda não está disponível. Somente x64. Veja [Agente Windows](instalacao/agente-windows.md).
