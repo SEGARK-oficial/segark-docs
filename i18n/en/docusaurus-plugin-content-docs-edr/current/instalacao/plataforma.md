@@ -129,7 +129,7 @@ There is nothing to configure. The platform downloads the agent packages and the
 Without an imported license, no agent can enroll (enrollment is refused with `409 license_required`) and no agent version is downloaded. The order is:
 
 1. Import the license at [first login](instalacao/primeiro-acesso.md#licenca).
-2. In **Implantação** (Deployment), open **Versões, links e opções avançadas de implantação** (versions, links and advanced options) and click **Sincronizar agora** (Sync now) on the **Importação automática do CI** card. If you don't, the platform downloads on its own within 1 hour.
+2. In **Implantação** (Deployment), open **Versões, links e opções avançadas de implantação** (versions, links and advanced options) and click **Sincronizar agora** (Sync now) on the **Importação automática de versões** card. If you don't, the platform downloads on its own within 1 hour.
 3. [Install the agent](instalacao/agente-linux.md).
 
 ### Beta tracks and isolated network {#rede-isolada}

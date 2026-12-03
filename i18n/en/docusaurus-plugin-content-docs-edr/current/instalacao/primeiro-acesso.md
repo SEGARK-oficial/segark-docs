@@ -41,7 +41,7 @@ Under **Administração › Licença** (Administration › License), paste the l
 
 Do this before installing any agent. Without a license, agent enrollment is refused (`409 license_required`) and the platform downloads no agent version. Once the license is imported:
 
-1. In **Implantação** (Deployment), open **Versões, links e opções avançadas de implantação** (versions, links and advanced options) and click **Sincronizar agora** (Sync now) on the **Importação automática do CI** card. If you don't, the platform downloads the versions on its own within 1 hour.
+1. In **Implantação** (Deployment), open **Versões, links e opções avançadas de implantação** (versions, links and advanced options) and click **Sincronizar agora** (Sync now) on the **Importação automática de versões** card. If you don't, the platform downloads the versions on its own within 1 hour.
 2. In the same place, check the **Versões do agente** (agent versions) card: at least one version should be listed.
 
 There is no download address to configure: versions come from the SEGARK distribution server with your license ([details](instalacao/plataforma.md#versoes-do-agente)).

@@ -127,7 +127,7 @@ Não há nada a configurar. A plataforma baixa os pacotes do agente e o conteúd
 Sem licença importada, nenhum agente consegue se registrar (o registro é recusado com `409 license_required`) e nenhuma versão do agente é baixada. A ordem é:
 
 1. Importar a licença no [primeiro acesso](instalacao/primeiro-acesso.md#licenca).
-2. Em **Implantação**, abrir **Versões, links e opções avançadas de implantação** e clicar em **Sincronizar agora**, no cartão **Importação automática do CI**. Se não clicar, a plataforma baixa sozinha em até 1 hora.
+2. Em **Implantação**, abrir **Versões, links e opções avançadas de implantação** e clicar em **Sincronizar agora**, no cartão **Importação automática de versões**. Se não clicar, a plataforma baixa sozinha em até 1 hora.
 3. [Instalar o agente](instalacao/agente-linux.md).
 
 ### Trilhas beta e rede isolada {#rede-isolada}

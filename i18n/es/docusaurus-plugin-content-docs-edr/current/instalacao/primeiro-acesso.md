@@ -41,7 +41,7 @@ En **Administração › Licença** (Administración › Licencia), pegue la lic
 
 Hágalo antes de instalar cualquier agente. Sin licencia, el registro de agentes se rechaza (`409 license_required`) y la plataforma no descarga ninguna versión del agente. Con la licencia importada:
 
-1. En **Implantação** (Implantación), abra **Versões, links e opções avançadas de implantação** (versiones, enlaces y opciones avanzadas) y haga clic en **Sincronizar agora** (Sincronizar ahora), en la tarjeta **Importação automática do CI**. Si no lo hace, la plataforma descarga las versiones sola en hasta 1 hora.
+1. En **Implantação** (Implantación), abra **Versões, links e opções avançadas de implantação** (versiones, enlaces y opciones avanzadas) y haga clic en **Sincronizar agora** (Sincronizar ahora), en la tarjeta **Importação automática de versões**. Si no lo hace, la plataforma descarga las versiones sola en hasta 1 hora.
 2. En el mismo lugar, revise la tarjeta **Versões do agente** (versiones del agente): debe aparecer al menos una versión.
 
 No hay dirección de descarga que configurar: las versiones vienen del servidor de distribución de SEGARK con su licencia ([detalles](instalacao/plataforma.md#versoes-do-agente)).
