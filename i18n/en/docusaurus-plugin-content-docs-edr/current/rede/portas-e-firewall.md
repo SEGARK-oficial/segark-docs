@@ -15,12 +15,27 @@ The general rule: **agents always start the connection**. The platform does not 
 | `9080` | TCP · TLS | Agents → platform | Registration, telemetry, policies, actions, agent updates and the one-line installer | **Yes**, to the endpoint network |
 | `9443` | TCP · TLS | Analyst browser → platform | Web console and API | Only on `127.0.0.1` by default. See below |
 | `443` | TCP · HTTPS | Platform → `dl.segark.com` | Agent packages and detection content | Egress |
+| `443` | TCP · HTTPS | Server → GitHub, Docker Hub, PyPI, npm | Platform installation and upgrades. See below | Egress, only during installation and upgrades |
 | `123` | UDP · NTP | Platform and agents → your NTP server | Time sync | Egress |
 | `5432` | TCP | Internal | PostgreSQL | **Never**. It stays on an internal Docker network |
 | `8123` | TCP | Internal | ClickHouse | **Never** |
 | `3000` | TCP | Local | Grafana (optional, observability pack) | Only `127.0.0.1` |
 
 `9080` and `9443` are the defaults and can be changed in `.env` (`OPENEDR_AGENT_PORT` and `OPENEDR_CONSOLE_PORT`).
+
+### Egress during installation and upgrades {#saida-instalacao}
+
+To install or upgrade the platform, the server downloads the code and builds the images. Allow outbound HTTPS (443) to:
+
+| Destination | What for |
+|---|---|
+| `github.com` | Download the version's code (`git clone`, `git fetch`) |
+| `ghcr.io` | Signer image |
+| Docker Hub | Base images for PostgreSQL, ClickHouse, nginx, Python and Node.js |
+| PyPI | Backend dependencies, when building the image |
+| npm registry | Console dependencies, when building the image |
+
+In normal use, the platform only needs egress to `dl.segark.com`. On an isolated network, turn the download off and import the release bundles by hand: see [Beta tracks and isolated network](instalacao/plataforma.md#rede-isolada).
 
 ### Use port 443 for the agents {#porta-443}
 

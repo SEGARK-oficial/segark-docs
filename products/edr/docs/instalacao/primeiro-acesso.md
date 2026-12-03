@@ -8,9 +8,20 @@ description: Entrar no console, ativar o MFA, importar a licença e revisar as c
 
 ## 1. Entrar e trocar a senha
 
-Abra `https://<servidor>:9443` (ou o túnel SSH, veja [Portas e firewall](rede/portas-e-firewall.md#acesso-ao-console)) e entre com `admin@suaempresa` e a senha de uso único. O console pede uma senha nova antes de qualquer outra coisa.
+Abra `https://<servidor>:9443` (ou o túnel SSH, veja [Portas e firewall](rede/portas-e-firewall.md#acesso-ao-console)) e entre com o login e a senha de uso único que o `bootstrap` imprimiu. O login tem o formato `<usuário>@<empresa>`, por exemplo `admin@suaempresa`. O console pede uma senha nova antes de qualquer outra coisa.
+
+A senha de uso único não é exibida de novo, e o `bootstrap` se recusa a rodar quando já existe um usuário. Não existe conta padrão. Depois de entrar, crie um segundo administrador (passo 5).
 
 ![Tela de login do console](/img/edr/primeiro-acesso/login.png)
+
+### Aviso de certificado no navegador
+
+O console usa um certificado emitido pela CA própria da instalação, criada no passo 3 da [instalação](instalacao/plataforma.md). O navegador não conhece essa CA e, no primeiro acesso, avisa que a conexão não é confiável. Escolha uma opção:
+
+- **Importar a CA**: copie `deploy/pki/out/ca.crt` do servidor para a sua máquina e importe-o como autoridade confiável no sistema ou no navegador. O aviso some quando você abre o console pelo nome do certificado (`https://edr.suaempresa.com.br:9443`).
+- **Aceitar o aviso**: continue para o site. É o caminho comum pelo túnel SSH, porque `localhost` não é o nome do certificado e o aviso aparece mesmo com a CA importada.
+
+Nunca copie o `ca.key`: só o `ca.crt` é público.
 
 ## 2. Cadastrar o autenticador (MFA)
 
@@ -20,11 +31,18 @@ Em seguida o console mostra os **códigos de recuperação**, uma única vez. Ca
 
 ![Cadastro do autenticador com o QR code](/img/edr/primeiro-acesso/mfa.png)
 
-## 3. Importar a licença
+## 3. Importar a licença {#licenca}
 
-Em **Administração › Licença**, cole a licença gerada no portal da SEGARK ou envie o arquivo de licença offline. A licença é verificada localmente, sem acesso à internet.
+Em **Administração › Licença**, cole a licença gerada no portal da SEGARK. Sem acesso à internet, use a aba **Operações offline** para pedir e importar o pacote de licença. A licença é verificada localmente.
 
 ![Tela de licença com os agentes usados e disponíveis](/img/edr/primeiro-acesso/licenca.png)
+
+Faça isso antes de instalar qualquer agente. Sem licença, o registro de agentes é recusado (`409 license_required`) e a plataforma não baixa nenhuma versão do agente. Com a licença importada:
+
+1. Em **Implantação**, abra **Versões, links e opções avançadas de implantação** e clique em **Sincronizar agora**, no cartão **Importação automática do CI**. Se não clicar, a plataforma baixa as versões sozinha em até 1 hora.
+2. Confira, no mesmo lugar, o cartão **Versões do agente**: deve aparecer pelo menos uma versão.
+
+Não há endereço de download para configurar: as versões vêm do servidor de distribuição da SEGARK com a sua licença ([detalhes](instalacao/plataforma.md#versoes-do-agente)).
 
 ## 4. Revisar a segurança da organização
 
@@ -38,8 +56,12 @@ Em **Configurações › Segurança da organização** os padrões já são segu
 
 Afrouxar uma delas exige uma justificativa, que fica registrada na auditoria.
 
-## 5. Convidar a equipe
+## 5. Criar os usuários da equipe
 
-Crie os usuários e dê a cada um o menor papel que resolve o trabalho dele. Veja [Usuários e MFA](operacao/usuarios-e-mfa.md).
+Em **Administração › Usuários**, clique em **Novo usuário**. O console mostra uma senha temporária uma única vez: entregue-a à pessoa por um canal seguro. Não há convite por e-mail. No primeiro acesso, a pessoa troca a senha e cadastra o autenticador.
+
+Crie pelo menos um **segundo administrador**. Se o único administrador perder o acesso, ninguém consegue redefinir a senha ou o MFA dele.
+
+Dê a cada pessoa o menor papel que resolve o trabalho dela. Veja [Usuários e MFA](operacao/usuarios-e-mfa.md).
 
 Próximo passo: [instalar o agente](instalacao/agente-linux.md).

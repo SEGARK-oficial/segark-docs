@@ -12,12 +12,12 @@ As ações de resposta são assinadas pela plataforma e conferidas pelo agente a
 
 | Ação | Papel mínimo | Observação |
 |---|---|---|
-| Isolar host | Resposta | Bloqueia a rede, exceto a plataforma e as redes de gerência configuradas |
-| Varrer agora | Resposta | Varredura sob demanda |
-| Limpar ameaças | Resposta | |
-| Encerrar processo, apagar arquivo, enviar e baixar arquivo | Resposta | |
-| Coletar diagnóstico | Resposta | Gera o pacote de diagnóstico do agente |
-| Restaurar ou apagar da quarentena | Resposta pede, **um administrador diferente aprova** | Evita que uma só pessoa solte um arquivo malicioso |
+| Isolar host | Respondedor | Bloqueia a rede, exceto a plataforma e as redes de gerência configuradas |
+| Varrer agora | Respondedor | Varredura sob demanda |
+| Limpar ameaças | Respondedor | |
+| Encerrar processo, apagar arquivo, enviar e baixar arquivo | Respondedor | |
+| Coletar diagnóstico | Respondedor | Gera o pacote de diagnóstico do agente |
+| Restaurar ou apagar da quarentena | Respondedor pede, **um administrador diferente aprova** | Evita que uma só pessoa solte um arquivo malicioso |
 
 Isolar, varrer e atualizar também funcionam em lote, a partir da lista de dispositivos.
 
@@ -44,7 +44,7 @@ A resposta do motor comportamental tem trava global, dry-run, teto por minuto e 
 
 Um terminal no host, aberto pelo console, sem porta de entrada no endpoint.
 
-- Exige papel de resposta e MFA.
+- Exige o papel Respondedor e MFA.
 - A sessão é autenticada e **gravada desde a primeira tecla**. A transcrição só aceita acréscimos.
 
 ![Sessão de Live Response gravada e auditada](/img/edr/resposta/live-response.png)

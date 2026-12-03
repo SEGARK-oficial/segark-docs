@@ -39,6 +39,8 @@ const sidebars: SidebarsConfig = {
         'operacao/atualizacoes',
         'operacao/usuarios-e-mfa',
         'operacao/backup',
+        'operacao/certificado',
+        'operacao/atualizar-plataforma',
       ],
     },
     {

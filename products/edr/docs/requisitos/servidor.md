@@ -13,11 +13,11 @@ A plataforma roda em **um servidor Linux com Docker Compose**. Uma instalação 
 | Item | Requisito |
 |---|---|
 | Sistema operacional | Linux de 64 bits com Docker Engine. |
-| Arquitetura | `x86_64` (`linux/amd64`). As imagens do assinador ainda não existem para ARM (`arm64`), então servidores ARM e Macs com Apple Silicon não funcionam por enquanto. |
+| Arquitetura | `x86_64` (`linux/amd64`) ou `arm64` (`linux/arm64`). |
 | Orquestração | Docker Compose v2 (o comando `docker compose`). Kubernetes e Helm não são suportados. |
 | Nome DNS | Um nome que os agentes resolvam para o servidor, por exemplo `edr.suaempresa.com.br`. O certificado do gateway é emitido para ele. |
 | Hora | Relógio sincronizado por NTP. Os agentes recusam diferenças maiores que 5 minutos. |
-| Saída para a internet | HTTPS (443) até `dl.segark.com`, para baixar pacotes do agente e conteúdo de detecção. Veja [Portas e firewall](rede/portas-e-firewall.md). |
+| Saída para a internet | Na instalação e em cada atualização da plataforma: HTTPS até `github.com`, `ghcr.io`, Docker Hub, PyPI e o registry do npm, para baixar o código e montar as imagens. Sempre: HTTPS até `dl.segark.com`, para baixar pacotes do agente e conteúdo de detecção. Veja [Portas e firewall](rede/portas-e-firewall.md#saida-instalacao). |
 
 ## O que roda no servidor
 
@@ -47,8 +47,8 @@ Use disco SSD para o volume do ClickHouse e deixe o volume de backups em outro d
 
 ## Antes de seguir
 
-- [ ] Servidor x86_64 com Docker e Compose v2
+- [ ] Servidor x86_64 ou arm64 com Docker e Compose v2
 - [ ] Nome DNS do gateway criado
 - [ ] NTP funcionando
-- [ ] Saída HTTPS para `dl.segark.com` liberada
+- [ ] Saída HTTPS liberada para `dl.segark.com` e, durante a instalação, para `github.com`, `ghcr.io`, Docker Hub, PyPI e o registry do npm
 - [ ] Licença gerada no portal da SEGARK
