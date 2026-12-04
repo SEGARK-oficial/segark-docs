@@ -35,7 +35,9 @@ El código fuente de la plataforma está publicado en GitHub, en [SEGARK-oficial
 
 ## Licencia
 
-Toda instalación usa una licencia SEGARK, incluida la gratuita, que cubre hasta 50 endpoints. Cree una cuenta en [segark.com](https://www.segark.com), genere la licencia en el portal e impórtela en la consola en **Administración › Licencia**.
+Toda instalación usa una licencia SEGARK, incluida la gratuita, que cubre hasta 50 endpoints. Cree una cuenta en [segark.com](https://www.segark.com), genere la licencia en el portal e impórtela en la consola en **Administração › Licença** (Administración › Licencia).
+
+La licencia es lo que permite descargar el agente y el contenido de detección, sin ninguna configuración. Sin licencia importada, ningún agente puede registrarse y la plataforma no descarga ninguna versión del agente. Importe la licencia antes de instalar el primer agente ([primer acceso](instalacao/primeiro-acesso.md#licenca)).
 
 Superar el límite de puestos solo impide que se registren agentes **nuevos**. Los agentes ya registrados siguen protegidos.
 

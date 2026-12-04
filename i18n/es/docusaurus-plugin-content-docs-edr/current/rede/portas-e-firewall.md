@@ -15,12 +15,27 @@ La regla general: **los agentes siempre inician la conexión**. La plataforma no
 | `9080` | TCP · TLS | Agentes → plataforma | Registro, telemetría, políticas, acciones, actualizaciones del agente y el instalador de una línea | **Sí**, para la red de los endpoints |
 | `9443` | TCP · TLS | Navegador del analista → plataforma | Consola web y API | Por defecto solo en `127.0.0.1`. Vea abajo |
 | `443` | TCP · HTTPS | Plataforma → `dl.segark.com` | Paquetes del agente y contenido de detección | Salida |
+| `443` | TCP · HTTPS | Servidor → GitHub, Docker Hub, PyPI, npm | Instalación y actualización de la plataforma. Vea abajo | Salida, solo durante la instalación y las actualizaciones |
 | `123` | UDP · NTP | Plataforma y agentes → su servidor NTP | Hora sincronizada | Salida |
 | `5432` | TCP | Interna | PostgreSQL | **Nunca**. Queda en una red interna de Docker |
 | `8123` | TCP | Interna | ClickHouse | **Nunca** |
 | `3000` | TCP | Local | Grafana (opcional, paquete de observabilidad) | Solo `127.0.0.1` |
 
 `9080` y `9443` son los predeterminados y se pueden cambiar en el `.env` (`OPENEDR_AGENT_PORT` y `OPENEDR_CONSOLE_PORT`).
+
+### Salida en la instalación y en las actualizaciones {#saida-instalacao}
+
+Para instalar o actualizar la plataforma, el servidor descarga el código y construye las imágenes. Permita HTTPS (443) de salida hacia:
+
+| Destino | Para qué |
+|---|---|
+| `github.com` | Descargar el código de la versión (`git clone`, `git fetch`) |
+| `ghcr.io` | Imagen del firmador |
+| Docker Hub | Imágenes base de PostgreSQL, ClickHouse, nginx, Python y Node.js |
+| PyPI | Dependencias del backend, al construir la imagen |
+| Registry de npm | Dependencias de la consola, al construir la imagen |
+
+En el uso normal, la plataforma solo necesita salida hacia `dl.segark.com`. En una red aislada, desactive la descarga e importe los paquetes de versión a mano: vea [Pistas beta y red aislada](instalacao/plataforma.md#rede-isolada).
 
 ### Usar el puerto 443 para los agentes {#porta-443}
 

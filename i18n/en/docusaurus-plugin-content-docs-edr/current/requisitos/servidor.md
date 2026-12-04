@@ -13,11 +13,11 @@ The platform runs on **one Linux server with Docker Compose**. One installation 
 | Item | Requirement |
 |---|---|
 | Operating system | 64-bit Linux with Docker Engine. |
-| Architecture | `x86_64` (`linux/amd64`). The signer images do not exist for ARM (`arm64`) yet, so ARM servers and Macs with Apple Silicon do not work for now. |
+| Architecture | `x86_64` (`linux/amd64`) or `arm64` (`linux/arm64`). |
 | Orchestration | Docker Compose v2 (the `docker compose` command). Kubernetes and Helm are not supported. |
 | DNS name | A name the agents resolve to the server, for example `edr.suaempresa.com.br`. The gateway certificate is issued for it. |
 | Time | Clock synchronized by NTP. Agents reject differences larger than 5 minutes. |
-| Internet egress | HTTPS (443) to `dl.segark.com`, to download agent packages and detection content. See [Ports and firewall](rede/portas-e-firewall.md). |
+| Internet egress | During installation and every platform upgrade: HTTPS to `github.com`, `ghcr.io`, Docker Hub, PyPI and the npm registry, to download the code and build the images. Always: HTTPS to `dl.segark.com`, to download agent packages and detection content. See [Ports and firewall](rede/portas-e-firewall.md#saida-instalacao). |
 
 ## What runs on the server
 
@@ -47,8 +47,8 @@ Use SSD for the ClickHouse volume and keep the backup volume on another disk.
 
 ## Before you continue
 
-- [ ] x86_64 server with Docker and Compose v2
+- [ ] x86_64 or arm64 server with Docker and Compose v2
 - [ ] Gateway DNS name created
 - [ ] NTP working
-- [ ] HTTPS egress to `dl.segark.com` allowed
+- [ ] HTTPS egress allowed to `dl.segark.com` and, during installation, to `github.com`, `ghcr.io`, Docker Hub, PyPI and the npm registry
 - [ ] License generated in the SEGARK portal

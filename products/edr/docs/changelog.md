@@ -14,7 +14,15 @@ Quando houver, cada entrada traz:
 - **Correções**
 - **Mudanças incompatíveis**, com o que fazer antes de atualizar
 
-O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site.
+O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
+
+## 1.0.1 (2026-12-03)
+
+- Imagens da plataforma e do assinador para `x86_64` e `arm64`. Assinador: `ghcr.io/segark-oficial/segark-edr-signer:1.0.1`.
+- O servidor de distribuição (`dl.segark.com`, trilhas estáveis) e as chaves de release da SEGARK vêm embutidos na plataforma: não há mais endereço de índice nem chave para configurar. As únicas opções são as trilhas beta ou `off` numa rede isolada.
+- A [instalação](instalacao/plataforma.md) guarda as sementes das chaves de reserva do assinador no arquivo `signer-keys.offline`, para levar ao cofre. Ela também edita as linhas do `.env` em vez de duplicá-las e define `OPENEDR_NGINX_USER`, para o nginx conseguir ler a chave do certificado no Linux.
+- Procedimento de [atualização da plataforma](operacao/atualizar-plataforma.md), com o que fazer ao vir da 1.0.0.
+- Notas completas: [release v1.0.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.0.1).
 
 ## 1.0.0 (2026-12-03)
 

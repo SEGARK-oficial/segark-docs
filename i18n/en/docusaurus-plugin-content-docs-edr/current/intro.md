@@ -35,7 +35,9 @@ The platform source code is published on GitHub at [SEGARK-oficial/segark-edr](h
 
 ## License
 
-Every installation uses a SEGARK license, including the free one, which covers up to 50 endpoints. Create an account at [segark.com](https://www.segark.com), generate the license in the portal and import it in the console under **Administration › License**.
+Every installation uses a SEGARK license, including the free one, which covers up to 50 endpoints. Create an account at [segark.com](https://www.segark.com), generate the license in the portal and import it in the console under **Administração › Licença** (Administration › License).
+
+The license is what lets the platform download the agent and the detection content, with no configuration. Without an imported license, no agent can enroll and the platform downloads no agent version. Import the license before installing the first agent ([first login](instalacao/primeiro-acesso.md#licenca)).
 
 Going over the seat limit only stops **new** agents from registering. Agents that are already registered stay protected.
 

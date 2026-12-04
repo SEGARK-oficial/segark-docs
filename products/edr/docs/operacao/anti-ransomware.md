@@ -20,7 +20,7 @@ No Linux, a restauração cobre **só dados de usuário**: nunca caminhos do sis
 
 ## Depois de um alerta
 
-O alerta tem severidade alta e técnica MITRE ATT&CK T1486. No alerta, um analista com papel de resposta pode:
+O alerta tem severidade alta e técnica MITRE ATT&CK T1486. No alerta, quem tem o papel Respondedor pode:
 
 - **Refazer rollback**, para restaurar de novo se algum arquivo não voltou;
 - **Liberar** o programa, quando era legítimo (e então criar a exclusão na política).
