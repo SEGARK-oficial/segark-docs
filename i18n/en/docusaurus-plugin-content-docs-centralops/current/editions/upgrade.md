@@ -61,17 +61,29 @@ The page itself shows the "How to activate" summary with these steps.
 
 ## 2. Authenticate to the registry
 
-The Enterprise images are **private** on the GitHub Container Registry:
-`ghcr.io/segark-oficial/centralops-ee` (API/workers) and
-`ghcr.io/segark-oficial/centralops-ee-frontend` (frontend). Use the pull credential
-provided with your subscription (portal install bundle, or **support@segark.com**):
+The Enterprise images live in the SEGARK registry: `registry.segark.com/centralops-ee` (API/workers) and
+`registry.segark.com/centralops-ee-frontend` (frontend). Access follows your organization's **license**:
+
+1. In the portal, open **Pipeline → Install → Image registry** and click **Generate credential**. Create one per
+   server; you can revoke any of them at any time.
+2. Copy the username (`segark_reg_…`) and the password. The password is shown **only once**.
+3. Log in. The password goes through stdin so it never lands in your shell history:
 
 ```bash
-echo "<credential password>" | \
-  docker login ghcr.io -u "<credential username>" --password-stdin
+docker login registry.segark.com -u "segark_reg_…" --password-stdin
+# paste the password and press Ctrl-D
 ```
 
-The token goes through stdin so it never lands in your shell history.
+Pulls work while the Pipeline license is active. Image layers are downloaded straight from Oracle Object Storage
+(`*.compat.objectstorage.sa-vinhedo-1.oraclecloud.com`). If the server's egress goes through a firewall, allow
+that destination as well as `registry.segark.com`.
+
+:::note[Old GHCR credential]
+
+If you received a credential for `ghcr.io/segark-oficial/…`, it keeps working during the migration. Switch to
+`registry.segark.com` with the steps above; the old credential will be turned off.
+
+:::
 
 :::info[Security]
 
@@ -82,8 +94,8 @@ the **license**, verified offline inside the product.
 
 ## 3. Start with the Enterprise images
 
-EE tags follow the Core version: `vX.Y.Z-ee` tracks the release (e.g. `v1.0.1-ee`)
-and `vX.Y.Z-ee.<sha>` is immutable (e.g. `v1.0.1-ee.2e8917d` — **prefer this one in production**).
+`registry.segark.com` only carries the immutable `vX.Y.Z-ee.<sha>` tag (e.g. `v1.0.1-ee.2e8917d`), and only
+for the 3 newest versions: use the one the portal recommends.
 
 ### Docker Compose
 
@@ -99,8 +111,8 @@ In `compose/.env`, add:
 ```dotenv
 CENTRALOPS_LICENSE_TOKEN=<contents of the .jwt file>
 LICENSE_KEYS_DIR=./license-keys
-CENTRALOPS_EE_IMAGE=ghcr.io/segark-oficial/centralops-ee:v1.0.1-ee
-CENTRALOPS_WEB_EE_IMAGE=ghcr.io/segark-oficial/centralops-ee-frontend:v1.0.1-ee
+CENTRALOPS_EE_IMAGE=registry.segark.com/centralops-ee:v1.0.1-ee.2e8917d
+CENTRALOPS_WEB_EE_IMAGE=registry.segark.com/centralops-ee-frontend:v1.0.1-ee.2e8917d
 ```
 
 And start CE + the Enterprise overlay (from the project root):
@@ -154,15 +166,15 @@ pointing at the images, token and keyring:
 
 ```bash
 kubectl -n centralops create secret docker-registry ghcr-secret \
-  --docker-server=ghcr.io \
-  --docker-username="<credential username>" \
+  --docker-server=registry.segark.com \
+  --docker-username="segark_reg_…" \
   --docker-password="<credential password>"
 
 helm upgrade centralops kubernetes/helm/centralops -n centralops \
-  --set image.repository=ghcr.io/segark-oficial/centralops-ee \
-  --set image.tag=v1.0.1-ee \
-  --set frontendImage.repository=ghcr.io/segark-oficial/centralops-ee-frontend \
-  --set frontendImage.tag=v1.0.1-ee \
+  --set image.repository=registry.segark.com/centralops-ee \
+  --set image.tag=v1.0.1-ee.2e8917d \
+  --set frontendImage.repository=registry.segark.com/centralops-ee-frontend \
+  --set frontendImage.tag=v1.0.1-ee.2e8917d \
   --set secrets.licenseToken="<contents of the .jwt file>" \
   --set-file "secrets.licenseKeyring.key\.prod\.pem=./key.prod.pem" \
   -f values.override.yaml
