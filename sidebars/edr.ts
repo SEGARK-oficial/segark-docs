@@ -22,6 +22,7 @@ const sidebars: SidebarsConfig = {
         'instalacao/primeiro-acesso',
         'instalacao/agente-linux',
         'instalacao/agente-windows',
+        'instalacao/imagem-modelo',
       ],
     },
     {
