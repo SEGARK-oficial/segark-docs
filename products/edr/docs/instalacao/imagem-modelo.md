@@ -11,7 +11,7 @@ Uma imagem-modelo é uma máquina preparada uma vez e copiada muitas vezes: temp
 Sem esta preparação, todas as cópias levam a mesma identidade do agente e a plataforma as trata como clones: só uma continua falando com o console.
 
 :::info[Versão do agente]
-O fluxo abaixo precisa do agente Linux **AGENT_VERSION** ou mais novo. Em versões anteriores, a imagem religada para manutenção se registra e as cópias precisam de um `machine-id` regenerado à mão.
+O fluxo abaixo precisa do agente Linux **3.3.0-dev.776** ou mais novo. Em versões anteriores, a imagem religada para manutenção se registra e as cópias precisam de um `machine-id` regenerado à mão.
 :::
 
 ## 1. Escolher o token das cópias
