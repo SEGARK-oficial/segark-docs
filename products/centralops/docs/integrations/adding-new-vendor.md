@@ -1,7 +1,7 @@
 ---
 sidebar_position: 100
 title: Vendors suportados e como solicitar um novo
-description: Veja quais vendors e destinos a plataforma já suporta e como pedir a inclusão de um novo.
+description: Confira quais vendors de entrada e destinos de saída o CentralOps já suporta, como verificar isso na interface e como solicitar a inclusão de um novo.
 ---
 
 # Vendors suportados e como solicitar um novo

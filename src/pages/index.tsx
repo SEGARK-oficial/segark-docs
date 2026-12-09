@@ -14,7 +14,8 @@ export default function Home() {
       title={translate({id: 'portal.meta.title', message: 'Documentação'})}
       description={translate({
         id: 'portal.meta.description',
-        message: 'Documentação do SEGARK Pipeline e do SEGARK EDR.',
+        message:
+          'Documentação do SEGARK Pipeline, pipeline de dados de segurança com o motor open-source CentralOps, e do SEGARK EDR para servidores Linux no seu ambiente.',
       })}>
       <main className="container margin-vert--xl">
         <h1>

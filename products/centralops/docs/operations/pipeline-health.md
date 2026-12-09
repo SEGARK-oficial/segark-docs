@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Saúde do Pipeline
-description: Acompanhe em tempo real a saúde da coleta de eventos e da entrega aos destinos
+description: "Acompanhe a coleta por integração e a entrega por destino: eventos por minuto, atraso, quarentena e fila de reenvio, para agir antes de perder dados."
 ---
 
 # Saúde do Pipeline

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Microsoft Entra ID
-description: Colete os logs de sign-in e a auditoria de diretório do Microsoft Entra ID (Azure AD) pelo Microsoft Graph
+description: Colete os logs de sign-in e a auditoria de diretório do Microsoft Entra ID (Azure AD) pelo Microsoft Graph, com a permissão AuditLog.Read.All.
 ---
 
 # Microsoft Entra ID

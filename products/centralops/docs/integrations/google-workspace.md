@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: Google Workspace
-description: Colete os logs de auditoria do Google Workspace (login, 2SV, Admin console, OAuth, SAML) e os alertas do Alert Center
+description: Colete os logs de auditoria do Google Workspace (login, 2SV, Admin console, OAuth, SAML) pela Reports API e alertas do Alert Center, via service account.
 ---
 
 # Google Workspace

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: SSO com Microsoft Entra ID
-description: Login com a conta corporativa Microsoft (Entra ID), papéis automáticos e provisionamento de usuários
+description: "Configure o login com a conta corporativa Microsoft Entra ID no CentralOps: registro do app, App Roles mapeados para papéis e sincronização de usuários."
 ---
 
 # SSO com Microsoft Entra ID

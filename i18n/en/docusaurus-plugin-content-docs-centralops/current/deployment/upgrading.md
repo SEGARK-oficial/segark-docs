@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Upgrade to a newer version
-description: "Step by step to move CentralOps from one version to the latest (e.g. 1.1.0 → 2.0.0) — the generic mechanics on Compose and Helm, the idempotent boot migration, verification and rollback — plus the 2.0.0 release notes."
+description: "Upgrade CentralOps to a newer version on Docker Compose or Helm: swap the image tag, idempotent boot migration, verification, rollback and release notes."
 ---
 
 # Upgrade to a newer version

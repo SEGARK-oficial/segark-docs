@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Microsoft Azure
-description: Colete o Activity Log, os sign-ins do Entra ID (inclusive não interativos) e os resource logs de Key Vault, AKS, Azure SQL e Storage, lendo de um Log Analytics workspace ou de Event Hubs
+description: Colete Activity Log, sign-ins do Entra ID e resource logs de Key Vault, AKS, Azure SQL e Storage, lendo de um Log Analytics workspace ou de Event Hubs.
 ---
 
 # Microsoft Azure

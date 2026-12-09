@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: "Destino: S3 / Object Store (data lake)"
-description: Guarde eventos normalizados em um bucket S3 para auditoria, retenção longa e consulta posterior.
+description: Grave eventos normalizados em bucket S3 ou compatível (MinIO, Wasabi, Ceph, R2), por organização e data, sem duplicatas, para auditoria e retenção.
 ---
 
 # Destino: S3 / Object Store (data lake)

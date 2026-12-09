@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Referência de endpoints
-description: Todos os endpoints da API agrupados pelo caminho que um evento percorre, com a permissão exigida por cada um.
+description: Referência das 215 operações da API do CentralOps, agrupadas por estágio do pipeline, da coleta à administração, com a permissão exigida por cada uma.
 ---
 
 # Referência de endpoints

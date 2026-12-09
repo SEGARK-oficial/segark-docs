@@ -1,7 +1,7 @@
 ---
 title: Usuários e MFA
 sidebar_position: 8
-description: Papéis, criação de usuários, MFA e recuperação de acesso no console.
+description: Papéis do console do SEGARK EDR, criação de usuários com senha temporária, MFA obrigatório e como redefinir senha ou autenticador de quem perdeu o acesso.
 ---
 
 # Usuários, papéis e MFA

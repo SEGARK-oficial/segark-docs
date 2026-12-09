@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Captura ao vivo
-description: Gravar uma amostra do tráfego real para ver como cada evento entrou, o que virou e onde terminou
+description: "Grave uma amostra do tráfego real por tempo limitado e veja, evento a evento, como chegou, no que virou e onde terminou: entregue, descartado ou retido."
 ---
 
 # Captura ao vivo

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Upgrade para Enterprise
-description: Passo a passo para ativar a edição Enterprise — da assinatura ao produto rodando com os recursos MSSP, sem reinstalar.
+description: "Ative a edição Enterprise do CentralOps sem reinstalar: baixe a licença, autentique no registry, suba as imagens Enterprise no Compose ou Helm e verifique."
 ---
 
 # Upgrade para Enterprise

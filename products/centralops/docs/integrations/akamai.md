@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: Akamai App & API Protector (WAF)
-description: Colete os eventos de segurança do WAF da Akamai (App & API Protector, Kona Site Defender) pela SIEM Integration API — regras disparadas, ação aplicada, IP e geo do atacante e a requisição HTTP
+description: "Colete os eventos de segurança do WAF da Akamai pela SIEM Integration API: regras disparadas, ação aplicada, IP e geo do atacante e a requisição HTTP."
 ---
 
 # Akamai App & API Protector (WAF)

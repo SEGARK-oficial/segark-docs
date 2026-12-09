@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Wazuh
-description: Colete alertas do Wazuh e, se quiser, envie eventos de volta para o Wazuh como destino.
+description: Conecte o Manager e o Indexer do Wazuh para coletar e normalizar alertas e, se quiser, use o Wazuh também como destino, com proteção anti-loop.
 ---
 
 # Wazuh

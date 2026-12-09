@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: AWS CloudWatch Logs
-description: Collect the events of a CloudWatch Logs log group (Lambda, ECS, API Gateway, RDS, applications) with FilterLogEvents
+description: Collect a CloudWatch Logs log group (Lambda, ECS, API Gateway, RDS, applications) with FilterLogEvents and normalize its events to OCSF in CentralOps.
 ---
 
 # AWS CloudWatch Logs

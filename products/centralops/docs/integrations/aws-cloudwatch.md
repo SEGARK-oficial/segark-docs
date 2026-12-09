@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: AWS CloudWatch Logs
-description: Colete os eventos de um log group do CloudWatch Logs (Lambda, ECS, API Gateway, RDS, aplicações) com FilterLogEvents
+description: Colete no CentralOps os logs de um log group do CloudWatch Logs (Lambda, ECS, API Gateway, RDS e aplicações) via FilterLogEvents, a cada 5 minutos.
 ---
 
 # AWS CloudWatch Logs

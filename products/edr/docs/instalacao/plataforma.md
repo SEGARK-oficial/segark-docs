@@ -1,7 +1,7 @@
 ---
 title: Instalar a plataforma
 sidebar_position: 1
-description: Instalação passo a passo da plataforma do SEGARK EDR com Docker Compose.
+description: "Instalação passo a passo da plataforma do SEGARK EDR com Docker Compose: segredos, chaves, certificado do gateway, .env, administrador e versões do agente."
 ---
 
 # Instalar a plataforma

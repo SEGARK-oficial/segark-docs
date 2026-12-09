@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Atualizar de versão
-description: "Passo a passo para atualizar o CentralOps de uma versão para a mais recente (ex.: 2.3.0 → 2.3.1) — mecânica genérica no Compose e no Helm, migração idempotente no boot, verificação e rollback — mais as notas de cada versão, incluindo a 2.0.0, que quebra compatibilidade."
+description: Atualize o CentralOps no Compose ou no Helm com migração idempotente no boot, verificação e rollback, mais as notas de cada versão, incluindo a 2.0.0.
 ---
 
 # Atualizar de versão

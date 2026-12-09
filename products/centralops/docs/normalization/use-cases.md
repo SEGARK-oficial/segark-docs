@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Casos de Uso — Guias Passo a Passo"
-description: "Como criar, testar e ativar um mapeamento na tela de Mapeamentos, com três exemplos reais de vendor"
+description: Passo a passo para criar, testar com Dry Run e ativar um mapeamento na tela Mapeamentos, com exemplos de Microsoft Defender, Sophos e um vendor novo.
 ---
 
 # Casos de Uso — Guias Passo a Passo

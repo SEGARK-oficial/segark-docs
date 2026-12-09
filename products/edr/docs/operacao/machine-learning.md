@@ -1,7 +1,7 @@
 ---
 title: Machine learning
 sidebar_position: 4
-description: Os modelos de machine learning para executáveis Linux e Windows, o que cada um faz nesta versão e como ligar.
+description: Os modelos de machine learning ELF e PE do SEGARK EDR para executáveis Linux e Windows, os modos desligado, relatório e alerta, e como ligar nesta versão.
 ---
 
 # Machine learning

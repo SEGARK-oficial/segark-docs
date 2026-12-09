@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: "A plataforma não está respondendo? O que fazer"
-description: "Guia para o usuário identificar sinais de que o CentralOps está fora do ar ou degradado e saber quando acionar o administrador da plataforma — mais o procedimento de recuperação, para o administrador, quando uma atualização fica pendurada na migração de schema."
+description: Sinais de que o CentralOps está fora do ar, o que checar na interface e quando acionar o admin, mais a recuperação de migração pendurada ou lock timeout.
 ---
 
 # A plataforma não está respondendo? O que fazer

@@ -1,7 +1,7 @@
 ---
 title: Histórico de atualizações
 sidebar_position: 99
-description: O que mudou em cada versão do SEGARK EDR.
+description: Novidades, correções e mudanças incompatíveis de cada versão da plataforma do SEGARK EDR, com a imagem do assinador e o link para as notas completas.
 ---
 
 # Histórico de atualizações

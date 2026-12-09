@@ -1,7 +1,7 @@
 ---
 title: Requisitos do servidor
 sidebar_position: 1
-description: O que o servidor da plataforma do SEGARK EDR precisa ter antes da instalação.
+description: "O que o servidor da plataforma do SEGARK EDR precisa antes da instalação: Linux com Docker Compose v2, nome DNS, NTP, saída HTTPS e os serviços que roda."
 ---
 
 # Requisitos do servidor da plataforma

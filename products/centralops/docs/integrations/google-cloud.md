@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Google Cloud (Pub/Sub)
-description: Colete Cloud Audit Logs (IAM, login), audit do GKE e auditoria do Cloud SQL MySQL via Pub/Sub
+description: Colete Cloud Audit Logs (IAM, login), audit do GKE e auditoria do Cloud SQL MySQL no CentralOps via Pub/Sub, com sinks, subscriptions e Workload Identity.
 ---
 
 # Google Cloud (Pub/Sub)

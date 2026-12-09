@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Visão Geral
-description: O que é o CentralOps, para quem serve e como os dados fluem na plataforma
+description: "O que é o CentralOps: coleta alertas de Sophos, Defender, NinjaOne e Wazuh, normaliza os campos e entrega a destinos como Splunk, Elastic e Sentinel."
 ---
 
 # Visão Geral

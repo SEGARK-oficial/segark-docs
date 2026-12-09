@@ -1,7 +1,7 @@
 ---
 title: Alertas
 sidebar_position: 1
-description: Triagem de alertas no console do SEGARK EDR, o alerta comportamental com a cadeia de eventos e a História do incidente.
+description: "Triagem de alertas no console do SEGARK EDR: status, árvore de processos, cadeia do alerta comportamental, confiança, gravidade e a História do incidente."
 ---
 
 # Alertas

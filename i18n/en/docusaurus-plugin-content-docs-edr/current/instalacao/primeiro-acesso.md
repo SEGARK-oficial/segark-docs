@@ -1,7 +1,7 @@
 ---
 title: First login
 sidebar_position: 2
-description: Sign in to the console, turn on MFA, import the license and review the security settings.
+description: "First login to the SEGARK EDR console: change the password, enroll MFA, import the license, review organization security settings and create team users."
 ---
 
 # First login to the console

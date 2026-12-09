@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: "Eventos com redação de PII não chegam ao destino"
-description: "Por que eventos de uma rota com redação de PII podem parar de chegar ao destino configurado e cair no destino padrão da organização, e como identificar e resolver pela interface."
+description: Por que eventos de uma rota com redação de PII não chegam ao destino e vão ao destino padrão ou à fila de reenvio, e como achar a causa e resolver.
 ---
 
 # Eventos com redação de PII não chegam ao destino

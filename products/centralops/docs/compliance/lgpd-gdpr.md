@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: LGPD / GDPR — Direito ao esquecimento
-description: Como apagar todos os dados de uma organização e mascarar dados pessoais antes de enviá-los a destinos externos
+description: "Atenda LGPD e GDPR no CentralOps: apague todos os dados de uma organização (direito ao esquecimento) e mascare dados pessoais por rota antes de enviar."
 ---
 
 # LGPD / GDPR — Direito ao esquecimento e minimização de dados

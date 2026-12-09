@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: "Destino: Splunk HEC"
-description: Envie eventos normalizados ao Splunk pela tela de Destinos, sem sair da interface do CentralOps.
+description: Envie eventos normalizados ao Splunk pelo HTTP Event Collector, com endereço, token e índice, em lotes com nova tentativa, pela tela de Destinos.
 ---
 
 # Destino: Splunk HEC

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Sophos Central
-description: Conecte o Sophos Central ao CentralOps para coletar alertas e cases de ameaça
+description: "Conecte o Sophos Central ao CentralOps para coletar alertas e cases de ameaça XDR/MDR: credenciais de API, região, Tenant ID e a primeira coleta."
 ---
 
 # Sophos Central

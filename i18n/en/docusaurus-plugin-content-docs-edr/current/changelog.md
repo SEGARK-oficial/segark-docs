@@ -1,7 +1,7 @@
 ---
 title: Changelog
 sidebar_position: 99
-description: What changed in each version of SEGARK EDR.
+description: New features, fixes and breaking changes in each SEGARK EDR platform version, with the signer image and a link to the full release notes.
 ---
 
 # Changelog

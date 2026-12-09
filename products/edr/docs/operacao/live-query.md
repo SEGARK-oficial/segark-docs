@@ -1,7 +1,7 @@
 ---
 title: Live Query
 sidebar_position: 6
-description: Consultar o estado atual de vários hosts de uma vez.
+description: "Live Query no SEGARK EDR: consulte processos, portas abertas, usuários e pacotes de até 500 hosts de uma vez, com consultas prontas para o dia a dia."
 ---
 
 # Live Query

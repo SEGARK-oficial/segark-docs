@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Ingestão push (edge-collector)
-description: Configure uma coletor de borda para enviar eventos em tempo real ao CentralOps via HTTPS
+description: Use um edge-collector Vector ou Fluent Bit para enviar eventos em tempo real ao CentralOps via HTTPS, com token de ingestão, Splunk HEC e OpenTelemetry.
 ---
 
 # Ingestão push (edge-collector)

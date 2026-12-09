@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Coletores
-description: Como o CentralOps coleta eventos dos seus fornecedores de forma contínua e o que você acompanha na interface.
+description: Como o CentralOps puxa eventos dos seus fornecedores de forma contínua, o que acompanhar na interface e o que a plataforma faz quando a coleta falha.
 ---
 
 # Coletores

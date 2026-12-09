@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Despliegue con Kubernetes (Helm)
-description: Ejecuta CentralOps en producción multi-nodo con el Helm chart — API, workers, HPA, PDB y NetworkPolicies.
+description: "Ejecuta CentralOps en producción multinodo con el Helm chart: API, frontend y workers de Celery, HPA, PDB, NetworkPolicies y secretos fuera de values.yaml."
 ---
 
 # Despliegue con Kubernetes (Helm)

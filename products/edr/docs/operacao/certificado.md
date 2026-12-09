@@ -1,7 +1,7 @@
 ---
 title: Certificado do gateway
 sidebar_position: 10
-description: Onde guardar as chaves do certificado do gateway e como renovar o certificado sem desconectar os agentes.
+description: Onde guardar as chaves do certificado do gateway do SEGARK EDR, como ver a validade e como renovar com a mesma chave sem desconectar os agentes.
 ---
 
 # Certificado do gateway

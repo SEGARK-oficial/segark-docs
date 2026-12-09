@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: Okta
-description: Colete o System Log da Okta (logins, MFA, ciclo de vida de usuários) com um token de API
+description: "Colete o System Log da Okta no CentralOps com um token de API: logins, desafios e falhas de MFA, ciclo de vida de usuários e ações de administrador."
 ---
 
 # Okta

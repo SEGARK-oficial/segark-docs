@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: Veeam Backup & Replication
-description: Colete as sessões de job do Veeam Backup & Replication (backup, réplica, restore) pela REST API do servidor VBR
+description: Colete as sessões de job do Veeam Backup & Replication (backup, réplica e restore) pela REST API do VBR, a cada 5 minutos, para o SOC ver falhas.
 ---
 
 # Veeam Backup & Replication

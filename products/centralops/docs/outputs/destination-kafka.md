@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: "Destino: Apache Kafka"
-description: Encaminhe eventos normalizados para um tópico Apache Kafka (ou compatível) como destino do pipeline.
+description: Publique eventos normalizados num tópico Apache Kafka ou compatível (Redpanda, AWS MSK, Confluent Cloud, Event Hubs), com entrega idempotente.
 ---
 
 # Destino: Apache Kafka

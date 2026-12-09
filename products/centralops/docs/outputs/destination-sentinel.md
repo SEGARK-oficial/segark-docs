@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: "Destino: Microsoft Sentinel"
-description: Envie seus eventos normalizados para o Microsoft Sentinel e acompanhe a entrega pela própria interface do CentralOps.
+description: "Envie eventos normalizados ao Microsoft Sentinel: o que preparar no Azure, como criar o destino e a regra de envio e como conferir se os eventos chegam."
 ---
 
 # Destino: Microsoft Sentinel

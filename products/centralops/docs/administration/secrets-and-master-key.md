@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Credenciais e segredos das integrações
-description: Como o CentralOps protege as credenciais das integrações e como substituir um segredo comprometido pela interface
+description: Como o CentralOps criptografa em repouso as credenciais das integrações, como conferir quais estão configuradas e substituir um segredo comprometido.
 ---
 
 # Credenciais e segredos das integrações

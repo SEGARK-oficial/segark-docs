@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Operar destinos (saúde, fila de reenvio, métricas)
-description: Acompanhe a saúde dos destinos, investigue falhas, reenvie eventos e gerencie credenciais — tudo pela interface.
+description: Acompanhe a saúde de cada destino, teste a conexão, investigue a fila de reenvio, reenvie eventos retidos e rotacione credenciais pela interface.
 ---
 
 # Operar destinos

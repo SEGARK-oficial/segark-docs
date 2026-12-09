@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Windows Event Log (WEC)
-description: Colete eventos de segurança via Windows Event Forwarding (WEF) e Windows Event Collector (WEC)
+description: Colete logons e falhas de autenticação do Windows (4624 e 4625) via WEF e WEC, com Fluent Bit enviando ao CentralOps por token, normalizados em OCSF.
 ---
 
 # Windows Event Log (WEC)

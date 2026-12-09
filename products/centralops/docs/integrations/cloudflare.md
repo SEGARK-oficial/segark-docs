@@ -1,7 +1,7 @@
 ---
 sidebar_position: 14
 title: Cloudflare (WAF e segurança)
-description: Colete os eventos de segurança das suas zonas na Cloudflare (WAF, regras de firewall, rate limiting, bots) pela GraphQL Analytics API — ação aplicada, regra, IP real do cliente, geo e a requisição HTTP
+description: Colete os eventos de segurança das zonas Cloudflare (WAF, firewall, rate limiting, bots) pela GraphQL Analytics API, com o IP real do cliente, regra e geo.
 ---
 
 # Cloudflare (WAF e segurança)

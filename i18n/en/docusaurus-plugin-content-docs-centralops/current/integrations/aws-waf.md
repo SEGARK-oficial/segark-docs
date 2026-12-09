@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: AWS WAF
-description: Collect the log of every request evaluated by AWS WAF web ACLs, read from S3 or from CloudWatch Logs
+description: "Collect the log of every request evaluated by AWS WAF web ACLs, from S3 or CloudWatch Logs: blocked attacks, what got through and rule tuning."
 ---
 
 # AWS WAF

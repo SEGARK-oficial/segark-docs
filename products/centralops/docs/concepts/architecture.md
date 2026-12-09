@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Como o CentralOps funciona
-description: Os três estágios do CentralOps (coletar, normalizar, entregar) e onde você acompanha cada um pela interface
+description: Entenda os três estágios do CentralOps (coletar, normalizar e entregar), onde acompanhar cada um na interface e onde olhar quando algo atrasa ou falha.
 ---
 
 # Como o CentralOps funciona

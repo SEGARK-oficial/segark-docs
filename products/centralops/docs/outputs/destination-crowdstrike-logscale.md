@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: "Destino: CrowdStrike Falcon LogScale"
-description: Envie eventos normalizados ao LogScale pela tela de Destinos, sem sair da interface do CentralOps.
+description: Envie eventos normalizados ao CrowdStrike Falcon LogScale com URL HEC e token de ingestão, configurando tudo na tela de Destinos do CentralOps.
 ---
 
 # Destino: CrowdStrike Falcon LogScale

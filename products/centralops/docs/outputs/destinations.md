@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Destinos (catálogo e como configurar)
-description: Para onde o CentralOps envia seus eventos — tipos de destino disponíveis, quando usar cada um, como criar, testar, monitorar e trocar credenciais pela interface.
+description: "Para onde o CentralOps envia seus eventos: tipos de destino, quando usar cada um e como criar, testar, monitorar e trocar credenciais pela interface."
 ---
 
 # Destinos

@@ -1,7 +1,7 @@
 ---
 title: Atualizações
 sidebar_position: 7
-description: Como o agente e o conteúdo de detecção se atualizam, e como controlar o ritmo.
+description: Como o agente e o conteúdo de detecção do SEGARK EDR se atualizam em anéis, com portão de qualidade, kill-switch e pedido de reversão.
 ---
 
 # Atualizações

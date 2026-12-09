@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: RBAC (Controle de acesso)
-description: Papéis e permissões — o que cada perfil de usuário pode fazer na plataforma
+description: "Os papéis Viewer, Operator, Engineer e Admin do CentralOps: o que cada um pode fazer, escopo por organização e subárvore e exemplos de atribuição em MSSP."
 ---
 
 # RBAC — Controle de acesso por papéis

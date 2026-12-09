@@ -1,7 +1,7 @@
 ---
 sidebar_position: 12
 title: Receptor syslog nativo
-description: Aponte o firewall, o servidor Linux ou o WEC direto para o CentralOps em UDP/TCP 514 ou TLS 6514, sem edge-collector — a rede é a credencial, o conteúdo decide o stream
+description: Aponte firewall, Linux ou WEC direto ao CentralOps em UDP/TCP 514 ou TLS 6514, sem edge-collector, com fonte por CIDR e parse de RFC 5424, CEF e LEEF.
 ---
 
 # Receptor syslog nativo

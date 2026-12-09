@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Configuração da plataforma
-description: O que o administrador configura na interface — coletores, destinos, roteamento, identidade e segredos
+description: Onde o administrador configura coletores, destinos, rotas, login Microsoft Entra, captura ao vivo e segredos no CentralOps, tudo pela interface web.
 ---
 
 # Configuração da plataforma

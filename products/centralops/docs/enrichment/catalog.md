@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Catálogo de fontes
-description: O que cada fonte de enriquecimento faz, que campos devolve, e o que ela exige para funcionar
+description: "As nove fontes de enriquecimento do CentralOps, como tabelas do cliente, GeoIP, OpenCTI, VirusTotal e GreyNoise: o que cada uma devolve e o que exige."
 ---
 
 # Catálogo de fontes

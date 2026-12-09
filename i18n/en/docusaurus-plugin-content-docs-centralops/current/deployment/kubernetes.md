@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Deploy with Kubernetes (Helm)
-description: Run CentralOps in multi-node production with the Helm chart — API, workers, HPA, PDB, and NetworkPolicies.
+description: "Run CentralOps in multi-node production with the Helm chart: API, frontend and Celery workers, HPA, PDB, NetworkPolicies and secrets outside values.yaml."
 ---
 
 # Deploy with Kubernetes (Helm)

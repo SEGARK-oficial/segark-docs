@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: Fluxo de dados
-description: O mapa Fontes → Roteamento → Destinos, com vazão e saúde por destino, e o card de redução de volume e custo.
+description: O grafo Fontes, Roteamento e Destinos com vazão em eventos por minuto e saúde de cada destino, mais o card de redução de volume e custo.
 ---
 
 # Fluxo de dados

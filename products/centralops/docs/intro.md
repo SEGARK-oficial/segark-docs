@@ -2,7 +2,7 @@
 sidebar_position: 0
 slug: /
 title: CentralOps
-description: "Plataforma que coleta a telemetria dos seus vendors de segurança, padroniza tudo em um formato único e entrega a múltiplos destinos — operada 100% pela interface web."
+description: CentralOps coleta a telemetria dos seus vendors de segurança, padroniza tudo num formato único e entrega a vários destinos, com cada cliente isolado.
 ---
 
 # CentralOps

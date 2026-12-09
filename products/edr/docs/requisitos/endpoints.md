@@ -1,7 +1,7 @@
 ---
 title: Requisitos dos endpoints
 sidebar_position: 2
-description: Distribuições, kernels e arquiteturas suportados pelo agente do SEGARK EDR, e o que muda nos kernels antigos.
+description: Distribuições, kernels e arquiteturas suportados pelo agente Linux do SEGARK EDR, o que muda em kernels antigos ou sem BTF e a situação do agente Windows.
 ---
 
 # Requisitos dos endpoints

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Detecções
-description: Alertas de 1ª classe originários de queries e correlações, com triagem e supressão inteligente
+description: "Triagem de alertas de scheduled queries, buscas ao vivo e correlações: severidade OCSF, status aberto, reconhecido ou fechado e supressão de ruído."
 ---
 
 # Detecções

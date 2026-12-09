@@ -1,7 +1,7 @@
 ---
 title: Primeiro acesso
 sidebar_position: 2
-description: Entrar no console, ativar o MFA, importar a licença e revisar as configurações de segurança.
+description: "Primeiro acesso ao console do SEGARK EDR: trocar a senha, cadastrar o MFA, importar a licença, revisar a segurança da organização e criar os usuários."
 ---
 
 # Primeiro acesso ao console

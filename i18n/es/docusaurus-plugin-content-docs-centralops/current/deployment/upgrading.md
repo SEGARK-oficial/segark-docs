@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Actualizar de versión
-description: "Paso a paso para llevar CentralOps de una versión a la más reciente (p. ej. 1.1.0 → 2.0.0) — la mecánica genérica en Compose y Helm, la migración idempotente en el arranque, verificación y rollback — más las notas de la versión 2.0.0."
+description: "Actualiza CentralOps en Docker Compose o Helm: cambio del tag de imagen, migración idempotente, verificación, rollback y notas de versión."
 ---
 
 # Actualizar de versión

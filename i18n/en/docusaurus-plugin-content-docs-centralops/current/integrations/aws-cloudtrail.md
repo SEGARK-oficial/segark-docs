@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: AWS CloudTrail
-description: Collect AWS API events (IAM, console, resource changes) by reading the files that CloudTrail delivers to S3
+description: Collect CloudTrail API events (IAM, console logins, resource changes) from the trail files in S3 and normalize them to OCSF API Activity in CentralOps.
 ---
 
 # AWS CloudTrail

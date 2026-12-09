@@ -2,7 +2,7 @@
 title: Visão geral
 slug: /
 sidebar_position: 1
-description: O que é o SEGARK EDR, como as partes se encaixam e por onde começar.
+description: O que é o SEGARK EDR, como a plataforma e o agente se encaixam, como os dados circulam, a licença gratuita de até 50 endpoints e por onde começar.
 ---
 
 # SEGARK EDR

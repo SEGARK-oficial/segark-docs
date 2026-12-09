@@ -1,7 +1,7 @@
 ---
 sidebar_position: 18
 title: "Destino: Datadog Logs"
-description: Encaminhe eventos para observabilidade — alimentar Datadog amplia seu TAM além do SOC.
+description: Encaminhe eventos normalizados ao Datadog Logs com API key e site da região, para correlacionar alertas de segurança com métricas e logs de operação.
 ---
 
 # Destino: Datadog Logs

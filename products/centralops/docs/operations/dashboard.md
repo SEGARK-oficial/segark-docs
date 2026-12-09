@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Dashboard
-description: Visão geral em tempo quase real da coleta, do roteamento e da entrega de eventos aos destinos.
+description: "Indicadores quase em tempo real de coleta, normalização, roteamento e entrega: funil do pipeline, EPS, quarentena e fila de reenvio por destino."
 ---
 
 # Dashboard

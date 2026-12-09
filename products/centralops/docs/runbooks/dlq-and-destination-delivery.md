@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Fila de reenvio e entrega a destinos
-description: Diagnostique e reprocesse eventos que falharam ao serem entregues a um destino, direto pela interface.
+description: Diagnostique por que um destino recusou eventos, inspecione a fila de reenvio por sintoma e reprocesse os eventos retidos pela interface, sem perdas.
 ---
 
 # Fila de reenvio e entrega a destinos

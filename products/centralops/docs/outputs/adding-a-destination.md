@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: Destinos — catálogo e tipos disponíveis
-description: O que são destinos no CentralOps, quais tipos existem e como o administrador adiciona um destino pela interface.
+description: "O catálogo de destinos do CentralOps: quais tipos existem, como o administrador adiciona um destino pela interface e como funcionam entrega e reenvio."
 ---
 
 # Destinos: catálogo e tipos disponíveis

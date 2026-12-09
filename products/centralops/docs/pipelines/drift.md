@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Campos novos detectados (drift)
-description: Descubra campos que os fornecedores começaram a enviar e ainda não estão sendo aproveitados
+description: Descubra campos que os fornecedores começaram a enviar e o mapeamento ainda não aproveita, veja amostras e marque cada um como mapeado ou ignorado.
 ---
 
 # Campos novos detectados (drift)

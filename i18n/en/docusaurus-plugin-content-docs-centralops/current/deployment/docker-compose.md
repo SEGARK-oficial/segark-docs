@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Deploy with Docker Compose
-description: Bring up CentralOps on a single host with Docker Compose — API, workers, database, and frontend in minutes.
+description: "Run CentralOps on one host with Docker Compose: API, Celery workers, scheduler, Redis, Postgres and frontend, plus required secrets and health checks."
 ---
 
 # Deploy with Docker Compose

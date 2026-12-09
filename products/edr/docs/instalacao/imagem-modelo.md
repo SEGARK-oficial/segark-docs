@@ -1,7 +1,7 @@
 ---
 title: Imagem-modelo (golden image)
 sidebar_position: 5
-description: Preparar uma imagem de VM com o agente Linux para que cada cópia se registre como um dispositivo novo.
+description: Prepare uma imagem-modelo de VM com o agente Linux e o prepare-image, para que cada cópia se registre no primeiro boot como um dispositivo novo do tenant.
 ---
 
 # Imagem-modelo (golden image)

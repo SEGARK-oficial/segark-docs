@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Agendamento de coletas
-description: Como o CentralOps coleta eventos automaticamente e como pausar ou retomar a coleta de uma integração
+description: Como o CentralOps agenda a coleta automática de cada integração, como acompanhar o status e como pausar ou retomar uma integração em manutenção.
 ---
 
 # Agendamento de coletas

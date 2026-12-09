@@ -1,7 +1,7 @@
 ---
 title: Atualizar a plataforma
 sidebar_position: 11
-description: Como passar a plataforma do SEGARK EDR para uma versão nova e como voltar atrás.
+description: Passo a passo para levar a plataforma do SEGARK EDR a uma versão nova, com backup, troca do assinador e conferência, e como voltar à versão anterior.
 ---
 
 # Atualizar a plataforma

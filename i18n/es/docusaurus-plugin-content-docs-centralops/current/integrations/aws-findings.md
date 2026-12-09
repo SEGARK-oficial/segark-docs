@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: AWS Security Hub y GuardDuty
-description: Recolecta los hallazgos de seguridad de AWS (Security Hub en ASFF y GuardDuty) como OCSF Detection Finding
+description: Trae a CentralOps los hallazgos de Security Hub (ASFF) y GuardDuty de AWS como OCSF 1.8 Detection Finding, para una cuenta o una AWS Organization.
 ---
 
 # AWS Security Hub y GuardDuty
