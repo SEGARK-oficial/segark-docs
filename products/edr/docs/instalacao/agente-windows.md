@@ -1,7 +1,7 @@
 ---
 title: Agente Windows
 sidebar_position: 4
-description: Situação do agente Windows do SEGARK EDR e como instalá-lo para avaliação em laboratório.
+description: "Agente Windows do SEGARK EDR em pré-release: o que o MSI já cobre (ETW, AMSI, quarentena, isolamento) e como instalá-lo para avaliação em laboratório."
 ---
 
 # Agente Windows

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: Fortinet FortiGate
-description: Receba eventos de tráfego do FortiGate via syslog push e edge-collector Vector
+description: Receba eventos de tráfego e segurança do Fortinet FortiGate no CentralOps via syslog, com um edge-collector Vector e token de ingestão, passo a passo.
 ---
 
 # Fortinet FortiGate

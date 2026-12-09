@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Filtro de coleta
-description: Empurre o descarte para a consulta feita ao fornecedor, em vez de trazer tudo e jogar fora depois — o que isso economiza, o que isso custa em fidelidade e como configurar.
+description: "Restrinja a consulta ao fornecedor em vez de descartar no roteamento: o que o filtro de coleta economiza, o que custa em fidelidade e como ligá-lo."
 ---
 
 # Filtro de coleta

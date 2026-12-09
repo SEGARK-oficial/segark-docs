@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Hierarquia de tenants e MSP
-description: Modelo de tree, personas de admin (global, MSP/reseller, tenant), quotas de sub-tenants, auto-seed de admin
+description: "Entenda a árvore de organizações do CentralOps: admin global, de MSP/reseller e de tenant, quotas de sub-tenants, auto-seed de admin e anti-escalonamento."
 ---
 
 # Hierarquia de tenants e MSP

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Deploy com Kubernetes (Helm)
-description: Rode o CentralOps em produção multi-node com o Helm chart — API, workers, HPA, PDB e NetworkPolicies.
+description: "Rode o CentralOps em produção multi-node com o Helm chart: API, workers, HPA, PDB e NetworkPolicies, broker Kafka gerenciado, PgBouncer e dimensionamento."
 ---
 
 # Deploy com Kubernetes (Helm)

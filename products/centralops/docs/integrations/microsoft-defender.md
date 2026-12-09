@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Microsoft Defender
-description: Conecte o Microsoft Defender ao CentralOps para coletar incidentes, alertas e executar hunts com KQL
+description: Conecte o Microsoft Defender ao CentralOps para coletar incidentes e alertas, com app no Azure AD e permissões de API, e rodar advanced hunting com KQL.
 ---
 
 # Microsoft Defender

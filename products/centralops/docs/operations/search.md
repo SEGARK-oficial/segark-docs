@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Onde pesquisar eventos
-description: Por que a busca acontece no destino, o que o console oferece e como escrever consultas que aproveitam a normalização
+description: Por que a busca de eventos acontece no destino e não no console, o que Detecções, Queries salvas e Busca federada oferecem e como consultar.
 ---
 
 # Onde pesquisar eventos

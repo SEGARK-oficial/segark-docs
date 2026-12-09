@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: "Eventos chegando horas depois"
-description: "A coleta roda sem erro e mesmo assim os eventos chegam ao destino com horas de atraso — como confirmar o acúmulo, medir o quanto dele é descartável e escolher entre filtrar na origem, esperar ou pular o backlog."
+description: "Coleta sem erro, mas eventos com horas de atraso: confirme o acúmulo, meça quanto é descartável e escolha entre filtrar na origem, esperar ou pular."
 ---
 
 # Eventos chegando horas depois

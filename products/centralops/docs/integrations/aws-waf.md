@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: AWS WAF
-description: Colete o log de cada requisição avaliada pelas web ACLs do AWS WAF, lido do S3 ou do CloudWatch Logs
+description: "Colete o log de cada requisição avaliada pelas web ACLs do AWS WAF, lido do S3 ou do CloudWatch Logs: ação, regra, IP e país do cliente, URI e User-Agent."
 ---
 
 # AWS WAF

@@ -1,7 +1,7 @@
 ---
 title: Ports and firewall
 sidebar_position: 3
-description: Port matrix for the SEGARK EDR platform and agents, with sample firewall rules.
+description: Port matrix for the SEGARK EDR platform and agents, egress during installation, port 443 for the agents and sample firewall rules for ufw and firewalld.
 ---
 
 # Ports and firewall rules

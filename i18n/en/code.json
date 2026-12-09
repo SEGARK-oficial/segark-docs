@@ -3,7 +3,7 @@
     "message": "Documentation"
   },
   "portal.meta.description": {
-    "message": "Documentation for SEGARK Pipeline and SEGARK EDR."
+    "message": "Documentation for SEGARK Pipeline, the security data pipeline on the open-source CentralOps engine, and SEGARK EDR for Linux servers in your environment."
   },
   "portal.heading": {
     "message": "SEGARK documentation"

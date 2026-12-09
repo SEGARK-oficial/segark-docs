@@ -1,7 +1,7 @@
 ---
 sidebar_position: 17
 title: "Destino: Webhook Genérico"
-description: Envie eventos para qualquer endpoint HTTP, integre com SOAR, automação e serviços ad-hoc.
+description: Envie eventos normalizados a qualquer endpoint HTTP, como um SOAR, com Bearer ou Basic Auth, lotes em array ou NDJSON, assinatura HMAC e Idempotency-Key.
 ---
 
 # Destino: Webhook Genérico

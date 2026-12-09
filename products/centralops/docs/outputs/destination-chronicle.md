@@ -1,7 +1,7 @@
 ---
 sidebar_position: 19
 title: "Destino: Google SecOps (Chronicle)"
-description: Integre com o SIEM next-gen do Google — Chronicle ingere eventos normalizados via API REST.
+description: Envie eventos normalizados ao Google SecOps (Chronicle) em lotes pela API, com Project ID, Customer ID, região e log type UDM, e acompanhe a entrega.
 ---
 
 # Destino: Google SecOps (Chronicle)

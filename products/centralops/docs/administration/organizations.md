@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Organizações
-description: Separe os dados de cada cliente ou departamento na mesma plataforma, com isolamento total entre eles.
+description: "Crie organizações no CentralOps para isolar os dados de cada cliente ou departamento: integrações, destinos, usuários, retenção e exclusão LGPD/GDPR."
 ---
 
 # Organizações

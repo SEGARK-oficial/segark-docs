@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Receitas
-description: Tarefas prontas com curl, do monitoramento externo ao destravamento de um coletor parado.
+description: "Receitas com curl para a API do CentralOps: monitoramento externo somente leitura, destravar coletor parado, triagem de quarentena, recoleta e inventário."
 ---
 
 # Receitas

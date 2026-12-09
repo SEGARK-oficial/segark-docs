@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: SEGARK EDR
-description: Colete as detecções e a telemetria de endpoint do SEGARK EDR pela API de coleta para SIEM da plataforma, com conta de serviço revogável, e normalize para OCSF 1.8
+description: Colete detecções e telemetria de endpoint do SEGARK EDR pela API de coleta para SIEM, com conta de serviço revogável, e normalize tudo para OCSF 1.8.
 ---
 
 # SEGARK EDR

@@ -1,7 +1,7 @@
 ---
 title: Portas e firewall
 sidebar_position: 3
-description: Matriz de portas da plataforma e dos agentes do SEGARK EDR, com exemplos de regras de firewall.
+description: Matriz de portas da plataforma e dos agentes do SEGARK EDR, saída na instalação, porta 443 para os agentes e exemplos de regras para ufw e firewalld.
 ---
 
 # Portas e regras de firewall

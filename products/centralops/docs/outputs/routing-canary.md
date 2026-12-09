@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: Cutover gradual de SIEM (canary)
-description: Migrar eventos de um destino para outro aos poucos, sem big-bang e sem perder eventos.
+description: Migre eventos de um SIEM para outro aos poucos, de 0% a 100% para o destino novo, com o mesmo caminho por evento e nenhum evento perdido.
 ---
 
 # Cutover gradual de SIEM (canary)

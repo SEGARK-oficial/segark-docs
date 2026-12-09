@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: "Destino: ClickHouse"
-description: Envie eventos normalizados ao ClickHouse pela tela de Destinos para análise e armazenamento columnar em tempo real.
+description: Envie eventos normalizados ao ClickHouse pela tela de Destinos, em lotes com nova tentativa automática, para análise columnar, dashboards e BI via SQL.
 ---
 
 # Destino: ClickHouse

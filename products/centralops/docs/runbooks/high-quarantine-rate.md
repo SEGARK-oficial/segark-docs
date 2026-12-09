@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Resolver taxa alta de quarentena
-description: O que fazer quando muitos eventos param em quarentena por erro de validação, parse ou mapeamento.
+description: "Muitos eventos em quarentena por JSON inválido, campo obrigatório ausente ou mapeamento quebrado: diagnóstico em 3 passos, correção e limpeza em massa."
 ---
 
 # Resolver taxa alta de quarentena

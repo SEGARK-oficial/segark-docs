@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Quarentena
-description: Triagem de eventos que falharam na validação antes de chegar aos destinos
+description: "Triagem dos eventos que falharam na validação ou no mapeamento: veja o erro exato, corrija a regra e reprocesse, ou descarte o ruído em massa."
 ---
 
 # Quarentena

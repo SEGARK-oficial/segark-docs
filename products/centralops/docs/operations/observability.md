@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: Observabilidade (OTel)
-description: "As duas superfícies de observabilidade do CentralOps — a in-app (sem configuração) e a de ops/SRE via OpenTelemetry. Passo a passo para ligar o OTel, apontar para um Collector e consumir métricas, traces e logs em Prometheus/Grafana/Loki/Tempo/Datadog."
+description: "As duas superfícies de observabilidade do CentralOps: a in-app, sem configuração, e a de SRE via OpenTelemetry, com métricas, traces e logs por OTLP."
 ---
 
 # Observabilidade

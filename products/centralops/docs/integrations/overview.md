@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Visão geral de integrações
-description: O que são integrações no CentralOps, quais plataformas são suportadas e o que acontece depois de conectar uma.
+description: O que são integrações no CentralOps, quais plataformas de coleta e destinos são suportados, como acompanhar a saúde e o que fazer quando uma fica vermelha.
 ---
 
 # Visão geral de integrações

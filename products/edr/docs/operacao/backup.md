@@ -1,7 +1,7 @@
 ---
 title: Backup e restauração
 sidebar_position: 9
-description: Backup cifrado da plataforma, o que guardar no cofre, cópia fora do servidor e restauração.
+description: "Backup cifrado da plataforma do SEGARK EDR: o que fica fora e vai para o cofre (.env, pki/out), cópia fora do servidor e restauração numa pilha vazia."
 ---
 
 # Backup e restauração

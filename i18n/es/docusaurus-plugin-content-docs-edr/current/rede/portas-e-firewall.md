@@ -1,7 +1,7 @@
 ---
 title: Puertos y firewall
 sidebar_position: 3
-description: Matriz de puertos de la plataforma y de los agentes de SEGARK EDR, con ejemplos de reglas de firewall.
+description: Matriz de puertos de la plataforma y los agentes de SEGARK EDR, salida en la instalación, puerto 443 para agentes y ejemplos de reglas de ufw y firewalld.
 ---
 
 # Puertos y reglas de firewall

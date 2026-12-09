@@ -1,7 +1,7 @@
 ---
 title: Resposta
 sidebar_position: 5
-description: Isolar hosts, encerrar processos, quarentena e Live Response.
+description: "Resposta a incidentes no SEGARK EDR: isolar hosts, encerrar processos, quarentena, resposta automática na política e Live Response gravado, por papel."
 ---
 
 # Resposta a incidentes

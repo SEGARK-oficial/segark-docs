@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: "Destino: Syslog e JSONL"
-description: Envie eventos como Syslog (RFC 3164/5424) para o Wazuh e SIEMs, ou grave em arquivo JSONL local como buffer durável.
+description: Entregue eventos como Syslog RFC 3164 ao Wazuh, RFC 5424 ao Graylog, Splunk ou QRadar, ou grave em arquivo JSONL local como cópia durável.
 ---
 
 # Syslog e JSONL

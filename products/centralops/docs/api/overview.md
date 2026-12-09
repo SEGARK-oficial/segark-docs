@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Visão geral da API
-description: Como a API do CentralOps se organiza, o que dá para automatizar com ela e por onde começar quando você já tem um token.
+description: "Como a API do CentralOps se organiza: endereço base, tokens de gestão e de ingestão, versionamento e o que automatizar, do monitoramento à ingestão push."
 ---
 
 # API do CentralOps

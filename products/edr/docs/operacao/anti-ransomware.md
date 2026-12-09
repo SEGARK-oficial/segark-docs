@@ -1,7 +1,7 @@
 ---
 title: Anti-ransomware
 sidebar_position: 3
-description: Como o SEGARK EDR detecta e contém ransomware, e o que fazer depois de um alerta.
+description: Como o anti-ransomware do SEGARK EDR detecta e contém ransomware com arquivos-isca e restauração, os modos, as exclusões e o que fazer depois de um alerta.
 ---
 
 # Anti-ransomware

@@ -2,7 +2,7 @@
 title: Overview
 slug: /
 sidebar_position: 1
-description: What SEGARK EDR is, how the parts fit together and where to start.
+description: What SEGARK EDR is, how the platform and the agent fit together, how data flows, the free license for up to 50 endpoints and where to start.
 ---
 
 # SEGARK EDR

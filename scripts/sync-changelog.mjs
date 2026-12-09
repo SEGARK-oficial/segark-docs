@@ -56,7 +56,7 @@ try {
     '---',
     'title: Histórico de atualizações',
     'sidebar_position: 99',
-    'description: O que mudou em cada versão do SEGARK Pipeline e do motor CentralOps.',
+    'description: "Histórico de versões do SEGARK Pipeline e do motor CentralOps: novidades, correções e mudanças incompatíveis de cada release, geradas das notas no GitHub."',
     '---',
     '',
     '# Histórico de atualizações',

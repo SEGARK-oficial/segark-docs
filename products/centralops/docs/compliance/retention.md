@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Retenção de dados
-description: Defina por quanto tempo cada tipo de dado fica guardado antes de ser apagado automaticamente.
+description: Defina por quantos dias cada tipo de dado (quarentena, campos novos, histórico, buscas) fica guardado no CentralOps antes da limpeza automática diária.
 ---
 
 # Retenção de dados

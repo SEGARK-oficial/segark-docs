@@ -1,7 +1,7 @@
 ---
 sidebar_position: 20
 title: "Destino: Amazon Security Lake (OCSF Parquet)"
-description: Grava eventos em Parquet OCSF no data lake da AWS — retenção longa, conformidade, análise.
+description: Grave eventos em Parquet OCSF numa custom source do Amazon Security Lake, com particionamento determinístico e sem duplicatas, prontos para o Athena.
 ---
 
 # Destino: Amazon Security Lake (OCSF Parquet)

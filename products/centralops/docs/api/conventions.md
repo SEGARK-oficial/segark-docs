@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Convenções
-description: Paginação, erros, datas, redirecionamento e limites. O que vale para todo endpoint, incluindo o que não é uniforme.
+description: Paginação, formato de erro, datas, barra final na URL, sondas de saúde e limites da API do CentralOps, incluindo o que não é uniforme e falha em silêncio.
 ---
 
 # Convenções

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Como enriquecer um evento
-description: Passo a passo completo para criar uma tabela, escrever uma política e testar antes de publicar
+description: Crie uma tabela, escreva uma política de enriquecimento e teste com dry-run antes de publicar, pelo console ou pela API, marcando site e criticidade do IP.
 ---
 
 # Como enriquecer um evento

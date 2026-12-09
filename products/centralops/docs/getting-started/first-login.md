@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Primeiro Login
-description: Crie a conta de administrador inicial, conheça o menu e delegue acesso à equipe de SOC
+description: Entre no CentralOps pela primeira vez, crie a conta de administrador inicial, conheça o menu e dê acesso à equipe de SOC com o papel certo para cada um.
 ---
 
 # Primeiro Login

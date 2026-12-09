@@ -1,7 +1,7 @@
 ---
 title: Políticas
 sidebar_position: 2
-description: Como as políticas de proteção funcionam, os padrões seguros e como mudar com segurança.
+description: Como funcionam as políticas de proteção assinadas do SEGARK EDR, os padrões seguros, o motor comportamental na política e como mudar com um grupo piloto.
 ---
 
 # Políticas de proteção

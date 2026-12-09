@@ -1,7 +1,7 @@
 ---
 sidebar_position: 15
 title: Redação de dados pessoais por rota (LGPD/GDPR)
-description: Mascarar dados pessoais para um destino enquanto outro recebe o evento completo, atendendo LGPD/GDPR
+description: "Mascare dados pessoais por rota, com o evento completo em outro destino: substituir, pseudonimizar, mostrar parcial ou remover o campo, para LGPD/GDPR."
 ---
 
 # Redação de dados pessoais por rota (LGPD/GDPR)

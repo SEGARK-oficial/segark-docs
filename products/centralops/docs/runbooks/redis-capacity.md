@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: "Redis cheio: estado de controle"
-description: "O que o Redis guarda, por que ele não cresce com o volume de eventos e o que fazer quando ele começa a evictar chaves"
+description: O que o Redis do CentralOps guarda como estado de controle, por que ele não cresce com o volume de eventos e o que fazer quando começa a evictar chaves.
 ---
 
 # Redis cheio: estado de controle

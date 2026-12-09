@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: Histórico e auditoria
-description: Veja quem fez o quê e quando na plataforma, com filtros, exportação e retenção automática.
+description: Trilha de auditoria imutável de quem fez o quê e quando em integrações, mapeamentos e destinos, com filtros, exportação em PDF e retenção de 365 dias.
 ---
 
 # Histórico e Auditoria

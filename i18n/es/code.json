@@ -3,7 +3,7 @@
     "message": "Documentación"
   },
   "portal.meta.description": {
-    "message": "Documentación de SEGARK Pipeline y SEGARK EDR."
+    "message": "Documentación de SEGARK Pipeline, el pipeline de datos de seguridad con el motor open source CentralOps, y de SEGARK EDR para servidores Linux en tu entorno."
   },
   "portal.heading": {
     "message": "Documentación de SEGARK"

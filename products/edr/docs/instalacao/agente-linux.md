@@ -1,7 +1,7 @@
 ---
 title: Instalar o agente Linux
 sidebar_position: 3
-description: Instalar o agente do SEGARK EDR em servidores Linux com o comando de uma linha gerado no console.
+description: Instale o agente do SEGARK EDR em servidores Linux com o comando de uma linha gerado no console, confira o registro do host e veja como desinstalar.
 ---
 
 # Instalar o agente Linux

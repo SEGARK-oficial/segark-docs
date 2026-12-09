@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: NinjaOne
-description: Colete as atividades do NinjaOne RMM (condições disparadas, ações em dispositivos, ações de técnicos)
+description: "Colete as atividades do NinjaOne RMM: condições disparadas, ações em dispositivos, scripts, patches e ações de técnicos, via OAuth a cada 5 minutos."
 ---
 
 # NinjaOne

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: CrowdStrike Falcon
-description: Colete alertas do CrowdStrike Falcon e rode consultas FQL ao vivo
+description: "Conecte o CrowdStrike Falcon ao CentralOps para coletar detecções de endpoint e rodar consultas FQL ao vivo: chave de API, região e primeira coleta."
 ---
 
 # CrowdStrike Falcon

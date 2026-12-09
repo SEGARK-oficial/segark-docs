@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Usuários e papéis
-description: Criar contas, atribuir papéis, resetar senhas e desativar usuários pela interface
+description: Crie contas, atribua os papéis Viewer, Operator, Engineer ou Admin, resete senhas e desative usuários no CentralOps, revogando sessões e tokens de API.
 ---
 
 # Usuários e papéis

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Integração ativa não está coletando
-description: O que verificar quando uma integração marcada como ativa para de trazer eventos
+description: Integração marcada como Ativo parou de trazer eventos? Confira o estado dela e a saúde da coleta, veja os cenários comuns e saiba quando acionar o admin.
 ---
 
 # Integração ativa não está coletando

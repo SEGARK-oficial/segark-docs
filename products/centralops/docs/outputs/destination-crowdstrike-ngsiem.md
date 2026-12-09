@@ -1,7 +1,7 @@
 ---
 sidebar_position: 12
 title: "Destino: CrowdStrike Falcon Next-Gen SIEM"
-description: Envie eventos normalizados ao Falcon Next-Gen SIEM pela tela de Destinos.
+description: Envie eventos normalizados ao CrowdStrike Falcon Next-Gen SIEM pelo conector HEC, em NDJSON e em lotes, com URL e token na tela de Destinos.
 ---
 
 # Destino: CrowdStrike Falcon Next-Gen SIEM

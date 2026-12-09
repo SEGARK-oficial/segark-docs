@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: AWS CloudTrail
-description: Colete os eventos de API da AWS (IAM, console, mudanças de recurso) lendo os arquivos que o CloudTrail entrega no S3
+description: Colete os eventos de API da AWS registrados pelo CloudTrail (IAM, login no console, mudanças de recurso), lidos do bucket S3 a cada 5 minutos.
 ---
 
 # AWS CloudTrail

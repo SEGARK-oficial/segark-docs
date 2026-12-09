@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Backfill (recoleta histórica)
-description: Recolha eventos antigos de uma integração para preencher lacunas ou reprocessar histórico.
+description: Recolha eventos antigos de uma integração para cobrir lacunas ou trazer histórico, preservando a hora original, com pausa, retomada e ajuste de velocidade.
 ---
 
 # Backfill (recoleta histórica)

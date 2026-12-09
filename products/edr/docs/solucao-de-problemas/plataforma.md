@@ -1,7 +1,7 @@
 ---
 title: Plataforma
 sidebar_position: 2
-description: Saúde dos serviços, logs e problemas comuns da plataforma do SEGARK EDR.
+description: "Solução de problemas da plataforma do SEGARK EDR: saúde dos serviços, logs e causas comuns como nginx reiniciando, erro 409 license_required e erro 503."
 ---
 
 # Solução de problemas: plataforma
