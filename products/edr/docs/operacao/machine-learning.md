@@ -1,13 +1,13 @@
 ---
 title: Machine learning
 sidebar_position: 4
-description: Os modelos de machine learning ELF e PE do SEGARK EDR para executáveis Linux e Windows, os modos desligado, relatório e alerta, e como ligar nesta versão.
+description: Os modelos de machine learning ELF e PE do SEGARK EDR para executáveis Linux e Windows, os modos desligado, relatório, alerta e bloqueio, e o que vale nesta versão.
 ---
 
 # Machine learning
 
 :::caution[Laboratório]
-Os modelos de machine learning vêm **desligados** e, nesta fase, **só alertam**: nunca bloqueiam nem põem arquivo em quarentena. Quando ligar, comece pelo modo relatório, num grupo piloto.
+Desde a versão 1.2.0 o modelo de **ELF vem ligado** na política de proteção contra ameaças: em **bloqueio** quando a política tem o aceite de prevenção, em **alerta** sem ele. Nesta fase o modelo publicado ainda não tem faixa de bloqueio medida e, na prática, **só alerta**: não bloqueia nem põe arquivo em quarentena. O modelo de **PE** continua desligado.
 :::
 
 O SEGARK EDR tem dois modelos de machine learning que dão a cada executável uma pontuação de risco. Eles complementam as assinaturas e as regras comportamentais: pegam variações de malware que ainda não têm assinatura.
@@ -26,9 +26,10 @@ O SEGARK EDR tem dois modelos de machine learning que dão a cada executável um
 
 | Modo | O que acontece |
 |---|---|
-| **Desligado** (padrão) | Nada é calculado. |
+| **Desligado** | Nada é calculado. Padrão do PE. |
 | **Relatório** | O modelo pontua e registra, sem gerar alerta. Use para medir o ruído no seu ambiente. |
 | **Alerta** | O arquivo acima do limiar vira uma detecção só de alerta: o acesso é liberado, nada é encerrado nem posto em quarentena. |
+| **Bloqueio** (só ELF) | Padrão do ELF com o aceite de prevenção. Nega a execução de um ELF na faixa de bloqueio do modelo, quando o modelo assinado declara essa faixa como medida. O modelo desta fase não declara, então o efeito é o mesmo do modo alerta. |
 
 Se outra camada (assinatura, base de hash, lista de bloqueio, reputação) decidir bloquear o mesmo arquivo, o bloqueio dela segue como sempre.
 
@@ -39,8 +40,8 @@ Avance de um modo para o outro só depois de revisar os resultados do anterior.
 | | ELF (Linux) | PE (Windows) |
 |---|---|---|
 | Quem define o modo | A política assinada do dispositivo | Uma chave do registro, no próprio host |
-| Pelo console | Ainda não: o formulário da política não tem o campo nesta versão, então o modelo fica desligado em todos os hosts | Ainda não: o console não gerencia a chave |
-| Bloqueio | Não nesta fase | Não existe |
+| Pelo console | Na política de proteção contra ameaças. A política efetiva do dispositivo mostra o modo que o agente recebe | Ainda não: o console não gerencia a chave |
+| Bloqueio | Só com o aceite de prevenção; nesta fase o modelo ainda não bloqueia | Não existe |
 
 ### Ligar o modelo de PE num host Windows de avaliação
 
