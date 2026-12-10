@@ -45,7 +45,7 @@ Uma regra do [motor comportamental](operacao/deteccao-comportamental.md) promovi
 
 Se o cartão diz **Sem cadeia**, o agente não mandou a cadeia ou a plataforma a recusou por estar inválida. O alerta é mantido do mesmo jeito.
 
-As observações do motor em sombra **não** viram alerta: elas ficam no dispositivo, aba **Eventos**.
+As observações do motor em sombra **não** viram alerta: elas ficam no dispositivo, aba **Atividade › Linha do tempo**.
 
 ### Confiança e gravidade
 
