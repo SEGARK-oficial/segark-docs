@@ -16,6 +16,19 @@ Quando houver, cada entrada traz:
 
 O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
+## 1.3.0 (2026-12-10)
+
+Versão com o console reorganizado em torno das tarefas do dia a dia: políticas por frota, USB e criptografia com área própria e a página do dispositivo mais enxuta.
+
+- **Políticas de estações e de servidores separadas no menu** (**Políticas › Estações de trabalho** e **Servidores**). Dentro da política, Windows e Linux em abas, ajuda no **?** e só os selos que pedem atenção. Os endereços antigos continuam valendo. Veja [Políticas](operacao/politicas.md).
+- **USB e periféricos:** os dispositivos que os hosts viram, os eventos e **Definir acesso** (liberar, somente leitura ou bloquear, por unidade ou modelo, com prazo) direto a partir do dispositivo visto. Veja [USB e periféricos](operacao/usb-e-perifericos.md).
+- **Criptografia:** o estado do BitLocker e do LUKS na frota e a busca da senha de recuperação pela ID da chave em todos os dispositivos. Veja [Criptografia de disco](operacao/criptografia.md).
+- **Página do dispositivo** com abas por tarefa: **Visão geral**, **Detecções**, **Atividade**, **Usuários**, **Proteção**, **Resposta**, **Diagnóstico** e **Administração**. A visão geral mostra a proteção do host (criptografia, USB e firewall).
+- **Correções no inventário de USB:** no Windows, a chegada de um dispositivo não conta mais como liberação; um bloqueio que o agente não conseguiu aplicar aparece como **Não imposto**, com o motivo; o reenvio de eventos pelo agente Windows não duplica mais.
+- Avisos de versão do agente na política dizem a versão exigida, sem nomes internos.
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.3.0`. Testada com o agente `3.3.0-dev.870`; não exige atualizar o agente.
+- Notas completas: [release v1.3.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.3.0).
+
 ## 1.2.0 (2026-12-09)
 
 Versão com as correções de um teste de ransomware real (Gunra para Linux) no laboratório da SEGARK.
