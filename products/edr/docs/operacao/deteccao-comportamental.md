@@ -31,7 +31,7 @@ O motor vem **desligado** em toda política. Cada etapa abaixo é uma decisão s
 
 Ligar a sombra não é mudança arriscada: ela só observa, então não espera um segundo administrador.
 
-Para acompanhar, abra o dispositivo, aba **Eventos**, cartão **Motor comportamental (modo sombra)**. Ele mostra:
+Para acompanhar, abra o dispositivo, aba **Atividade › Linha do tempo**, cartão **Motor comportamental (modo sombra)**. Ele mostra:
 
 - o aviso "Modo sombra: só observação";
 - a saúde do motor: modo efetivo e da política, regras carregadas e desligadas, eventos descartados, falhas;

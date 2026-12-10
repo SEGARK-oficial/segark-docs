@@ -32,6 +32,8 @@ const sidebars: SidebarsConfig = {
       items: [
         'operacao/alertas',
         'operacao/politicas',
+        'operacao/usb-e-perifericos',
+        'operacao/criptografia',
         'operacao/deteccao-comportamental',
         'operacao/anti-ransomware',
         'operacao/machine-learning',

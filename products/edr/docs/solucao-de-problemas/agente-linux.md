@@ -122,7 +122,7 @@ O que cada restrição significa por sistema está em [Requisitos dos endpoints]
 
 ## Motor comportamental
 
-O estado do [motor comportamental](operacao/deteccao-comportamental.md) de cada host aparece no dispositivo, aba **Eventos**, cartão **Motor comportamental (modo sombra)**. Ele mostra o que o agente informa no status: modo efetivo e da política, regras carregadas, políticas recusadas, eventos e observações descartados, falhas.
+O estado do [motor comportamental](operacao/deteccao-comportamental.md) de cada host aparece no dispositivo, aba **Atividade › Linha do tempo**, cartão **Motor comportamental (modo sombra)**. Ele mostra o que o agente informa no status: modo efetivo e da política, regras carregadas, políticas recusadas, eventos e observações descartados, falhas.
 
 No host:
 
