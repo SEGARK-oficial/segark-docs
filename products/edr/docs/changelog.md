@@ -16,6 +16,28 @@ Quando houver, cada entrada traz:
 
 O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
+## 1.2.0 (2026-12-09)
+
+Versão com as correções de um teste de ransomware real (Gunra para Linux) no laboratório da SEGARK.
+
+- **Contenção honesta no alerta de ransomware:** "contido" agora só aparece quando o sensor confirma que encerrou o processo do ataque. Antes, bastava o agente pedir a contenção. O alerta mostra o estado (detectado, contenção falhou, contenção parcial, contido, revertido, revertido parcialmente ou dano irreversível) e o motivo; contenção que falhou e dano irreversível ficam críticos. Veja [Anti-ransomware](operacao/anti-ransomware.md#estados-do-alerta).
+- **Resposta ativa que não encerrou nada** aparece como "Resposta ativa falhou", com quantos processos já tinham saído.
+- **Sensor fora durante um incidente:** se o sensor cair ou reiniciar com um ransomware ou uma adulteração do agente em aberto, sai na hora um alerta crítico, dentro do caso do incidente.
+- **Machine learning de ELF ligado por padrão** na política de proteção contra ameaças: em bloqueio quando a política tem o aceite de prevenção, em alerta sem ele. As políticas base que estavam no padrão antigo ganham uma versão nova, auditada; políticas personalizadas não mudam. Nesta fase o modelo ainda não tem faixa de bloqueio medida e, na prática, só alerta. Veja [Machine learning](operacao/machine-learning.md).
+- **Executável novo espera o veredito** (agente Linux a partir do `3.3.0-dev.870`): um ELF recém-criado, fora de pacote do sistema, só roda depois da análise local e da consulta de reputação, com até 1,5 s de espera na primeira execução. O modo estrito, que nega todo ELF novo desconhecido, é uma escolha explícita para servidores endurecidos.
+- **Inteligência da SEGARK na prevenção:** com a opção ligada, os hashes de malware do feed da SEGARK entram na lista de bloqueio dos dispositivos, depois das entradas do próprio tenant; as permissões do tenant continuam valendo como exceção.
+- **Mudança no agente que afeta a operação:** a partir do agente `3.3.0-dev.870`, com a autoproteção em bloqueio, os arquivos em `/etc/sensor-spl` e `/var/lib/sensor-spl` não podem mais ser editados à mão. Use o instalador do agente ou coloque a autoproteção em auditoria antes.
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.2.0`. Testada com o agente `3.3.0-dev.870`.
+- Notas completas: [release v1.2.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.2.0).
+
+## 1.1.0 (2026-12-08)
+
+- **Imagem modelo (Linux):** o agente sela a imagem com `prepare-image`, a imagem nunca se registra e cada cópia se registra no primeiro boot como um dispositivo novo. Veja [Imagem modelo](instalacao/imagem-modelo.md).
+- **Políticas de controle:** controle de dispositivos (armazenamento removível, Bluetooth, impressoras e outras categorias, com exceções), firewall do sistema e criptografia de disco (BitLocker no Windows, postura do LUKS no Linux). Cada host informa o estado de cada controle, e bloqueios e adulterações viram alertas.
+- **Senhas de recuperação do BitLocker** guardadas na plataforma, cifradas por tenant. Exige o segredo novo `OPENEDR_RECOVERY_KEK` (gerado por `openedr gen-secrets`); sem ele, a plataforma recusa guardar as senhas.
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.1.0`. Testada com o agente `3.3.0-dev.823`.
+- Notas completas: [release v1.1.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.1.0).
+
 ## 1.0.3 (2026-12-05)
 
 - **Casos:** as detecções de um caso abrem ao lado dele (pela aba **Detecções** e pela linha do tempo), com anterior/próxima e Esc, sem sair do caso.
