@@ -37,6 +37,7 @@ Estas são as plataformas das quais o CentralOps coleta eventos hoje:
 | Google Workspace | Identity | Reports API (login, 2SV, Admin console, OAuth, SAML, grupos, dispositivos, regras/DLP) e alertas do Alert Center |
 | Microsoft 365 | Cloud-audit | Auditoria unificada (Management Activity API): logons e admin do Entra, regras/acesso de caixa do Exchange, arquivos e compartilhamento no SharePoint/OneDrive, Teams e DLP |
 | Veeam Backup & Replication | Backup | Sessões de job (backup, réplica, restore) |
+| Vicarius vRx | Vulnerabilidades / Patch | CVEs detectadas e mitigadas (com CVSS e sensibilidade), abuso de memória de processo, resultado das tarefas de patch/script por ativo e inventário de ativos |
 | Wazuh | SIEM | Detecções do Indexer (`wazuh-alerts-*`) |
 | Fortinet FortiGate | Rede / Firewall | Logs de tráfego/UTM via syslog (fonte **push**) |
 | Windows Event Log | Endpoint / OS | Eventos de segurança via WEC/WEF (fonte **push**) |
@@ -66,6 +67,7 @@ Para configurar qualquer uma delas, abra o menu **Coleta -> Integrações**, cli
 - [Integração Okta](./okta.md)
 - [Integração NinjaOne](./ninjaone.md)
 - [Integração Veeam Backup & Replication](./veeam.md)
+- [Integração Vicarius vRx](./vicarius-vrx.md)
 - [Ingestão push (FortiGate, Windows Event Log)](./push-ingestion.md)
 
 ## Para onde os eventos vão (destinos)

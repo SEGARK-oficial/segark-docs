@@ -94,6 +94,7 @@ const sidebars: SidebarsConfig = {
         'integrations/okta',
         'integrations/ninjaone',
         'integrations/veeam',
+        'integrations/vicarius-vrx',
         'integrations/dfir-iris',
         'integrations/push-ingestion',
         'integrations/fortinet-fortigate',
