@@ -16,6 +16,19 @@ Quando houver, cada entrada traz:
 
 O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
+## 1.3.1 (2026-12-11)
+
+Versão de correções vindas do laboratório: coleta de logins por distribuição, avisos de saúde que não somem e um falso positivo de SSH. A maior parte está no agente; atualize os agentes Linux para o `3.3.0-dev.901`.
+
+- **Logins na família RHEL** (Oracle Linux, RHEL, Rocky, Alma, Fedora): o agente passa a ler os logins pelo journal, porque o `/var/log/secure` só o root lê. Antes esses hosts não coletavam nenhum login SSH e mostravam **Fontes de log com falha**. Debian e Ubuntu com rsyslog continuam pelo `auth.log`; hosts só com journald, pelo journal. Exige o agente `3.3.0-dev.901`.
+- **Fontes de log com falha** deixou de contar o histórico wtmpdb em hosts que não o têm (todo Ubuntu 24.04 e a família RHEL). No Debian 13 e no Ubuntu 25.04 ou mais novo, a instalação passa a permitir a leitura desse histórico.
+- **Linhas de log descartadas** agora mostra só o que foi descartado desde o status anterior. Um pico no boot deixava o aviso aceso até o agente reiniciar.
+- **Erro na política** some sozinho quando o agente volta a falar com a plataforma. Antes, um host que ligava antes da plataforma ficava com o aviso até a próxima mudança de política.
+- **Caminho completo nas detecções de arquivo** em qualquer partição (`/run/sshd`, não `/sshd`): regras sobre `/run`, `/boot`, `/home` separado ou `/tmp` em memória passam a ver o caminho real.
+- **Falso positivo de SSH:** a regra "Binário do cliente ou servidor SSH alterado" disparava com o diretório `/run/sshd`, que o systemd cria a cada conexão SSH no Ubuntu. Agora ignora diretórios (agente `3.3.0-dev.901`).
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.3.1`. Testada com o agente `3.3.0-dev.901`.
+- Notas completas: [release v1.3.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.3.1).
+
 ## 1.3.0 (2026-12-10)
 
 Versão com o console reorganizado em torno das tarefas do dia a dia: políticas por frota, USB e criptografia com área própria e a página do dispositivo mais enxuta.
