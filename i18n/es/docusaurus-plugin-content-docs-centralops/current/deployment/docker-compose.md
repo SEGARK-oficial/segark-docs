@@ -19,7 +19,10 @@ en single-host**.
 ## Requisitos previos
 
 - **Docker** 24+ y el plugin **Docker Compose** v2 (`docker compose version`).
-- ~2 vCPU / 4 GB de RAM para empezar.
+- **4 vCPU, 8 GB de RAM y 100 GB en SSD**, en una máquina dedicada, para el perfil
+  pequeño (hasta ~30 integraciones). Los perfiles mediano y grande, disco,
+  máquina virtual y host compartido están en
+  **[Dimensionamiento y requisitos previos](deployment/dimensionamento.md)** (en portugués).
 - Puertos libres en el host: **3000** (HTTP) y **3443** (HTTPS).
 
 ## Paso a paso
