@@ -19,10 +19,9 @@ production**.
 ## Prerequisites
 
 - **Docker** 24+ and the **Docker Compose** v2 plugin (`docker compose version`).
-- **4 vCPU, 8 GB of RAM and 100 GB on SSD**, on a dedicated machine, for the small
-  profile (up to ~30 integrations). Medium and large profiles, disk, virtual
-  machines and shared hosts are covered in
-  **[Sizing and prerequisites](deployment/dimensionamento.md)** (in Portuguese).
+- **4 vCPU, 8 GB of RAM and 100 GB on SSD**, on a dedicated host, for up to 30
+  integrations. Requirements for larger volumes, storage and virtual machines
+  are in **[Sizing and prerequisites](deployment/dimensionamento.md)** (in Portuguese).
 - Free ports on the host: **3000** (HTTP) and **3443** (HTTPS).
 
 ## Step by step

@@ -1,326 +1,153 @@
 ---
 sidebar_position: 2
-title: Dimensionamento e Pré-requisitos
-description: "Quanto de CPU, memória e disco o CentralOps precisa em três tamanhos de ambiente (pequeno, médio e grande), com o que foi medido em produção, o que é projeção e como saber que o perfil ficou pequeno."
+title: Dimensionamento e pré-requisitos
+description: "Requisitos de software e hardware do CentralOps em host único, com estimativas por volume de integrações e eventos e os ajustes recomendados dos containers."
 ---
 
-# Dimensionamento e Pré-requisitos
+# Dimensionamento e pré-requisitos
 
-Esta página responde a três perguntas: **que máquina eu preciso**, **qual perfil
-aplicar** e **como saber que ele ficou pequeno**. Ela cobre a instalação em um
-único host com Docker Compose. Para vários nós, veja
+Esta página descreve os requisitos para instalar o CentralOps em um único host
+com Docker Compose e os recursos recomendados de acordo com o volume de dados.
+Para instalações com vários nós ou alta disponibilidade, consulte
 [Kubernetes / Helm](deployment/kubernetes.md).
 
-:::info[Versão]
+## Requisitos de software
 
-Os perfis prontos (`compose/sizing/*.env`), as variáveis de concorrência e de
-limite de memória e a checagem automática no boot (`sizing-check`) existem **a
-partir da versão 2.26**. Até a 2.25 os valores eram fixos no
-`docker-compose.yml`, equivalentes ao perfil **médio** desta página.
-
-:::
-
-## Como ler os números
-
-Cada número desta página tem uma de três origens, e a tabela diz qual:
-
-| Marca | O que significa |
+| Componente | Requisito |
 | --- | --- |
-| **Medido em produção** | Observado numa instalação real, em regime, por horas. |
-| **Medido em bancada** | Resultado do gate de carga do repositório (`scripts/loadtest/dataplane_gate.py`), com tráfego sintético num nó só. É teto, não promessa. |
-| **Projeção** | Extrapolação dos dois anteriores. Ninguém mediu este ponto ainda. |
+| Sistema operacional | Linux de 64 bits com cgroup v2 (padrão nas distribuições atuais) |
+| Docker Engine | 24 ou superior |
+| Docker Compose | Plugin v2.24 ou superior (`docker compose version`) |
+| Horário | Sincronizado por NTP |
+| Portas no host | 3000 (HTTP) e 3443 (HTTPS) |
+| Rede | Saída HTTPS para as APIs das fontes integradas e para os destinos |
 
-Hoje só o perfil **pequeno** tem medição de produção, e ela cobre memória,
-integrações e streams. A vazão de eventos medida em produção foi baixa (10 a 15
-por segundo): o teto de eventos por segundo de todos os perfis vem da bancada.
-Médio e grande são projeção: use-os como ponto de partida e confirme com os
-[sinais](#como-saber-que-o-perfil-ficou-pequeno) do seu ambiente.
+## Requisitos de hardware
 
-## Os três perfis
+A tabela abaixo apresenta os recursos recomendados para um host **dedicado** ao
+CentralOps.
 
-Os valores de host são para uma máquina **dedicada** ao CentralOps. Se ela
-divide espaço com outra carga, veja [Host compartilhado](#host-compartilhado).
-
-| | Pequeno | Médio | Grande |
-| --- | --- | --- | --- |
-| **vCPU** | 4 | 8 | 16 |
-| **RAM** | 8 GB | 16 GB | 32 GB |
-| **Disco** | 100 GB SSD | 250 GB SSD | 500 GB NVMe |
-| **Integrações** (ordem de grandeza) | até ~30 | ~30 a 80 | ~80 a 150 |
-| **Streams de coleta** | até ~1.000 | até ~2.500 | até ~4.000 |
-| **Eventos por segundo, sustentados** | até ~300 | até ~800 | até ~2.000 |
-| **Eventos por dia** | até ~26 milhões | até ~69 milhões | até ~170 milhões |
-| Origem de integrações e streams | Medido em produção | Projeção | Projeção |
-| Origem de eventos por segundo | Bancada ÷ 3 (em produção, medido só até 15/s) | Projeção | Projeção |
-| **Memória usada em regime** | ~3 GB | ~5 GB | ~9 GB |
-| Processos de coleta em paralelo | 14 | 28 | 44 |
-| Soma dos limites de memória | 10,75 GiB | 18,5 GiB | 35 GiB |
-| Arquivo | `sizing/pequeno.env` (é o default) | `sizing/medio.env` | `sizing/grande.env` |
-
-Acima do perfil grande, ou se você precisa de alta disponibilidade, um host
-único deixa de ser a resposta: use [Kubernetes](deployment/kubernetes.md) com Postgres e
-Kafka gerenciados.
-
-### De onde vêm esses números
-
-**Integrações e streams.** Uma integração gera vários *streams* de coleta (um
-por tipo de dado e, em integrações multi-tenant, um por tenant). O que consome
-capacidade é o stream, não a integração: conte os streams na tela **Saúde do
-Pipeline**. A instalação medida tinha cerca de 30 integrações e 850 streams,
-gerando 1,3 tarefa de coleta por segundo, cada uma com duração média de 1,6 a
-1,9 s. Isso ocupa, em média, **2,5 processos de coleta ao mesmo tempo**. O
-perfil pequeno tem 14: a folga existe para absorver rajadas (várias coletas
-vencendo no mesmo instante) e tarefas longas, como um backfill. Os perfis médio
-e grande escalam essa capacidade em 2x e 3x.
-
-**Eventos por segundo.** Na instalação medida passavam 10 a 15 eventos por
-segundo, com a fila de processamento sempre perto de zero. O teto do perfil vem
-da bancada do processador de eventos:
-
-| Papel | Medido em bancada | Pequeno | Médio | Grande |
+| Integrações | Eventos por segundo (média) | vCPU | Memória RAM | Armazenamento (SSD) |
 | --- | --- | --- | --- | --- |
-| Processador (`raw-processor`) | 1,1 a 1,5 mil eventos/s por processo num Xeon de 2016; 6 a 6,6 mil num notebook recente | 1 processo | 2 processos | 4 processos |
-| Entrega (`kafka-dispatcher`) | 12 mil eventos/s para um destino | 1 processo | 2 processos | 4 processos |
-| Ingestão por push (API) | 30 a 34 mil eventos/s por processo | 1 processo | 1 processo | 1 processo |
+| Até 30 | Até 300 | 4 | 8 GB | 100 GB |
+| 30 a 80 | Até 800 | 8 | 16 GB | 250 GB |
+| 80 a 150 | Até 2.000 | 16 | 32 GB | 500 GB |
 
-O valor recomendado de cada perfil é cerca de **um terço** do teto de bancada no
-hardware mais lento. A bancada usa evento sintético e um estágio por vez; na
-vida real o evento passa por normalização, enriquecimento e roteamento, e o
-destino tem o próprio limite. Se o seu destino aceita 200 eventos por segundo,
-esse é o seu teto, qualquer que seja o perfil.
+Os valores são estimativas de referência. O consumo real depende do tamanho
+médio dos eventos, do número de destinos e das regras de normalização e
+enriquecimento aplicadas. Em integrações multi-tenant, como um console de MSSP,
+conte uma integração para cada cliente coletado.
 
-**Memória.** Medida por container, em regime, na instalação de produção:
+Acima de 150 integrações ou 2.000 eventos por segundo, recomenda-se a instalação
+em [Kubernetes](deployment/kubernetes.md), com Postgres e Kafka gerenciados.
 
-| Componente | Memória usada | Observação |
-| --- | --- | --- |
-| Cada processo de coleta | ~100 MB | É o item que mais pesa, e o que mais se configura errado. |
-| API | ~200 MB | |
-| Processador de eventos | ~170 MB por processo | |
-| Entrega | ~140 MB por processo | |
-| Agendador | ~110 MB | |
-| Postgres | ~110 MB | Mais o cache de disco do sistema. |
-| Redis (cache e estado) | até o `REDIS_MAXMEMORY` | 512 MB no perfil pequeno. |
-| Redpanda (fila) | ~340 MB | |
+### Armazenamento
 
-:::warning[Concorrência não é de graça]
+Use **SSD com pelo menos 3.000 IOPS**. A fila de eventos, o Postgres e o Redis
+gravam continuamente; em discos mais lentos, picos de uso de memória se
+transformam em espera de disco e o host deixa de responder.
 
-Cada processo de coleta custa cerca de 100 MB **parado**. Aumentar a
-concorrência "por garantia" é o caminho mais curto para ficar sem memória: a
-instalação medida rodava 28 processos de coleta para uma média de 2,5 tarefas
-simultâneas. Aumente só quando os [sinais](#como-saber-que-o-perfil-ficou-pequeno)
-pedirem.
+O espaço é ocupado principalmente pela fila de eventos, que retém os dados pelos
+períodos abaixo:
 
-:::
-
-## Pré-requisitos
-
-Valem para os três perfis.
-
-### Sistema
-
-- **Linux 64 bits** com **Docker 24+** e o plugin **Docker Compose 2.24+**
-  (`docker compose version`).
-- **cgroup v2** (padrão nas distribuições atuais). É o que faz o limite de
-  memória por container valer de verdade.
-- Relógio sincronizado (NTP). Cursores de coleta e janelas de correlação
-  dependem dele.
-- Saída HTTPS liberada para as APIs das fontes que você vai integrar e para os
-  destinos.
-- Portas livres no host: **3000** (HTTP) e **3443** (HTTPS); **514** e **6514**
-  se for usar o receptor de syslog.
-
-### Disco
-
-**SSD é requisito, não recomendação.** A fila de eventos (Redpanda), o Postgres
-e o Redis gravam de forma contínua. Num disco rotacional, ou num disco virtual
-com poucas centenas de IOPS, qualquer pressão de memória vira espera de disco, e
-a máquina para de responder. Procure **3.000 IOPS ou mais**.
-
-O espaço é ocupado principalmente pela fila de eventos, que guarda o que passou
-por um período para permitir reprocessamento e para segurar o que o destino não
-conseguiu receber:
-
-| Tópico | O que guarda | Por quanto tempo | Variável |
+| Etapa da fila | Conteúdo | Retenção padrão | Variável |
 | --- | --- | --- | --- |
-| Bruto | Todo evento coletado, antes de normalizar | 24 horas | `KAFKA_RAW_RETENTION_MS` |
-| Entrega | Uma cópia do evento pronto **por destino** | 48 horas | `KAFKA_DELIVER_RETENTION_MS` |
-| Estacionamento | Só o que um destino não conseguiu receber | 7 dias | `KAFKA_PARKED_RETENTION_MS` |
+| Entrada | Eventos coletados, antes da normalização | 24 horas | `KAFKA_RAW_RETENTION_MS` |
+| Entrega | Uma cópia do evento normalizado por destino | 48 horas | `KAFKA_DELIVER_RETENTION_MS` |
+| Espera | Eventos que um destino indisponível não recebeu | 7 dias | `KAFKA_PARKED_RETENTION_MS` |
 
 Para estimar o espaço da fila:
 
 ```text
-fila (GB) ≈ eventos/s × tamanho médio (KB) × 86.400 × (1 + 2 × destinos)
-            ÷ compressão ÷ 1.048.576
+fila (GB) = eventos/s × tamanho médio do evento (KB) × 86.400 × (1 + 2 × destinos) ÷ 5.242.880
 ```
 
-O `1 + 2 × destinos` são os "dias de cópia": um dia do tópico bruto mais dois
-dias do tópico de entrega para cada destino. A tabela abaixo aplica a fórmula
-com evento médio de 1,5 KB e compressão de 5 vezes. As duas premissas são
-**projeção**: evento de firewall costuma ser menor, evento de auditoria de nuvem
-costuma ser bem maior.
+O divisor considera compressão de cerca de 5 vezes. Exemplo: 300 eventos por
+segundo de 1,5 KB com dois destinos ocupam cerca de 37 GB. Enquanto um destino
+estiver indisponível, os eventos dele se acumulam na etapa de espera e somam a
+esse valor.
 
-| Fila, em regime | Pequeno (300 eventos/s) | Médio (800 eventos/s) | Grande (2.000 eventos/s) |
-| --- | --- | --- | --- |
-| 1 destino | ~22 GB | ~59 GB | ~148 GB |
-| 2 destinos | ~37 GB | ~99 GB | ~247 GB |
-| 3 destinos | ~52 GB | ~138 GB | ~346 GB |
+Reserve também de 20 a 50 GB para o Postgres. Os logs dos containers têm
+rotação automática (5 arquivos de 20 MB por container).
 
-Dois cuidados com esse número:
+### Máquinas virtuais
 
-- **Destino fora do ar acumula.** Enquanto um destino não recebe, o que era dele
-  fica no estacionamento por até 7 dias. Um destino parado por três dias soma
-  três dias de cópia além da tabela.
-- **Meça o seu.** Depois de alguns dias em regime, o tamanho real está em
-  `docker compose exec redpanda du -sh /var/lib/redpanda/data`. Se ele passar de
-  60% do disco, reduza a retenção do tópico de entrega ou aumente o disco.
-
-:::info[Mudou na 2.26]
-
-Até a 2.25 o tópico de entrega herdava a retenção padrão do broker, de 7 dias, e
-segmentos de 128 MB. A partir da 2.26 são 48 horas e segmentos de 32 MB, e um
-tópico que já existe é ajustado sozinho na primeira subida. Para manter os 7
-dias, defina `KAFKA_DELIVER_RETENTION_MS=604800000`.
-
-:::
-
-Some a isso de 20 a 50 GB para o Postgres (configuração, estado, quarentena e
-auditoria) e o espaço de log dos containers, que tem rotação automática (5
-arquivos de 20 MB por container).
-
-### Memória em máquina virtual
-
-O CentralOps mantém processos de longa duração com memória estável. Ele se
-comporta mal quando a memória que o sistema enxerga não é a que ele tem de
-fato:
-
-- **Reserve a memória da VM** no hipervisor (reserva igual ao tamanho
-  configurado). Sem reserva, o hipervisor pode retomar memória da VM por
-  *ballooning* quando o host físico aperta. De dentro da VM isso aparece como
-  memória "usada" que nenhum processo ocupa, e empurra o sistema para o swap.
-- **Swap pequeno ou nenhum.** Swap não aumenta a capacidade: ele troca um erro
-  visível (um container reiniciado) por lentidão generalizada. A partir da 2.26
-  os containers do CentralOps não usam swap; mantenha o swap do host em no
-  máximo 2 GB e `vm.swappiness` em 10.
+- **Reserve toda a memória da VM** no hipervisor. Sem reserva, o hipervisor pode
+  recuperar memória da VM (*ballooning*) e forçar o uso de swap.
+- **Mantenha o swap do host em até 2 GB** e `vm.swappiness` em 10. Os containers
+  do CentralOps não usam swap.
 
 ### Host compartilhado
 
-Os perfis assumem máquina dedicada. Se o mesmo host roda outra stack (um SIEM,
-um banco, outro produto), a conta é a **soma**:
+Os requisitos acima consideram um host dedicado. Se o host executar outros
+serviços, some o consumo deles aos valores da tabela, defina limites de memória
+também para esses serviços e mantenha pelo menos 25% da RAM livre para o cache
+de disco do sistema operacional.
 
-1. Meça quanto a outra carga usa (`docker stats`, `free -m`).
-2. Dê limite de memória a ela também. Um vizinho sem limite toma o que estiver
-   livre.
-3. Some com a linha **Memória usada em regime** do perfil e deixe pelo menos
-   25% da RAM livre para o cache de disco do sistema.
+## Ajuste dos containers
 
-Exemplo: o perfil pequeno (~3 GB) ao lado de uma stack que usa 6 GB pede um
-host de **12 GB ou mais**, não de 8.
-
-## Aplicar um perfil
-
-O perfil pequeno é o default: não precisa de nada além do `.env`. Para os
-outros, passe o arquivo do perfil **depois** do `.env` (o último vence):
+Os valores padrão do `docker-compose.yml` correspondem à primeira linha da
+tabela de hardware (4 vCPU e 8 GB). Para hosts maiores, defina as variáveis
+abaixo no arquivo `compose/.env` e recrie os containers:
 
 ```bash
 cd compose
-docker compose --env-file .env --env-file sizing/medio.env up -d
+docker compose up -d
 ```
 
-Para não repetir a opção a cada comando, copie as linhas do perfil para o seu
-`compose/.env`.
+Valores recomendados por tamanho de host. A ordem dos valores segue a ordem das
+variáveis na mesma linha.
 
-O que cada perfil define:
+| Serviço | Variáveis | 8 GB (padrão) | 16 GB | 32 GB |
+| --- | --- | --- | --- | --- |
+| Coleta prioritária | `COLLECTOR_PRIORITY_REPLICAS` · `_CONCURRENCY` · `_MEMORY_LIMIT` | 1 · 4 · 1g | 2 · 4 · 1g | 3 · 4 · 1g |
+| Coleta em lote | `COLLECTOR_BULK_REPLICAS` · `_CONCURRENCY` · `_MEMORY_LIMIT` | 1 · 4 · 1536m | 1 · 8 · 2g | 2 · 8 · 2g |
+| Consultas | `COLLECTOR_QUERY_REPLICAS` · `_CONCURRENCY` · `_MEMORY_LIMIT` | 1 · 2 · 768m | 1 · 4 · 1g | 2 · 4 · 1g |
+| Manutenção | `COLLECTOR_MAINTENANCE_CONCURRENCY` · `_MEMORY_LIMIT` | 2 · 768m | 4 · 768m | 4 · 1g |
+| Reenvio da DLQ | `COLLECTOR_DISPATCHER_REPLICAS` · `_CONCURRENCY` · `_MEMORY_LIMIT` | 1 · 2 · 768m | 2 · 2 · 1g | 2 · 2 · 1g |
+| Processamento | `COLLECTOR_RAW_PROCESSOR_REPLICAS` · `_MEMORY_LIMIT` | 1 · 768m | 2 · 1g | 4 · 1536m |
+| Entrega | `COLLECTOR_KAFKA_DISPATCHER_REPLICAS` · `_MEMORY_LIMIT` | 1 · 768m | 2 · 1g | 4 · 1g |
+| Agendador | `COLLECTOR_BEAT_REPLICAS` | 1 | 1 | 2 |
+| API | `API_MEMORY_LIMIT` | 1g | 1g | 2g |
+| Postgres | `POSTGRES_MEMORY_LIMIT` | 1g | 2g | 4g |
+| Redis | `REDIS_MAXMEMORY` · `REDIS_MEMORY_LIMIT` | 512mb · 768m | 1024mb · 1536m | 2048mb · 3g |
+| Fila de eventos | `REDPANDA_SMP` · `REDPANDA_MEMORY` · `REDPANDA_MEMORY_LIMIT` | 1 · 512M · 1g | 1 · 1G · 1536m | 2 · 2G · 3g |
 
-| Variável | Pequeno | Médio | Grande |
-| --- | --- | --- | --- |
-| `COLLECTOR_PRIORITY_REPLICAS` × `COLLECTOR_PRIORITY_CONCURRENCY` | 1 × 4 | 2 × 4 | 3 × 4 |
-| `COLLECTOR_BULK_REPLICAS` × `COLLECTOR_BULK_CONCURRENCY` | 1 × 4 | 1 × 8 | 2 × 8 |
-| `COLLECTOR_MAINTENANCE_CONCURRENCY` | 2 | 4 | 4 |
-| `COLLECTOR_QUERY_REPLICAS` × `COLLECTOR_QUERY_CONCURRENCY` | 1 × 2 | 1 × 4 | 2 × 4 |
-| `COLLECTOR_DISPATCHER_REPLICAS` × `COLLECTOR_DISPATCHER_CONCURRENCY` | 1 × 2 | 2 × 2 | 2 × 2 |
-| `COLLECTOR_RAW_PROCESSOR_REPLICAS` | 1 | 2 | 4 |
-| `COLLECTOR_KAFKA_DISPATCHER_REPLICAS` | 1 | 2 | 4 |
-| `COLLECTOR_BEAT_REPLICAS` | 1 | 1 | 2 |
-| `POSTGRES_MEMORY_LIMIT` | 1g | 2g | 4g |
-| `REDIS_MAXMEMORY` / `REDIS_MEMORY_LIMIT` | 512mb / 768m | 1024mb / 1536m | 2048mb / 3g |
-| `REDPANDA_SMP` / `REDPANDA_MEMORY` | 1 / 512M | 1 / 1G | 2 / 2G |
+Os nomes abreviados usam o prefixo da mesma linha. Por exemplo, na coleta
+prioritária, `_CONCURRENCY` corresponde a `COLLECTOR_PRIORITY_CONCURRENCY`.
 
-Cada serviço tem ainda a própria variável de limite de memória
-(`COLLECTOR_BULK_MEMORY_LIMIT`, `API_MEMORY_LIMIT` e assim por diante); os
-valores estão no arquivo do perfil.
+Ao ajustar os valores, observe duas regras:
 
-:::warning[Redis: as duas variáveis andam juntas]
+- **A soma dos limites de memória** de todos os containers (limite × réplicas)
+  não deve passar de 1,5 vez a RAM do host.
+- **`REDIS_MEMORY_LIMIT` deve ser cerca de 1,5 vez o `REDIS_MAXMEMORY`.** O Redis
+  usa memória além do `maxmemory` para buffers e persistência; com um limite
+  menor, o container é encerrado antes de o Redis descartar dados antigos.
 
-O limite do container (`REDIS_MEMORY_LIMIT`) precisa ser cerca de **1,5 vez** o
-`REDIS_MAXMEMORY`. O Redis usa memória além do `maxmemory` para buffers e para
-regravar o arquivo de persistência. Se você subir só o `maxmemory`, o container
-é encerrado pelo limite antes de o Redis começar a descartar chaves antigas.
+:::note[Concorrência e memória]
+
+Cada processo de coleta consome cerca de 100 MB de memória, mesmo ocioso.
+Aumente a concorrência apenas quando os indicadores da próxima seção apontarem
+falta de capacidade.
 
 :::
 
-### A checagem no boot
+## Indicadores de capacidade insuficiente
 
-A cada `docker compose up`, o serviço `sizing-check` soma os limites de memória
-da stack, compara com a RAM do host e escreve o resultado no log:
-
-```bash
-docker compose logs sizing-check
-```
-
-```text
-sizing-check: memória do host — total 7812 MiB, disponível agora 6100 MiB, swap 2047 MiB (livre 2047 MiB).
-sizing-check: limites configurados:
-  centralops                       1g x 1 =   1024 MiB
-  ...
-sizing-check: soma dos limites = 11008 MiB = 1.41x a RAM do host.
-sizing-check: ok.
-```
-
-Ele avisa em quatro situações:
-
-| Aviso | O que fazer |
-| --- | --- |
-| A soma dos limites passa de 1,5 vez a RAM | Use um perfil menor ou aumente a RAM. |
-| O host tem menos memória disponível do que a stack usa em regime | Outra carga ocupa a máquina. Veja [Host compartilhado](#host-compartilhado) e [Memória em máquina virtual](#memória-em-máquina-virtual). |
-| Mais da metade do swap já está em uso antes de a stack subir | O host já está sem RAM. Resolva antes de subir. |
-| `REDIS_MAXMEMORY` passa de 75% do `REDIS_MEMORY_LIMIT` | Suba o limite do container. |
-
-Por padrão ele só avisa. Para que uma conta que não fecha **impeça** a stack de
-subir, defina no `compose/.env`:
-
-```bash
-SIZING_CHECK_MODE=enforce
-```
-
-A soma dos limites pode passar da RAM porque limite é teto de anomalia, não
-consumo esperado: em regime a stack usa cerca de um quarto dessa soma. Quem
-prefere a garantia forte (nenhuma combinação de picos esgota a máquina) define
-`SIZING_MAX_OVERCOMMIT=1.0` e escolhe um host maior.
-
-A checagem só enxerga os limites do CentralOps e a memória que o sistema
-reporta. Ela não sabe de outras stacks no mesmo host.
-
-## Como saber que o perfil ficou pequeno
-
-Meça antes de aumentar. Cada sinal aponta para um recurso diferente:
-
-| Sinal | Onde ver | O que aumentar |
+| Indicador | Onde verificar | Ajuste |
 | --- | --- | --- |
-| **Atraso dos dados** crescendo em várias integrações ao mesmo tempo, sem erro de coleta | **Saúde do Pipeline** | `COLLECTOR_PRIORITY_CONCURRENCY` ou as réplicas do worker de prioridade. Se for uma integração só, o problema é o volume dela: veja [Eventos chegando horas depois](runbooks/collection-lag-backlog.md). |
-| Fila de processamento que não zera | **Saúde do Pipeline** e a métrica de lag do tópico `raw` | `COLLECTOR_RAW_PROCESSOR_REPLICAS` |
-| Fila de entrega crescendo com o destino saudável | **Roteia → Destinos** | `COLLECTOR_KAFKA_DISPATCHER_REPLICAS` |
-| Container reiniciando por memória | `docker compose ps` e `docker inspect` (`OOMKilled`) | O limite daquele serviço. Se for worker de coleta, reduzir a concorrência resolve mais do que subir o limite. |
-| Swap do host em uso crescente | `free -m` | RAM do host. Nenhum ajuste de perfil corrige isso. |
-| `(unhealthy)` em um worker | `docker compose ps` | Não é dimensionamento: o consumidor parou. Veja [Integração ativa não está coletando](runbooks/scheduler-stuck.md). |
+| Atraso dos dados crescendo em várias integrações, sem erro de coleta | **Saúde do Pipeline** | Concorrência ou réplicas da coleta prioritária. Se o atraso for de uma única integração, consulte [Eventos chegando horas depois](runbooks/collection-lag-backlog.md). |
+| Fila de processamento que não diminui | **Saúde do Pipeline** | Réplicas de processamento |
+| Fila de entrega crescendo com o destino disponível | **Roteia → Destinos** | Réplicas de entrega |
+| Container reiniciado por falta de memória | `docker compose ps` e `docker inspect` (`OOMKilled`) | Limite de memória do serviço. Em workers de coleta, prefira reduzir a concorrência. |
+| Uso crescente de swap no host | `free -m` | Memória RAM do host |
 
-Uma regra prática para a coleta: multiplique as **tarefas por segundo** pela
-**duração média da tarefa**. O resultado é quantos processos ficam ocupados em
-média. Mantenha a concorrência total em 3 a 5 vezes esse número. Mais do que
-isso é memória parada.
+Um container marcado como `(unhealthy)` não indica falta de recursos: consulte
+[Integração ativa não está coletando](runbooks/scheduler-stuck.md).
 
 ## Próximos passos
 
 - **[Deploy com Docker Compose](deployment/docker-compose.md)**: instalação passo a passo.
 - **[Kubernetes / Helm](deployment/kubernetes.md)**: vários nós e alta disponibilidade.
-- **[Capacidade do Redis](runbooks/redis-capacity.md)**: como dimensionar o `REDIS_MAXMEMORY`.
-- **[Saúde do Pipeline](operations/pipeline-health.md)**: os indicadores citados nesta página.
+- **[Capacidade do Redis](runbooks/redis-capacity.md)**: dimensionamento do `REDIS_MAXMEMORY`.
+- **[Saúde do Pipeline](operations/pipeline-health.md)**: indicadores citados nesta página.

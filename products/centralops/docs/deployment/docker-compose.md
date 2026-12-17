@@ -21,11 +21,9 @@ em single-host**.
 ## Pré-requisitos
 
 - **Docker** 24+ e o plugin **Docker Compose** v2 (`docker compose version`).
-- **4 vCPU, 8 GB de RAM e 100 GB em SSD**, numa máquina dedicada, para o perfil
-  pequeno (até ~30 integrações). O compose sobe um Redpanda local, que é o
-  caminho de todo evento (coleta → processamento → entrega). Perfis médio e
-  grande, disco, máquina virtual e host compartilhado estão em
-  **[Dimensionamento e Pré-requisitos](deployment/dimensionamento.md)**.
+- **4 vCPU, 8 GB de RAM e 100 GB em SSD**, em um host dedicado, para até 30
+  integrações. Requisitos para volumes maiores, armazenamento e máquinas
+  virtuais estão em **[Dimensionamento e pré-requisitos](deployment/dimensionamento.md)**.
 - Portas livres no host: **3000** (HTTP) e **3443** (HTTPS).
 
 ## Passo a passo
