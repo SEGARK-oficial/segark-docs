@@ -27,7 +27,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Instalação & Deploy',
-      items: ['deployment/docker-compose', 'deployment/kubernetes', 'deployment/configuration', 'deployment/upgrading'],
+      items: ['deployment/docker-compose', 'deployment/dimensionamento', 'deployment/kubernetes', 'deployment/configuration', 'deployment/upgrading'],
     },
     {
       type: 'category',

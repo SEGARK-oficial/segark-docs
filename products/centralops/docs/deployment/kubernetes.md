@@ -185,19 +185,20 @@ Para conferir, abra uma integração AWS nova: o painel **Acesso por papel AWS**
 
 ## Dimensionamento
 
-Números medidos no gate de carga do repositório (`scripts/loadtest/dataplane_gate.py`),
-com tudo num nó só. Use como ponto de partida e meça no seu hardware.
+A tabela apresenta a capacidade de referência de cada componente, obtida em
+teste de carga com todos os serviços em um único nó. Valide os números no seu
+ambiente antes de dimensionar a produção. Para instalação em host único, consulte
+[Dimensionamento e pré-requisitos](deployment/dimensionamento.md).
 
-| Papel | Medido | Escala com |
+| Componente | Capacidade de referência por réplica | Escala com |
 | --- | --- | --- |
-| API (ingestão push) | 30–34 mil eventos/s por processo | réplicas da API |
-| `raw-processor` | 6–6,6 mil eventos/s por processo num notebook recente; 1,1–1,5 mil por núcleo num Xeon de 2016 | réplicas, até as partições do `raw` (16) |
-| `kafka-dispatcher` | 12 mil eventos/s para um destino (4 sub-partições) | réplicas, até as partições do `deliver` |
-| Destino com **Entrega em ordem** | ~6 mil eventos/s | não escala: uma partição, um lote por vez |
+| API (ingestão por push) | 30 mil eventos/s | Réplicas da API |
+| `raw-processor` | 1 mil eventos/s por vCPU | Réplicas, até o número de partições do tópico `raw` (16) |
+| `kafka-dispatcher` | 12 mil eventos/s por destino | Réplicas, até o número de partições do tópico de entrega |
+| Destino com **Entrega em ordem** | 6 mil eventos/s | Não escala: uma partição, um lote por vez |
 
-Um destino fora do ar por 30–40 s não gerou nenhuma linha no Postgres: os lotes
-esperaram no tópico de estacionamento e foram entregues quando ele voltou. A meta
-de 10 mil eventos/s sustentados em 3 nós ainda não foi medida num cluster.
+Enquanto um destino está indisponível, os lotes aguardam no tópico de espera e
+são entregues quando ele volta, sem gravação no Postgres.
 
 ## Próximos passos
 

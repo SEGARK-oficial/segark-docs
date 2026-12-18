@@ -21,9 +21,9 @@ single-host production**.
 ## Prerequisites {#pré-requisitos}
 
 - **Docker** 24+ and the **Docker Compose** v2 plugin (`docker compose version`).
-- ~2 vCPU / 4 GB of RAM to start. Compose brings up a local Redpanda, which is the
-  path of every event (collection → processing → delivery); for volume, see
-  **[Sizing](./kubernetes.md#dimensionamento)**.
+- **4 vCPU, 8 GB of RAM and 100 GB on SSD**, on a dedicated host, for up to 30
+  integrations. Requirements for larger volumes, storage and virtual machines
+  are in **[Sizing and prerequisites](deployment/dimensionamento.md)**.
 - Free ports on the host: **3000** (HTTP) and **3443** (HTTPS).
 
 ## Step by step {#passo-a-passo}
