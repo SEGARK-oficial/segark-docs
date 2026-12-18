@@ -79,7 +79,7 @@ Los nombres de abajo son los de Docker Compose. En Kubernetes cambian un poco: c
 - **El procesamiento está al día, pero los destinos reciben con retraso:** aumenta el `collector-kafka-dispatcher`.
 - **La recolección se atrasa en los proveedores:** aumenta los servicios de recolección (`collector-worker-priority` y `collector-worker-bulk`).
 
-Los números de referencia de cada servicio están en [Dimensionamiento](./kubernetes.md#dimensionamento).
+Cómo ajustar cada servicio en un host único está en [Dimensionamiento y requisitos previos](./dimensionamento.md#ajuste-dos-containers). En Kubernetes, los números de referencia están en [Dimensionamiento](./kubernetes.md#dimensionamento).
 
 ## Nombres en Kubernetes {#nomes-no-kubernetes}
 

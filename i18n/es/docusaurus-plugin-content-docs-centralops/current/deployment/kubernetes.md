@@ -186,19 +186,20 @@ Para comprobarlo, abre una integración AWS nueva: el panel **Acceso por rol AWS
 
 ## Dimensionamiento {#dimensionamento}
 
-Números medidos en el gate de carga del repositorio (`scripts/loadtest/dataplane_gate.py`),
-con todo en un solo nodo. Úsalos como punto de partida y mide en tu hardware.
+La tabla presenta la capacidad de referencia de cada componente, obtenida en
+una prueba de carga con todos los servicios en un único nodo. Valida los números
+en tu entorno antes de dimensionar la producción. Para la instalación en un
+único host, consulta [Dimensionamiento y requisitos previos](deployment/dimensionamento.md).
 
-| Rol | Medido | Escala con |
+| Componente | Capacidad de referencia por réplica | Escala con |
 | --- | --- | --- |
-| API (ingesta push) | 30–34 mil eventos/s por proceso | réplicas de la API |
-| `raw-processor` | 6–6,6 mil eventos/s por proceso en un portátil reciente; 1,1–1,5 mil por núcleo en un Xeon de 2016 | réplicas, hasta las particiones de `raw` (16) |
-| `kafka-dispatcher` | 12 mil eventos/s hacia un destino (4 subparticiones) | réplicas, hasta las particiones de `deliver` |
-| Destino con **Entrega en orden** | ~6 mil eventos/s | no escala: una partición, un lote a la vez |
+| API (ingesta por push) | 30 mil eventos/s | Réplicas de la API |
+| `raw-processor` | 1 mil eventos/s por vCPU | Réplicas, hasta el número de particiones del tópico `raw` (16) |
+| `kafka-dispatcher` | 12 mil eventos/s por destino | Réplicas, hasta el número de particiones del tópico de entrega |
+| Destino con **Entrega en orden** | 6 mil eventos/s | No escala: una partición, un lote a la vez |
 
-Un destino fuera de servicio por 30–40 s no generó ninguna fila en Postgres: los lotes
-esperaron en el tópico de estacionamiento y se entregaron cuando volvió. La meta
-de 10 mil eventos/s sostenidos en 3 nodos aún no se midió en un clúster.
+Mientras un destino no está disponible, los lotes esperan en el tópico de espera
+y se entregan cuando vuelve, sin escritura en Postgres.
 
 ## Próximos pasos {#próximos-passos}
 

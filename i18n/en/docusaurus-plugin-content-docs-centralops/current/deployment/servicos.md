@@ -79,7 +79,7 @@ The names below are the Docker Compose ones. In Kubernetes they change a little:
 - **Processing is up to date, but destinations receive late:** scale `collector-kafka-dispatcher`.
 - **Collection falls behind at the vendors:** scale the collection services (`collector-worker-priority` and `collector-worker-bulk`).
 
-Reference numbers for each service are in [Sizing](./kubernetes.md#dimensionamento).
+How to tune each service on a single host is in [Sizing and prerequisites](./dimensionamento.md#ajuste-dos-containers). On Kubernetes, the reference numbers are in [Sizing](./kubernetes.md#dimensionamento).
 
 ## Names in Kubernetes {#nomes-no-kubernetes}
 

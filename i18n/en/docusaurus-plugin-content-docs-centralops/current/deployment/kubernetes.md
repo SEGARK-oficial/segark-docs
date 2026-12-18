@@ -186,19 +186,20 @@ To check, open a new AWS integration: the **AWS role access** panel should show 
 
 ## Sizing {#dimensionamento}
 
-Numbers measured in the repository's load gate (`scripts/loadtest/dataplane_gate.py`),
-with everything on a single node. Use them as a starting point and measure on your hardware.
+A table with the reference capacity of each component, obtained in a load test
+with all services on a single node. Validate the numbers in your own
+environment before sizing production. For a single-host installation, see
+[Sizing and prerequisites](deployment/dimensionamento.md).
 
-| Role | Measured | Scales with |
+| Component | Reference capacity per replica | Scales with |
 | --- | --- | --- |
-| API (push ingestion) | 30–34 thousand events/s per process | API replicas |
-| `raw-processor` | 6–6.6 thousand events/s per process on a recent laptop; 1.1–1.5 thousand per core on a 2016 Xeon | replicas, up to the `raw` partitions (16) |
-| `kafka-dispatcher` | 12 thousand events/s to one destination (4 sub-partitions) | replicas, up to the `deliver` partitions |
-| Destination with **In-order delivery** | ~6 thousand events/s | does not scale: one partition, one batch at a time |
+| API (push ingestion) | 30 thousand events/s | API replicas |
+| `raw-processor` | 1 thousand events/s per vCPU | Replicas, up to the number of partitions of the `raw` topic (16) |
+| `kafka-dispatcher` | 12 thousand events/s per destination | Replicas, up to the number of partitions of the delivery topic |
+| Destination with **In-order delivery** | 6 thousand events/s | Does not scale: one partition, one batch at a time |
 
-A destination down for 30–40 s produced no rows in Postgres: the batches
-waited in the parking topic and were delivered when it came back. The target
-of 10 thousand events/s sustained on 3 nodes has not yet been measured on a cluster.
+While a destination is unavailable, batches wait in the parking topic and are
+delivered when it comes back, with no writes to Postgres.
 
 ## Next steps {#próximos-passos}
 
