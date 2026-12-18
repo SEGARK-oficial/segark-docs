@@ -24,7 +24,7 @@ Todo evento percorre três momentos. Cada estágio tem uma tela própria onde vo
 | **2. Normalizar** | Cada evento bruto é convertido para o formato padrão da plataforma, aplicando as regras de mapeamento que você definiu. | Menu **Normaliza -> Mapeamentos** |
 | **3. Entregar** | O evento padronizado é roteado e enviado aos destinos configurados. Um mesmo evento pode ir para vários destinos ao mesmo tempo, ser descartado de propósito ou cair na rota padrão. | Menu **Roteia -> Fluxo de dados** e **Roteia -> Destinos** (somente administrador) |
 
-Você gerencia tudo isso pela interface. O processamento em segundo plano que move os eventos entre os estágios é dimensionado e mantido pela equipe de infraestrutura — você não precisa configurá-lo.
+Você gerencia tudo isso pela interface. O processamento em segundo plano que move os eventos entre os estágios é dimensionado e mantido pela equipe de infraestrutura — você não precisa configurá-lo. Se quiser saber qual serviço cuida de cada estágio, veja [O que cada serviço faz](../deployment/servicos.md).
 
 ## Estágio 1 — Coletar
 

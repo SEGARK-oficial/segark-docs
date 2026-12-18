@@ -199,7 +199,8 @@ Enquanto os containers reiniciam em laço, cada tentativa abre sessões novas �
 ```bash
 docker compose -f compose/docker-compose.yml stop centralops \
   collector-worker-priority collector-worker-bulk collector-worker-maintenance \
-  collector-worker-query collector-dispatcher collector-kafka-dispatcher collector-beat
+  collector-worker-query collector-dispatcher collector-raw-processor \
+  collector-kafka-dispatcher collector-beat
 ```
 
 No Kubernetes, zere as réplicas:
@@ -207,6 +208,7 @@ No Kubernetes, zere as réplicas:
 ```bash
 kubectl -n centralops scale deploy/centralops-api --replicas=0
 kubectl -n centralops get deploy -o name | grep worker | xargs -n1 kubectl -n centralops scale --replicas=0
+kubectl -n centralops scale deploy/centralops-raw-processor deploy/centralops-kafka-dispatcher --replicas=0
 ```
 
 O `stop` manda `SIGTERM` — muitas vezes isso já encerra o processo travado, e o Postgres desfaz a transação sozinho. **Rode a consulta da seção anterior de novo.** Se não sobrou nenhuma sessão da plataforma, pule direto para o passo 3.

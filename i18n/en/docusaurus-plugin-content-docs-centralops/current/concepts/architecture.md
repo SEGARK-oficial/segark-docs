@@ -24,7 +24,7 @@ Every event goes through three moments. Each stage has its own screen where you 
 | **2. Normalize** | Each raw event is converted to the platform's standard format, applying the mapping rules you defined. | **Normalize -> Mappings** menu |
 | **3. Deliver** | The standardized event is routed and sent to the configured destinations. The same event can go to several destinations at once, be discarded on purpose, or fall into the default route. | **Route -> Data flow** and **Route -> Destinations** menus (administrator only) |
 
-You manage all of this through the interface. The background processing that moves events between stages is sized and maintained by the infrastructure team — you do not need to configure it.
+You manage all of this through the interface. The background processing that moves events between stages is sized and maintained by the infrastructure team — you do not need to configure it. If you want to know which service handles each stage, see [What each service does](../deployment/servicos.md).
 
 ## Stage 1 — Collect {#estágio-1--coletar}
 

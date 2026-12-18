@@ -24,7 +24,7 @@ Todo evento recorre tres momentos. Cada etapa tiene una pantalla propia donde si
 | **2. Normalizar** | Cada evento en bruto se convierte al formato estándar de la plataforma, aplicando las reglas de mapeo que definiste. | Menú **Normaliza -> Mapeos** |
 | **3. Entregar** | El evento estandarizado se enruta y se envía a los destinos configurados. Un mismo evento puede ir a varios destinos al mismo tiempo, descartarse a propósito o caer en la ruta predeterminada. | Menú **Enruta -> Flujo de datos** y **Enruta -> Destinos** (solo administrador) |
 
-Tú gestionas todo esto desde la interfaz. El procesamiento en segundo plano que mueve los eventos entre las etapas lo dimensiona y lo mantiene el equipo de infraestructura — no necesitas configurarlo.
+Tú gestionas todo esto desde la interfaz. El procesamiento en segundo plano que mueve los eventos entre las etapas lo dimensiona y lo mantiene el equipo de infraestructura — no necesitas configurarlo. Si quieres saber qué servicio se encarga de cada etapa, consulta [Qué hace cada servicio](../deployment/servicos.md).
 
 ## Etapa 1 — Recolectar {#estágio-1--coletar}
 
