@@ -8,7 +8,7 @@ description: "First login to the SEGARK EDR console: change the password, enroll
 
 The console is in Portuguese. Screen names are given as they appear in the console, with a translation.
 
-## 1. Sign in and change the password
+## 1. Sign in and change the password {#1-entrar-e-trocar-a-senha}
 
 Open `https://<server>:9443` (or the SSH tunnel, see [Ports and firewall](rede/portas-e-firewall.md#acesso-ao-console)) and sign in with the login and one-time password printed by `bootstrap`. The login has the form `<user>@<company>`, for example `admin@suaempresa`. The console asks for a new password before anything else.
 
@@ -16,7 +16,7 @@ The one-time password is not shown again, and `bootstrap` refuses to run when a 
 
 ![Console login screen](/img/edr/primeiro-acesso/login.png)
 
-### Certificate warning in the browser
+### Certificate warning in the browser {#aviso-de-certificado-no-navegador}
 
 The console uses a certificate issued by the installation's own CA, created in step 3 of the [installation](instalacao/plataforma.md). The browser does not know this CA and, on the first visit, warns that the connection is not trusted. Pick one option:
 
@@ -25,7 +25,7 @@ The console uses a certificate issued by the installation's own CA, created in s
 
 Never copy `ca.key`: only `ca.crt` is public.
 
-## 2. Enroll the authenticator (MFA)
+## 2. Enroll the authenticator (MFA) {#2-cadastrar-o-autenticador-mfa}
 
 Right after the password change, the console requires you to enroll the second factor before it opens any other screen. Two-step verification with an authenticator app (TOTP) is mandatory for every user. Scan the QR code with your app and confirm with a code.
 
@@ -46,7 +46,7 @@ Do this before installing any agent. Without a license, agent enrollment is refu
 
 There is no download address to configure: versions come from the SEGARK distribution server with your license ([details](instalacao/plataforma.md#versoes-do-agente)).
 
-## 4. Review the organization security
+## 4. Review the organization security {#4-revisar-a-segurança-da-organização}
 
 Under **Configurações › Segurança da organização** (Settings › Organization security) the defaults are already secure:
 
@@ -58,7 +58,7 @@ Under **Configurações › Segurança da organização** (Settings › Organiza
 
 Loosening any of them requires a reason, which is recorded in the audit trail.
 
-## 5. Create the team's users
+## 5. Create the team's users {#5-criar-os-usuários-da-equipe}
 
 Under **Administração › Usuários** (Administration › Users), click **Novo usuário** (New user). The console shows a temporary password only once: hand it to the person over a secure channel. There is no email invitation. At first login, the person changes the password and enrolls an authenticator.
 

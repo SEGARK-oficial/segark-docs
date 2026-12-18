@@ -23,6 +23,21 @@ npm start                # http://localhost:3000
 npm run build            # falha em qualquer link quebrado
 ```
 
+Node 20.19+ ou 22.12+: o `css-what` forçado abaixo só existe em ESM e é carregado por `require()`.
+
+### `overrides` do package.json
+
+O package.json não aceita comentário, então o motivo de cada um fica aqui. Todos são dependências transitivas do Docusaurus 3.x que a versão atual dele ainda puxa com falha de segurança (alertas do Dependabot):
+
+| Pacote | Quem puxa | Por que forçar |
+|---|---|---|
+| `tinypool` ^2.1.2 | `@docusaurus/core` (pool de threads do SSG) | O core pede ^1; a correção só saiu na 2.x. |
+| `serialize-javascript` ^7.1.3 | `copy-webpack-plugin`, `css-minimizer-webpack-plugin` | Pedem ^6; a correção só saiu na 7.x. |
+| `css-what` ^8.1.0 | `css-select` (svgo, cheerio, renderkid) | Pedem ^6; a correção só saiu na 8.x. |
+| `websocket-driver` ^0.8.3, `uuid` ^11.1.1 | `sockjs` do `webpack-dev-server` (só no `npm start`) | O sockjs parou na 0.3.24 com ^0.7 e ^8. |
+
+Ao subir o Docusaurus, confira com `npm ls <pacote>` se ele já traz a versão corrigida e apague o override que sobrar. O teste é o build completo: `npm ci && npm run build`.
+
 ## Publicação e o que é automático
 
 `.github/workflows/deploy.yml` publica no GitHub Pages a cada push na `main` e uma vez por dia (09:17 UTC). Em pull request ele só constrói e confere links e admonitions.
@@ -34,6 +49,16 @@ npm run build            # falha em qualquer link quebrado
 | Changelog do EDR | À mão em `products/edr/docs/changelog.md` (e nas traduções em `i18n/`): um resumo por versão, com link para a release e o `CHANGELOG.md` de [segark-edr](https://github.com/SEGARK-oficial/segark-edr). |
 | Capturas do console do CentralOps | `frontend/scripts/docs-screenshots*.mjs` no CentralOps, gravando em `static/img/centralops/console/` deste repositório. |
 | Capturas do console do EDR | `e2e/run.sh docs-screenshots <dir>` no OpenEDR, com dados sintéticos (instruções em `docs/docs-screenshots.md` de lá). Depois, copie `<dir>/edr/` para `static/img/edr/` deste repositório. |
+
+## Tradução (en, es) e indexação
+
+A doc é escrita em pt-BR; a tradução de cada página fica em `i18n/<locale>/docusaurus-plugin-content-docs-<produto>/current/<mesmo caminho>`.
+
+- **Página sem tradução não é indexada.** O Docusaurus publica toda página em `/en` e `/es`, e a que não tem arquivo em `i18n/` sai com o texto em português. `scripts/i18n-seo.mjs` (roda no fim do `npm run build`) marca essas páginas com `noindex`, troca o `lang` para pt-BR, tira a URL do hreflang das outras versões e do sitemap do locale. Quando a tradução chega, a página volta ao índice no build seguinte, sem mexer em nada.
+- **Página nova em pt-BR: traduza para en e es no mesmo PR** sempre que puder. Sem tradução ela continua funcionando, só não aparece nas buscas em inglês e espanhol.
+- **Títulos traduzidos mantêm a âncora em português** com `{#id}` no fim (`## Troubleshooting {#solução-de-problemas}`): os links `arquivo.md#âncora` são os mesmos nas três línguas e só funcionam assim.
+- Blocos de código não se traduzem; mensagens que o produto mostra em português ficam como estão.
+- O script também põe em cada página de doc um JSON-LD `TechArticle` que aponta para a entidade do produto no www.segark.com (mesmo `@id` do site), para o buscador tratar site, doc e repositório como um produto só.
 
 ## Versionamento
 

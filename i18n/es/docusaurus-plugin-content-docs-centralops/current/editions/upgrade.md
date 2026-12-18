@@ -20,7 +20,7 @@ una **versión** a la más reciente (p. ej. `1.1.0` → `1.2.0`), consulta
 
 :::
 
-## Lo que vas a necesitar
+## Lo que vas a necesitar {#o-que-você-vai-precisar}
 
 La licencia viene en **dos archivos**, y ambos son obligatorios:
 
@@ -37,7 +37,7 @@ diseño. Descarga siempre **los dos** archivos.
 
 :::
 
-## Visión general
+## Visión general {#visão-geral}
 
 ```text
   Portal segark.com          Registry                    Ejecutar
@@ -49,7 +49,7 @@ diseño. Descarga siempre **los dos** archivos.
                                                     edition=enterprise ✅
 ```
 
-## 1. Descarga la licencia en el portal
+## 1. Descarga la licencia en el portal {#1-baixe-a-licença-no-portal}
 
 1. Suscríbete a un plan en el portal (**segark.com**). La licencia se emite para tu cuenta.
 2. Inicia sesión en el portal y abre la página **License**.
@@ -59,7 +59,7 @@ diseño. Descarga siempre **los dos** archivos.
 
 La propia página muestra el resumen de activación ("How to activate") con estos pasos.
 
-## 2. Autentícate en el registry
+## 2. Autentícate en el registry {#2-autentique-no-registry}
 
 Las imágenes Enterprise están en el registro de SEGARK: `registry.segark.com/centralops-ee` (API/workers) y
 `registry.segark.com/centralops-ee-frontend` (frontend). El acceso depende de la **licencia** de tu organización:
@@ -92,12 +92,12 @@ las funcionalidades es la **licencia**, verificada offline dentro del producto.
 
 :::
 
-## 3. Arranca con las imágenes Enterprise
+## 3. Arranca con las imágenes Enterprise {#3-suba-com-as-imagens-enterprise}
 
 En `registry.segark.com` solo existe la tag inmutable `vX.Y.Z-ee.<sha>` (p. ej. `v1.0.1-ee.2e8917d`), y solo
 de las 3 versiones más recientes: usa la que recomienda el portal.
 
-### Docker Compose
+### Docker Compose {#docker-compose}
 
 Coloca la clave pública junto a los archivos compose y configura el `compose/.env`:
 
@@ -159,7 +159,7 @@ docker compose -f compose/docker-compose.yml -f compose/docker-compose.ee.yml \
 
 :::
 
-### Kubernetes (Helm)
+### Kubernetes (Helm) {#kubernetes-helm}
 
 Crea el secret de pull de las imágenes (el chart usa `ghcr-secret` por defecto) y haz el
 upgrade apuntando imágenes, token y keyring:
@@ -184,7 +184,7 @@ El chart monta el keyring en todos los pods y define `CENTRALOPS_LICENSE_KEYS_DI
 automáticamente. Para GitOps/ExternalSecrets, usa `secrets.existingSecret` y
 `secrets.existingLicenseKeyring` en lugar de los valores inline.
 
-## 4. Verifica
+## 4. Verifica {#4-verifique}
 
 En el arranque, la API registra la edición resuelta:
 
@@ -210,7 +210,7 @@ la acción correspondiente con el estado **`license_required`** — por ejemplo,
 sincronizar los tenants de un partner. En ese caso la solución no es el keyring:
 comprueba el plan y la validez en **Configuración → Licencia** o en el portal.
 
-### Corrigiendo `unknown key id`
+### Corrigiendo `unknown key id` {#corrigindo-unknown-key-id}
 
 La causa dominante es el **keyring vacío dentro del contenedor** — en general porque la
 stack se levantó (o se recreó) **sin la overlay Enterprise**. El `key.prod.pem` puede
@@ -250,11 +250,11 @@ nuevas. Con el keyring corregido, pega el token de nuevo en la pantalla de Licen
 periódico). En Helm, comprueba el `secrets.licenseKeyring` y el mount `/licensing` en
 los pods.
 
-## Downgrade
+## Downgrade {#downgrade}
 
 Vuelve a las imágenes Community (o quita el `CENTRALOPS_LICENSE_TOKEN`) y levanta de
 nuevo — la plataforma cae a Community por diseño, sin perder datos.
 
-## ¿Necesitas ayuda?
+## ¿Necesitas ayuda? {#precisa-de-ajuda}
 
 Habla con **support@segark.com**.

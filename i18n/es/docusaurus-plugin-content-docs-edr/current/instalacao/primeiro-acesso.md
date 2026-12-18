@@ -8,7 +8,7 @@ description: "Primer acceso a la consola de SEGARK EDR: cambia la contraseña, r
 
 La consola está en portugués. Los nombres de pantalla aparecen tal como en la consola, con la traducción.
 
-## 1. Entrar y cambiar la contraseña
+## 1. Entrar y cambiar la contraseña {#1-entrar-e-trocar-a-senha}
 
 Abra `https://<servidor>:9443` (o el túnel SSH, vea [Puertos y firewall](rede/portas-e-firewall.md#acesso-ao-console)) y entre con el inicio de sesión y la contraseña de un solo uso que imprimió `bootstrap`. El inicio de sesión tiene el formato `<usuario>@<empresa>`, por ejemplo `admin@suaempresa`. La consola pide una contraseña nueva antes de cualquier otra cosa.
 
@@ -16,7 +16,7 @@ La contraseña de un solo uso no se vuelve a mostrar, y `bootstrap` se niega a e
 
 ![Pantalla de inicio de sesión de la consola](/img/edr/primeiro-acesso/login.png)
 
-### Aviso de certificado en el navegador
+### Aviso de certificado en el navegador {#aviso-de-certificado-no-navegador}
 
 La consola usa un certificado emitido por la CA propia de la instalación, creada en el paso 3 de la [instalación](instalacao/plataforma.md). El navegador no conoce esa CA y, en el primer acceso, avisa que la conexión no es de confianza. Elija una opción:
 
@@ -25,7 +25,7 @@ La consola usa un certificado emitido por la CA propia de la instalación, cread
 
 Nunca copie `ca.key`: solo `ca.crt` es público.
 
-## 2. Registrar el autenticador (MFA)
+## 2. Registrar el autenticador (MFA) {#2-cadastrar-o-autenticador-mfa}
 
 Justo después del cambio de contraseña, la consola exige registrar el segundo factor antes de abrir cualquier otra pantalla. La verificación en dos pasos con app autenticadora (TOTP) es obligatoria para todos los usuarios. Escanee el código QR con su aplicación y confirme con un código.
 
@@ -46,7 +46,7 @@ Hágalo antes de instalar cualquier agente. Sin licencia, el registro de agentes
 
 No hay dirección de descarga que configurar: las versiones vienen del servidor de distribución de SEGARK con su licencia ([detalles](instalacao/plataforma.md#versoes-do-agente)).
 
-## 4. Revisar la seguridad de la organización
+## 4. Revisar la seguridad de la organización {#4-revisar-a-segurança-da-organização}
 
 En **Configurações › Segurança da organização** (Configuración › Seguridad de la organización) los valores predeterminados ya son seguros:
 
@@ -58,7 +58,7 @@ En **Configurações › Segurança da organização** (Configuración › Segur
 
 Relajar cualquiera de ellas exige una justificación, que queda registrada en la auditoría.
 
-## 5. Crear los usuarios del equipo
+## 5. Crear los usuarios del equipo {#5-criar-os-usuários-da-equipe}
 
 En **Administração › Usuários** (Administración › Usuarios), haga clic en **Novo usuário** (Nuevo usuario). La consola muestra una contraseña temporal una sola vez: entréguela a la persona por un canal seguro. No hay invitación por correo electrónico. En el primer acceso, la persona cambia la contraseña y registra el autenticador.
 

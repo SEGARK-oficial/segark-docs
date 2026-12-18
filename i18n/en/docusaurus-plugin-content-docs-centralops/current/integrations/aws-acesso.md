@@ -8,7 +8,7 @@ description: Step by step to create the service role that lets CentralOps read t
 
 This page shows, step by step, how to let CentralOps read the logs of an AWS account. It applies to every AWS integration that reads logs: [CloudTrail](./aws-cloudtrail.md), [CloudWatch Logs](./aws-cloudwatch.md), [WAF](./aws-waf.md), [Security Hub and GuardDuty](./aws-findings.md). The [Firehose](./aws-firehose.md) integration works the other way around (AWS sends the logs) and does not use this access.
 
-## In a nutshell
+## In a nutshell {#em-poucas-palavras}
 
 In your AWS account, you create a **role** (*IAM role*), which works like a read-only service account. CentralOps "puts on" this role when it goes to fetch the logs and receives a credential that is valid for 1 hour. No password or key is stored in CentralOps.
 
@@ -19,7 +19,7 @@ Two locks protect this access:
 
 To cut off access at any time, delete the role (or the stack that created it). Collection stops on the next cycle.
 
-## Before you start
+## Before you start {#antes-de-começar}
 
 You will need:
 
@@ -29,7 +29,7 @@ You will need:
 - **If the logs are encrypted with a KMS key of your own:** the ARN of that key.
 - **In a self-hosted installation:** the CentralOps server AWS identity already set up. See [Self-hosted installation](#instalação-própria-a-identidade-do-servidor).
 
-## Step 1: Get the External ID and the template in CentralOps
+## Step 1: Get the External ID and the template in CentralOps {#passo-1-pegar-o-external-id-e-o-template-no-centralops}
 
 1. In CentralOps, go to **Collect -> Integrations** and click to add an AWS integration (for example, **AWS CloudTrail**).
 2. Choose the **organization** that owns this AWS account.
@@ -47,11 +47,11 @@ The External ID is created by CentralOps once for each organization and never ch
 
 :::
 
-## Step 2: Create the role in the AWS account
+## Step 2: Create the role in the AWS account {#passo-2-criar-o-papel-na-conta-aws}
 
 Choose one of the three paths. The result is the same: a role named `CentralOpsReadOnly`.
 
-### Path A (easiest): in the console, with the template
+### Path A (easiest): in the console, with the template {#caminho-a-mais-fácil-pelo-console-com-o-template}
 
 1. Sign in to the AWS console, in the account the logs come from.
 2. Open the **CloudFormation** service. The region does not matter, because the role applies to the whole account.
@@ -73,7 +73,7 @@ Choose one of the three paths. The result is the same: a role named `CentralOpsR
 9. Wait for the status to become **CREATE_COMPLETE**, which takes about 1 minute.
 10. Open the **Outputs** tab and copy the value of **RoleArn** (example: `arn:aws:iam::111122223333:role/CentralOpsReadOnly`).
 
-### Path B: with the AWS CLI, with the template
+### Path B: with the AWS CLI, with the template {#caminho-b-pela-aws-cli-com-o-template}
 
 The CentralOps panel has the **Copy AWS CLI command** button with the command ready to use. It looks like this:
 
@@ -128,7 +128,7 @@ Without the `sts:ExternalId` condition, anyone who finds out your role's ARN can
 
 :::
 
-## Step 3: Paste the ARN and test
+## Step 3: Paste the ARN and test {#passo-3-colar-o-arn-e-testar}
 
 1. Go back to the integration screen in CentralOps.
 2. Paste the `RoleArn` into the **Role ARN or Access Key ID** field. Leave **Secret Access Key** empty: with a role, it is not used.
@@ -191,7 +191,7 @@ Example policy for someone who collects CloudTrail (with KMS) and GuardDuty. Rep
 }
 ```
 
-### When the bucket or the key is in another account
+### When the bucket or the key is in another account {#quando-o-bucket-ou-a-chave-ficam-em-outra-conta}
 
 It is common to keep the logs in a central account (*log archive*). In that case, the role's permission is not enough, and the bucket owner also needs to allow the access:
 
@@ -309,7 +309,7 @@ The variables must reach the API process (panel and connection test) and the col
 
 To check, open a new AWS integration: the **AWS role access** panel should show the server user's or role's ARN as principal.
 
-## Access key (legacy)
+## Access key (legacy) {#access-key-legado}
 
 CentralOps still accepts an **Access Key ID** and a **Secret Access Key** from an IAM user. It is a credential that does not expire and is stored (encrypted) in CentralOps. Use it only if the role is not possible.
 
@@ -332,7 +332,7 @@ Temporary credentials (which start with `ASIA` and have a session token) are not
 | `InvalidAccessException` (Security Hub) | Security Hub is not enabled in that region. |
 | `AWSOrganizationsNotInUse` or `AccessDenied` on `ListAccounts` | The Organization mode role is not in the management account (nor in a delegated administrator), or the stack was created with `AllowListAccounts=false`. |
 
-## How to cut off access
+## How to cut off access {#como-cortar-o-acesso}
 
 - **From AWS:** delete the `centralops-readonly` stack (or the `CentralOpsReadOnly` role). Access ends right away; a credential already issued is valid for at most 1 hour.
 - **From CentralOps:** disable or delete the integration.

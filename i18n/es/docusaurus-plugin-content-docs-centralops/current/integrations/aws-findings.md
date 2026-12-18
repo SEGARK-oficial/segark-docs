@@ -15,7 +15,7 @@ Dos integraciones para traer los **hallazgos de seguridad** de AWS a CentralOps,
 
 Con las dos activadas, los hallazgos de GuardDuty llegan dos veces (por Security Hub y directo). Elige una.
 
-## Cómo funciona
+## Cómo funciona {#como-funciona}
 
 | Ítem | Security Hub | GuardDuty |
 |---|---|---|
@@ -34,7 +34,7 @@ Con las dos activadas, los hallazgos de GuardDuty llegan dos veces (por Security
 
 **Security Hub con agregación entre regiones.** Si la *cross-Region aggregation* (agregación entre regiones) está activada, la región de agregación devuelve los hallazgos de todas. Indica solo esa; listar las otras traería duplicados.
 
-## Requisitos previos
+## Requisitos previos {#pré-requisitos}
 
 - **El servicio activado en la cuenta y en las regiones que vas a listar.** En la consola: **Security Hub → Go to Security Hub → Enable Security Hub**, o **GuardDuty → Get Started → Enable GuardDuty**, en cada región. GuardDuty solo genera hallazgos después de activarlo; no hay historial anterior.
 - Lectura por el **rol cross-account** de CentralOps. El paso a paso por la consola está en [AWS: dar acceso a CentralOps](./aws-acesso.md). La plantilla del panel **Acceso por rol de AWS** ya incluye `securityhub:GetFindings`, `guardduty:ListDetectors`, `guardduty:ListFindings`, `guardduty:GetFindings` y `ec2:DescribeRegions`. El paso a paso del rol está en [AWS CloudTrail: Opción A](./aws-cloudtrail.md#opção-a-recomendada-papel-cross-account).
@@ -61,7 +61,7 @@ Con el rol creado a mano (o con access key, legado), la policy mínima es esta. 
 }
 ```
 
-### Varias cuentas de una AWS Organization
+### Varias cuentas de una AWS Organization {#várias-contas-de-uma-aws-organization}
 
 El paso a paso completo, por la consola y por la CLI, está en [AWS: dar acceso a CentralOps](./aws-acesso.md#várias-contas-de-uma-aws-organization). Resumen:
 
@@ -88,7 +88,7 @@ Dos formas de cubrir las cuentas:
 - **Cuenta administradora delegada del servicio.** Con Security Hub o GuardDuty configurados con administradora delegada, una sola integración en esa cuenta recibe los hallazgos de todas las cuentas miembro.
 - **Modo AWS Organization (Enterprise).** Las tarjetas **Security Hub — AWS Organization** y **GuardDuty — AWS Organization** crean un *padre* que lista las cuentas (`organizations:ListAccounts`) y, para cada cuenta aprobada, una integración hija en esta misma organización, que asume el rol de **mismo nombre y path** en la cuenta miembro (el que creó el StackSet de arriba). Las cuentas suspendidas o que salen de la Organization tienen la hija desactivada en la siguiente sincronización. El rol del padre queda en la cuenta de administración o en una administradora delegada de AWS Organizations; crea la stack en ella con `AllowListAccounts=true`. En Community el padre se crea, pero no se importa ninguna cuenta. El modo Organization exige rol; no se acepta una clave fija.
 
-## Crear la integración
+## Crear la integración {#criar-a-integração}
 
 1. Ve a **Recolecta -> Integraciones** y agrega **AWS Security Hub** o **Amazon GuardDuty**.
 2. Completa:
@@ -102,9 +102,9 @@ Dos formas de cubrir las cuentas:
 3. **Probar conexión.** Security Hub: lee 1 hallazgo de la primera región (`InvalidAccessException` = Security Hub no está habilitado ahí). GuardDuty: busca el detector de la primera región.
 4. Guarda.
 
-## Qué se recolecta
+## Qué se recolecta {#o-que-é-coletado}
 
-### Security Hub (ASFF)
+### Security Hub (ASFF) {#security-hub-asff}
 
 | Campo OCSF | Origen |
 |---|---|
@@ -123,7 +123,7 @@ Dos formas de cubrir las cuentas:
 
 Los hallazgos **INFORMATIONAL** entran con `is_alert=false`: los controles CSPM generan muchos hallazgos `PASSED`. Descártalos o muestréalos en la ruta, si quieres.
 
-### GuardDuty
+### GuardDuty {#guardduty}
 
 | Campo OCSF | Origen |
 |---|---|
@@ -138,7 +138,7 @@ Los hallazgos **INFORMATIONAL** entran con `is_alert=false`: los controles CSPM 
 
 El hallazgo completo queda en el `raw`.
 
-## Solución de problemas
+## Solución de problemas {#solução-de-problemas}
 
 **`InvalidAccessException` en Security Hub.** El servicio no está habilitado en la región consultada, o la cuenta no es la administradora.
 
@@ -146,7 +146,7 @@ El hallazgo completo queda en el `raw`.
 
 **Hallazgos duplicados.** Security Hub y GuardDuty están los dos activados para la misma cuenta, o Security Hub tiene agregación y listaste varias regiones.
 
-## Limitaciones conocidas
+## Limitaciones conocidas {#limitações-conhecidas}
 
 - **Crear una integración por cuenta automáticamente es Enterprise** (modo AWS Organization). En Community, usa la administradora delegada del servicio o una integración por cuenta.
 - **Security Hub en ASFF.** El formato OCSF nativo del nuevo Security Hub (`GetFindingsV2`) no se usa.
