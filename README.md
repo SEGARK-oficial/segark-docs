@@ -23,6 +23,21 @@ npm start                # http://localhost:3000
 npm run build            # falha em qualquer link quebrado
 ```
 
+Node 20.19+ ou 22.12+: o `css-what` forçado abaixo só existe em ESM e é carregado por `require()`.
+
+### `overrides` do package.json
+
+O package.json não aceita comentário, então o motivo de cada um fica aqui. Todos são dependências transitivas do Docusaurus 3.x que a versão atual dele ainda puxa com falha de segurança (alertas do Dependabot):
+
+| Pacote | Quem puxa | Por que forçar |
+|---|---|---|
+| `tinypool` ^2.1.2 | `@docusaurus/core` (pool de threads do SSG) | O core pede ^1; a correção só saiu na 2.x. |
+| `serialize-javascript` ^7.1.3 | `copy-webpack-plugin`, `css-minimizer-webpack-plugin` | Pedem ^6; a correção só saiu na 7.x. |
+| `css-what` ^8.1.0 | `css-select` (svgo, cheerio, renderkid) | Pedem ^6; a correção só saiu na 8.x. |
+| `websocket-driver` ^0.8.3, `uuid` ^11.1.1 | `sockjs` do `webpack-dev-server` (só no `npm start`) | O sockjs parou na 0.3.24 com ^0.7 e ^8. |
+
+Ao subir o Docusaurus, confira com `npm ls <pacote>` se ele já traz a versão corrigida e apague o override que sobrar. O teste é o build completo: `npm ci && npm run build`.
+
 ## Publicação e o que é automático
 
 `.github/workflows/deploy.yml` publica no GitHub Pages a cada push na `main` e uma vez por dia (09:17 UTC). Em pull request ele só constrói e confere links e admonitions.
