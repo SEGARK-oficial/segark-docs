@@ -16,6 +16,41 @@ Quando houver, cada entrada traz:
 
 O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
+## 1.5.1 (2026-12-18)
+
+Versão de correções, sem migração e sem troca de agente: criptografia de disco no Windows Server e textos do console.
+
+- **Windows Server sem o recurso BitLocker** (e Windows Home): a ausência do BitLocker deixa de ser erro e não põe mais o host em atenção. O cartão do dispositivo explica o que fazer: no Server, instalar o recurso `BitLocker` e reiniciar. Veja [Criptografia de disco](operacao/criptografia.md).
+- **Alerta novo: BitLocker bloqueado pela configuração de boot.** Quando o agente Windows não ativa o BitLocker no volume do sistema porque a configuração de boot (BCD) acha o Windows por `locate`, ou porque não conseguiu lê-la, a plataforma gera um alerta médio de criptografia de disco com a correção (`bcdboot C:\Windows`; o agente ativa no ciclo seguinte). Aparece com os agentes Windows que enviam esse evento.
+- **Componentes e coleta do Windows** em modo degradado agora diz como achar o componente afetado: rodar `sensor-health.exe` como administrador no host (em `%ProgramFiles%\sensor-spl`).
+- A ajuda de **Atualizar agora** ficou mais curta e sem nomes internos.
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.5.1`. Testada com o agente `3.3.0-dev.959`; não exige atualizar o agente.
+- Notas completas: [release v1.5.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.1).
+
+## 1.5.0 (2026-12-17)
+
+Versão com o MITRE ATT&CK Enterprise v20.1 em toda a plataforma e o pacote de regras do motor comportamental entregue pelos anéis de conteúdo. **Atualize a plataforma antes dos agentes.**
+
+- **ATT&CK v20.1:** as técnicas das detecções são normalizadas na entrada, então uma frota com agentes em versões diferentes conta uma técnica por ataque (por exemplo, `T1562.001` e `T1685` são a mesma "Disable or Modify Tools" no filtro, no painel e na exportação para o SIEM). Os alertas já guardados passam para a v20.1 na atualização; o id recebido continua guardado. O console mostra os nomes da v20.1, e um id antigo mostra o sucessor, com o recebido na dica.
+- **Busca no data lake** por qualquer id de uma técnica encontra as duas gerações.
+- **Regras do motor comportamental** chegam aos agentes Linux pelos anéis de conteúdo, só para anéis cujos hosts já leem o pacote com pesos medidos; o cartão **Atualização** do dispositivo diz qual pacote o anel oferece e por que um mais novo ficou retido. Veja [Detecção comportamental](operacao/deteccao-comportamental.md).
+- **Desligar o host não é mais adulteração:** cada desligamento anunciado vira um alerta baixo, e o silêncio depois dele aparece como "Host desligado". Um desligamento anunciado que não aconteceu (o host volta sem ter reiniciado) vira alerta alto ("Parada com desligamento forjado").
+- **Cadeias comportamentais** com passo de `fork` de processo não se perdem mais (a detecção ficava sem a cadeia).
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.5.0`. Testada com o agente `3.3.0-dev.959`, que traz a matriz v20.1 e corrige o travamento no desligamento com a proteção em tempo real (fanotify) ligada.
+- Notas completas: [release v1.5.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.0).
+
+## 1.4.0 (2026-12-13)
+
+Versão com o bloqueio de rede por indicador (IOC) no Linux e no Windows.
+
+- **Política "Bloqueio de rede":** endereços e domínios a bloquear, redes que nunca são bloqueadas e limites para os bloqueios pedidos pelas detecções. Desligada por padrão. Lista opcional para bloquear resolvedores DNS sobre HTTPS públicos. Veja [Políticas](operacao/politicas.md).
+- **Ação "Bloquear IP" / "Desbloquear IP"** no dispositivo (papel de resposta, como o isolamento), oferecida quando o agente do host a suporta e a política está ligada. Veja [Resposta](operacao/resposta.md).
+- **Respostas de rede das regras de detecção** (bloquear o IP remoto, isolar o host, isolar a rede de um processo no Linux), desligadas por padrão e com modo de auditoria antes da prevenção.
+- **Página do dispositivo:** estado do bloqueio de rede, bloqueios recentes e aviso de saúde quando a política é recusada ou fica velha; alerta da plataforma quando o bloqueio entra em erro.
+- **Correção:** datas dos controles do host (USB, firewall, criptografia) apareciam com ano perto de 58000.
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.4.0`. Testada com o agente `3.3.0-dev.933`, o primeiro com o bloqueio de rede.
+- Notas completas: [release v1.4.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.4.0).
+
 ## 1.3.1 (2026-12-11)
 
 Versão de correções vindas do laboratório: coleta de logins por distribuição, avisos de saúde que não somem e um falso positivo de SSH. A maior parte está no agente; atualize os agentes Linux para o `3.3.0-dev.901`.
