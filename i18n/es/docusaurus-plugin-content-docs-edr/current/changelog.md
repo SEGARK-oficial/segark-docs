@@ -16,6 +16,41 @@ Cuando corresponda, cada entrada incluye:
 
 La hoja de ruta está en la página [Versiones](https://www.segark.com/releases#edr) del sitio. Para instalar una versión nueva, sigue [Actualizar la plataforma](operacao/atualizar-plataforma.md).
 
+## 1.5.1 (2026-12-18) {#151-2026-12-18}
+
+Versión de correcciones, sin migración y sin cambio de agente: cifrado de disco en Windows Server y textos de la consola.
+
+- **Windows Server sin la característica BitLocker** (y Windows Home): la ausencia de BitLocker deja de ser un error y ya no pone el host en atención. La tarjeta del dispositivo explica qué hacer: en el Server, instalar la característica `BitLocker` y reiniciar. Consulta [Cifrado de disco](operacao/criptografia.md).
+- **Alerta nueva: BitLocker bloqueado por la configuración de arranque.** Cuando el agente Windows no activa BitLocker en el volumen del sistema porque la configuración de arranque (BCD) encuentra Windows por `locate`, o porque no pudo leerla, la plataforma genera una alerta media de cifrado de disco con la corrección (`bcdboot C:\Windows`; el agente lo activa en el ciclo siguiente). Aparece con los agentes Windows que envían ese evento.
+- **Componentes y recolección de Windows** en modo degradado ahora indica cómo encontrar el componente afectado: ejecutar `sensor-health.exe` como administrador en el host (en `%ProgramFiles%\sensor-spl`).
+- La ayuda de **Actualizar ahora** es más corta y no tiene nombres internos.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.5.1`. Probada con el agente `3.3.0-dev.959`; no exige actualizar el agente.
+- Notas completas: [release v1.5.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.1).
+
+## 1.5.0 (2026-12-17) {#150-2026-12-17}
+
+Versión con MITRE ATT&CK Enterprise v20.1 en toda la plataforma y el paquete de reglas del motor de comportamiento entregado por los anillos de contenido. **Actualiza la plataforma antes que los agentes.**
+
+- **ATT&CK v20.1:** las técnicas de las detecciones se normalizan en la entrada, así que una flota con agentes en versiones distintas cuenta una técnica por ataque (por ejemplo, `T1562.001` y `T1685` son la misma "Disable or Modify Tools" en el filtro, el panel y la exportación al SIEM). Las alertas ya guardadas pasan a la v20.1 en la actualización; el id recibido se conserva. La consola muestra los nombres de la v20.1, y un id antiguo muestra su sucesor, con el recibido en la ayuda emergente.
+- **Búsqueda en el data lake** por cualquier id de una técnica encuentra las dos generaciones.
+- **Reglas del motor de comportamiento** llegan a los agentes Linux por los anillos de contenido, solo para anillos cuyos hosts ya leen el paquete con pesos medidos; la tarjeta **Actualización** del dispositivo indica qué paquete ofrece el anillo y por qué se retuvo uno más nuevo. Consulta [Detección de comportamiento](operacao/deteccao-comportamental.md).
+- **Apagar el host ya no es manipulación:** cada apagado anunciado genera una alerta baja, y el silencio posterior aparece como "Host apagado". Un apagado anunciado que no ocurrió (el host vuelve sin haberse reiniciado) genera una alerta alta ("Parada con apagado falsificado").
+- **Las cadenas de comportamiento** con un paso de `fork` de proceso ya no se pierden (la detección quedaba sin su cadena).
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.5.0`. Probada con el agente `3.3.0-dev.959`, que trae la matriz v20.1 y corrige el bloqueo al apagar con la protección en tiempo real (fanotify) activada.
+- Notas completas: [release v1.5.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.0).
+
+## 1.4.0 (2026-12-13) {#140-2026-12-13}
+
+Versión con el bloqueo de red por indicador (IOC) en Linux y en Windows.
+
+- **Política "Bloqueo de red":** direcciones y dominios a bloquear, redes que nunca se bloquean y límites para los bloqueos que piden las detecciones. Desactivada por defecto. Lista opcional para bloquear resolvedores públicos de DNS sobre HTTPS. Consulta [Políticas](operacao/politicas.md).
+- **Acción "Bloquear IP" / "Desbloquear IP"** en el dispositivo (rol de respuesta, como el aislamiento), ofrecida cuando el agente del host la admite y la política está activada. Consulta [Respuesta](operacao/resposta.md).
+- **Respuestas de red de las reglas de detección** (bloquear la IP remota, aislar el host, aislar la red de un proceso en Linux), desactivadas por defecto y con modo de auditoría antes de la prevención.
+- **Página del dispositivo:** estado del bloqueo de red, bloqueos recientes y aviso de salud cuando la política se rechaza o queda desactualizada; alerta de la plataforma cuando el bloqueo entra en error.
+- **Corrección:** las fechas de los controles del host (USB, firewall, cifrado) aparecían con un año cercano a 58000.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.4.0`. Probada con el agente `3.3.0-dev.933`, el primero con bloqueo de red.
+- Notas completas: [release v1.4.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.4.0).
+
 ## 1.3.1 (2026-12-11) {#131-2026-12-11}
 
 Versión de correcciones surgidas del laboratorio: recolección de inicios de sesión por distribución, avisos de salud que no desaparecen y un falso positivo de SSH. La mayor parte está en el agente; actualiza los agentes Linux al `3.3.0-dev.901`.

@@ -16,6 +16,41 @@ When applicable, each entry includes:
 
 The roadmap is on the [Releases](https://www.segark.com/releases#edr) page of the website. To install a new version, follow [Update the platform](operacao/atualizar-plataforma.md).
 
+## 1.5.1 (2026-12-18) {#151-2026-12-18}
+
+A fixes release, with no migration and no agent change: disk encryption on Windows Server and console wording.
+
+- **Windows Server without the BitLocker feature** (and Windows Home): the absence of BitLocker is no longer an error and no longer puts the host in attention. The device card explains what to do: on a Server, install the `BitLocker` feature and restart. See [Disk encryption](operacao/criptografia.md).
+- **New alert: BitLocker blocked by the boot configuration.** When the Windows agent does not turn on BitLocker on the system volume because the boot configuration (BCD) finds Windows by `locate`, or because it could not read it, the platform raises a medium disk encryption alert with the fix (`bcdboot C:\Windows`; the agent turns it on in the next cycle). It shows up with the Windows agents that send this event.
+- **Windows components and collection** in degraded mode now says how to find the affected component: run `sensor-health.exe` as administrator on the host (in `%ProgramFiles%\sensor-spl`).
+- The **Update now** help is shorter and has no internal names.
+- Signer `ghcr.io/segark-oficial/segark-edr-signer:1.5.1`. Tested with agent `3.3.0-dev.959`; no agent update required.
+- Full notes: [release v1.5.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.1).
+
+## 1.5.0 (2026-12-17) {#150-2026-12-17}
+
+A release with MITRE ATT&CK Enterprise v20.1 across the platform and the behavioural engine's rule pack delivered through the content rings. **Update the platform before the agents.**
+
+- **ATT&CK v20.1:** detection techniques are normalized at ingestion, so a fleet with agents on different versions counts one technique per attack (for example, `T1562.001` and `T1685` are the same "Disable or Modify Tools" in the filter, the dashboard and the SIEM export). Stored alerts move to v20.1 during the update; the id received is kept. The console shows the v20.1 names, and a former id shows its successor, with the one received in the tooltip.
+- **Data lake search** by any id of a technique finds both generations.
+- **Behavioural engine rules** reach Linux agents through the content rings, only for rings whose hosts already read the pack with measured weights; the device's **Update** card says which pack the ring offers and why a newer one is held back. See [Behavioural detection](operacao/deteccao-comportamental.md).
+- **Shutting down the host is no longer tampering:** each announced shutdown becomes one low alert, and the silence after it shows as "Host shut down". An announced shutdown that never happened (the host comes back without having restarted) becomes a high alert ("Stop with a forged shutdown").
+- **Behavioural chains** with a process `fork` step are no longer lost (the detection was left without its chain).
+- Signer `ghcr.io/segark-oficial/segark-edr-signer:1.5.0`. Tested with agent `3.3.0-dev.959`, which brings the v20.1 matrix and fixes the hang at shutdown with real-time protection (fanotify) on.
+- Full notes: [release v1.5.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.0).
+
+## 1.4.0 (2026-12-13) {#140-2026-12-13}
+
+A release with network blocking by indicator (IOC) on Linux and Windows.
+
+- **"Network block" policy:** addresses and domains to block, networks that are never blocked, and limits for the blocks requested by detections. Off by default. Optional list to block public DNS-over-HTTPS resolvers. See [Policies](operacao/politicas.md).
+- **"Block IP" / "Unblock IP" action** on the device (responder role, like isolation), offered when the host's agent supports it and the policy is on. See [Response](operacao/resposta.md).
+- **Network responses of detection rules** (block the remote IP, isolate the host, isolate a process's network on Linux), off by default and with an audit mode before prevention.
+- **Device page:** network block status, recent blocks, and a health warning when the policy is refused or stale; a platform alert when the block enters an error.
+- **Fix:** dates of the host controls (USB, firewall, encryption) showed a year near 58000.
+- Signer `ghcr.io/segark-oficial/segark-edr-signer:1.4.0`. Tested with agent `3.3.0-dev.933`, the first with network blocking.
+- Full notes: [release v1.4.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.4.0).
+
 ## 1.3.1 (2026-12-11) {#131-2026-12-11}
 
 A fixes release coming out of the lab: login collection per distribution, health warnings that would not go away, and an SSH false positive. Most of it is in the agent; update Linux agents to `3.3.0-dev.901`.
