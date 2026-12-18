@@ -35,6 +35,16 @@ npm run build            # falha em qualquer link quebrado
 | Capturas do console do CentralOps | `frontend/scripts/docs-screenshots*.mjs` no CentralOps, gravando em `static/img/centralops/console/` deste repositório. |
 | Capturas do console do EDR | `e2e/run.sh docs-screenshots <dir>` no OpenEDR, com dados sintéticos (instruções em `docs/docs-screenshots.md` de lá). Depois, copie `<dir>/edr/` para `static/img/edr/` deste repositório. |
 
+## Tradução (en, es) e indexação
+
+A doc é escrita em pt-BR; a tradução de cada página fica em `i18n/<locale>/docusaurus-plugin-content-docs-<produto>/current/<mesmo caminho>`.
+
+- **Página sem tradução não é indexada.** O Docusaurus publica toda página em `/en` e `/es`, e a que não tem arquivo em `i18n/` sai com o texto em português. `scripts/i18n-seo.mjs` (roda no fim do `npm run build`) marca essas páginas com `noindex`, troca o `lang` para pt-BR, tira a URL do hreflang das outras versões e do sitemap do locale. Quando a tradução chega, a página volta ao índice no build seguinte, sem mexer em nada.
+- **Página nova em pt-BR: traduza para en e es no mesmo PR** sempre que puder. Sem tradução ela continua funcionando, só não aparece nas buscas em inglês e espanhol.
+- **Títulos traduzidos mantêm a âncora em português** com `{#id}` no fim (`## Troubleshooting {#solução-de-problemas}`): os links `arquivo.md#âncora` são os mesmos nas três línguas e só funcionam assim.
+- Blocos de código não se traduzem; mensagens que o produto mostra em português ficam como estão.
+- O script também põe em cada página de doc um JSON-LD `TechArticle` que aponta para a entidade do produto no www.segark.com (mesmo `@id` do site), para o buscador tratar site, doc e repositório como um produto só.
+
 ## Versionamento
 
 As versões seguem a **linha maior** de cada produto, como o Wazuh faz com 3.x e 4.x:

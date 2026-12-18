@@ -1,11 +1,12 @@
 ---
 sidebar_position: 0
 slug: /
-title: CentralOps
-description: CentralOps coleta a telemetria dos seus vendors de segurança, padroniza tudo num formato único e entrega a vários destinos, com cada cliente isolado.
+title: CentralOps, o motor do SEGARK Pipeline
+sidebar_label: CentralOps
+description: CentralOps, o motor open source do SEGARK Pipeline, coleta a telemetria dos seus vendors de segurança, padroniza tudo num formato único e entrega a vários destinos, com cada cliente isolado.
 ---
 
-# CentralOps
+# CentralOps, o motor do SEGARK Pipeline
 
 **Plataforma de dados de segurança para SOCs e MSSPs que operam vários vendors ao mesmo tempo.**
 
@@ -68,6 +69,6 @@ Em alto nível, todo evento percorre quatro etapas dentro do CentralOps:
 
 - **[Padronização de eventos](./normalization/overview.md)** — como configurar e versionar os mapeamentos.
 - **[Roteamento e Destinos](./outputs/routing.md)** — como definir para onde os eventos vão e o mascaramento de dados pessoais.
-- **[Histórico de atualizações](./changelog.md)** — o que mudou em cada versão.
+- **[Histórico de atualizações](changelog.md)** — o que mudou em cada versão.
 
 Algumas configurações de infraestrutura são definidas pela equipe de infraestrutura no momento do deploy. Se precisar alterá-las, fale com o administrador da plataforma.

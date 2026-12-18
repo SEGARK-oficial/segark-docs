@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.segark.com/sitemap.xml
+Sitemap: https://docs.segark.com/en/sitemap.xml
+Sitemap: https://docs.segark.com/es/sitemap.xml
