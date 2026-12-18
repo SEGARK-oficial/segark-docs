@@ -8,7 +8,7 @@ description: "Lo que el servidor de SEGARK EDR necesita antes de instalar: Linux
 
 La plataforma se ejecuta en **un servidor Linux con Docker Compose**. Una instalación atiende a una empresa: cada empresa tiene su propia pila, con datos, claves y certificados separados.
 
-## Software
+## Software {#software}
 
 | Elemento | Requisito |
 |---|---|
@@ -19,7 +19,7 @@ La plataforma se ejecuta en **un servidor Linux con Docker Compose**. Una instal
 | Hora | Reloj sincronizado por NTP. Los agentes rechazan diferencias mayores de 5 minutos. |
 | Salida a internet | En la instalación y en cada actualización de la plataforma: HTTPS hacia `github.com`, `ghcr.io`, Docker Hub, PyPI y el registry de npm, para descargar el código y construir las imágenes. Siempre: HTTPS hacia `dl.segark.com`, para descargar paquetes del agente y contenido de detección. Vea [Puertos y firewall](rede/portas-e-firewall.md#saida-instalacao). |
 
-## Qué se ejecuta en el servidor
+## Qué se ejecuta en el servidor {#o-que-roda-no-servidor}
 
 | Servicio | Función | Límite de memoria |
 |---|---|---|
@@ -32,7 +32,7 @@ La plataforma se ejecuta en **un servidor Linux con Docker Compose**. Una instal
 
 Los límites de memoria suman unos **9 GB**, sin contar el sistema operativo.
 
-## Dimensionamiento
+## Dimensionamiento {#dimensionamento}
 
 :::caution[En validación]
 Aún no publicamos cifras oficiales de CPU, memoria y disco por tamaño de flota. La prueba de carga interna mostró que, por encima de unas 9.000 filas de telemetría por segundo, la latencia de escritura supera 1 segundo. Mida en su hardware antes de dimensionar para producción.
@@ -45,7 +45,7 @@ Aún no publicamos cifras oficiales de CPU, memoria y disco por tamaño de flota
 
 Use disco SSD para el volumen de ClickHouse y deje el volumen de copias de seguridad en otro disco.
 
-## Antes de seguir
+## Antes de seguir {#antes-de-seguir}
 
 - [ ] Servidor x86_64 o arm64 con Docker y Compose v2
 - [ ] Nombre DNS del gateway creado

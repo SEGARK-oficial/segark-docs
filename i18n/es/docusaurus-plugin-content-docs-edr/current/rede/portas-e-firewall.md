@@ -8,7 +8,7 @@ description: Matriz de puertos de la plataforma y los agentes de SEGARK EDR, sal
 
 La regla general: **los agentes siempre inician la conexión**. La plataforma no abre conexiones hacia los endpoints y la base de datos nunca queda expuesta.
 
-## Matriz de puertos
+## Matriz de puertos {#matriz-de-portas}
 
 | Puerto | Protocolo | Origen → destino | Para qué | ¿Exponer? |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ La consola escucha solo en `127.0.0.1:9443`. Para acceder desde otra máquina, e
 
 Nunca publique la consola en internet sin una capa de control de acceso delante.
 
-### Red local con satélites (opcional)
+### Red local con satélites (opcional) {#rede-local-com-satélites-opcional}
 
 En sucursales con enlace limitado, un endpoint puede actuar como satélite y reenviar tráfico y actualizaciones a sus vecinos:
 
@@ -72,11 +72,11 @@ En sucursales con enlace limitado, un endpoint puede actuar como satélite y ree
 | `8444` | Relay | Agentes de la sucursal → satélite |
 | `8443` | Caché de actualizaciones | Agentes de la sucursal → satélite |
 
-## Ejemplos de reglas en el servidor de la plataforma
+## Ejemplos de reglas en el servidor de la plataforma {#exemplos-de-regras-no-servidor-da-plataforma}
 
 Cambie `10.0.0.0/8` por la red de sus endpoints y `10.20.0.0/24` por la red de los analistas.
 
-### ufw (Ubuntu, Debian)
+### ufw (Ubuntu, Debian) {#ufw-ubuntu-debian}
 
 ```bash
 sudo ufw allow from 10.0.0.0/8 to any port 9080 proto tcp comment 'SEGARK EDR agentes'
@@ -84,7 +84,7 @@ sudo ufw allow from 10.0.0.0/8 to any port 9080 proto tcp comment 'SEGARK EDR ag
 sudo ufw allow from 10.20.0.0/24 to any port 9443 proto tcp comment 'SEGARK EDR consola'
 ```
 
-### firewalld (Rocky, RHEL, openSUSE)
+### firewalld (Rocky, RHEL, openSUSE) {#firewalld-rocky-rhel-opensuse}
 
 ```bash
 sudo firewall-cmd --permanent --new-zone=edr-agentes
@@ -97,12 +97,12 @@ sudo firewall-cmd --reload
 Docker escribe sus propias reglas de NAT y puede publicar puertos por fuera de ufw y firewalld. Compruébelo con `sudo nft list ruleset` (o `iptables -L DOCKER-USER`) y, si necesita restringir orígenes, use la cadena `DOCKER-USER`.
 :::
 
-## En los endpoints
+## En los endpoints {#nos-endpoints}
 
 El agente solo necesita **salida** TCP hacia la plataforma, en el puerto del agente. No se abre ningún puerto de entrada en el endpoint.
 
 Cuando un host está **aislado**, el agente bloquea todo el tráfico, salvo el de la plataforma y el de las redes de gestión configuradas (`OPENEDR_ISOLATION_MANAGEMENT_CIDRS`). Incluya ahí la red desde donde administran los servidores, para no perder el SSH durante un aislamiento.
 
-## Proxy e inspección TLS
+## Proxy e inspección TLS {#proxy-e-inspeção-tls}
 
 El agente fija la clave pública del certificado del gateway (pinning). Un proxy que intercepta TLS entre el agente y la plataforma rompe la conexión: deje pasar el tráfico del puerto del agente sin inspección.

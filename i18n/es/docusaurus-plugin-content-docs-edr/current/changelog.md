@@ -1,7 +1,7 @@
 ---
 title: Historial de cambios
 sidebar_position: 99
-description: Novedades, correcciones y cambios incompatibles de cada versión de la plataforma de SEGARK EDR, con la imagen del firmador y el enlace a las notas.
+description: Novedades, correcciones y cambios incompatibles de cada versión de la plataforma de SEGARK EDR, con la imagen del firmador y el enlace a las notas completas.
 ---
 
 # Historial de cambios
@@ -14,17 +14,86 @@ Cuando corresponda, cada entrada incluye:
 - **Correcciones**
 - **Cambios incompatibles**, con lo que hay que hacer antes de actualizar
 
-La hoja de ruta está en la página [Versiones](https://www.segark.com/releases#edr) del sitio. Para instalar una versión nueva, siga [Actualizar la plataforma](operacao/atualizar-plataforma.md) (en portugués).
+La hoja de ruta está en la página [Versiones](https://www.segark.com/releases#edr) del sitio. Para instalar una versión nueva, sigue [Actualizar la plataforma](operacao/atualizar-plataforma.md).
 
-## 1.0.1 (2026-12-03)
+## 1.3.1 (2026-12-11) {#131-2026-12-11}
+
+Versión de correcciones surgidas del laboratorio: recolección de inicios de sesión por distribución, avisos de salud que no desaparecen y un falso positivo de SSH. La mayor parte está en el agente; actualiza los agentes Linux al `3.3.0-dev.901`.
+
+- **Inicios de sesión en la familia RHEL** (Oracle Linux, RHEL, Rocky, Alma, Fedora): el agente pasa a leer los inicios de sesión desde el journal, porque `/var/log/secure` solo lo lee root. Antes esos hosts no recolectaban ningún inicio de sesión SSH y mostraban **Fuentes de log con falla**. Debian y Ubuntu con rsyslog siguen por `auth.log`; los hosts solo con journald, por el journal. Requiere el agente `3.3.0-dev.901`.
+- **Fuentes de log con falla** dejó de contar el historial wtmpdb en hosts que no lo tienen (todo Ubuntu 24.04 y la familia RHEL). En Debian 13 y en Ubuntu 25.04 o más nuevo, la instalación pasa a permitir la lectura de ese historial.
+- **Líneas de log descartadas** ahora muestra solo lo que se descartó desde el estado anterior. Un pico en el arranque dejaba el aviso encendido hasta que el agente se reiniciaba.
+- **Error en la política** desaparece solo cuando el agente vuelve a comunicarse con la plataforma. Antes, un host que se conectaba antes que la plataforma se quedaba con el aviso hasta el siguiente cambio de política.
+- **Ruta completa en las detecciones de archivo** en cualquier partición (`/run/sshd`, no `/sshd`): las reglas sobre `/run`, `/boot`, `/home` separado o `/tmp` en memoria pasan a ver la ruta real.
+- **Falso positivo de SSH:** la regla "Binario del cliente o servidor SSH alterado" se disparaba con el directorio `/run/sshd`, que systemd crea en cada conexión SSH en Ubuntu. Ahora ignora los directorios (agente `3.3.0-dev.901`).
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.3.1`. Probada con el agente `3.3.0-dev.901`.
+- Notas completas: [release v1.3.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.3.1).
+
+## 1.3.0 (2026-12-10) {#130-2026-12-10}
+
+Versión con la consola reorganizada en torno a las tareas del día a día: políticas por flota, USB y cifrado con un área propia y la página del dispositivo más compacta.
+
+- **Políticas de estaciones y de servidores separadas en el menú** (**Políticas › Estaciones de trabajo** y **Servidores**). Dentro de la política, Windows y Linux en pestañas, ayuda en el **?** y solo los distintivos que requieren atención. Las direcciones antiguas siguen siendo válidas. Consulta [Políticas](operacao/politicas.md).
+- **USB y periféricos:** los dispositivos que los hosts vieron, los eventos y **Definir acceso** (permitir, solo lectura o bloquear, por unidad o modelo, con plazo) directamente desde el dispositivo visto. Consulta [USB y periféricos](operacao/usb-e-perifericos.md).
+- **Cifrado:** el estado de BitLocker y de LUKS en la flota y la búsqueda de la contraseña de recuperación por el ID de la clave en todos los dispositivos. Consulta [Cifrado de disco](operacao/criptografia.md).
+- **Página del dispositivo** con pestañas por tarea: **Visión general**, **Detecciones**, **Actividad**, **Usuarios**, **Protección**, **Respuesta**, **Diagnóstico** y **Administración**. La visión general muestra la protección del host (cifrado, USB y firewall).
+- **Correcciones en el inventario de USB:** en Windows, la llegada de un dispositivo ya no cuenta como liberación; un bloqueo que el agente no pudo aplicar aparece como **No impuesto**, con el motivo; el reenvío de eventos por el agente Windows ya no se duplica.
+- Los avisos de versión del agente en la política indican la versión exigida, sin nombres internos.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.3.0`. Probada con el agente `3.3.0-dev.870`; no exige actualizar el agente.
+- Notas completas: [release v1.3.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.3.0).
+
+## 1.2.0 (2026-12-09) {#120-2026-12-09}
+
+Versión con las correcciones de una prueba de ransomware real (Gunra para Linux) en el laboratorio de SEGARK.
+
+- **Contención honesta en la alerta de ransomware:** "contenido" ahora solo aparece cuando el sensor confirma que terminó el proceso del ataque. Antes bastaba con que el agente solicitara la contención. La alerta muestra el estado (detectado, contención fallida, contención parcial, contenido, revertido, revertido parcialmente o daño irreversible) y el motivo; la contención fallida y el daño irreversible quedan como críticos. Consulta [Anti-ransomware](operacao/anti-ransomware.md#estados-do-alerta).
+- **Respuesta activa que no terminó nada** aparece como "Respuesta activa fallida", con cuántos procesos ya habían salido.
+- **Sensor caído durante un incidente:** si el sensor se cae o se reinicia con un ransomware o una manipulación del agente en curso, se emite de inmediato una alerta crítica, dentro del caso del incidente.
+- **Machine learning de ELF activado por defecto** en la política de protección contra amenazas: en bloqueo cuando la política tiene la aceptación de prevención, en alerta sin ella. Las políticas base que estaban en el valor anterior reciben una versión nueva, auditada; las políticas personalizadas no cambian. En esta fase el modelo aún no tiene un umbral de bloqueo medido y, en la práctica, solo alerta. Consulta [Machine learning](operacao/machine-learning.md).
+- **El ejecutable nuevo espera el veredicto** (agente Linux a partir del `3.3.0-dev.870`): un ELF recién creado, fuera de un paquete del sistema, solo se ejecuta después del análisis local y de la consulta de reputación, con hasta 1,5 s de espera en la primera ejecución. El modo estricto, que niega todo ELF nuevo desconocido, es una elección explícita para servidores reforzados.
+- **Inteligencia de SEGARK en la prevención:** con la opción activada, los hashes de malware del feed de SEGARK entran en la lista de bloqueo de los dispositivos, después de las entradas del propio tenant; los permisos del tenant siguen valiendo como excepción.
+- **Cambio en el agente que afecta la operación:** a partir del agente `3.3.0-dev.870`, con la autoprotección en bloqueo, los archivos en `/etc/sensor-spl` y `/var/lib/sensor-spl` ya no se pueden editar a mano. Usa el instalador del agente o pon la autoprotección en auditoría antes.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.2.0`. Probada con el agente `3.3.0-dev.870`.
+- Notas completas: [release v1.2.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.2.0).
+
+## 1.1.0 (2026-12-08) {#110-2026-12-08}
+
+- **Imagen modelo (Linux):** el agente sella la imagen con `prepare-image`, la imagen nunca se registra y cada copia se registra en el primer arranque como un dispositivo nuevo. Consulta [Imagen modelo](instalacao/imagem-modelo.md).
+- **Políticas de control:** control de dispositivos (almacenamiento extraíble, Bluetooth, impresoras y otras categorías, con excepciones), firewall del sistema y cifrado de disco (BitLocker en Windows, postura de LUKS en Linux). Cada host informa el estado de cada control, y los bloqueos y manipulaciones se convierten en alertas.
+- **Contraseñas de recuperación de BitLocker** guardadas en la plataforma, cifradas por tenant. Requiere el nuevo secreto `OPENEDR_RECOVERY_KEK` (generado por `openedr gen-secrets`); sin él, la plataforma se niega a guardar las contraseñas.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.1.0`. Probada con el agente `3.3.0-dev.823`.
+- Notas completas: [release v1.1.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.1.0).
+
+## 1.0.3 (2026-12-05) {#103-2026-12-05}
+
+- **Casos:** las detecciones de un caso se abren junto a él (desde la pestaña **Detecciones** y desde la línea de tiempo), con anterior/siguiente y Esc, sin salir del caso.
+- **Menos alertas repetidas:** la misma regla en los procesos de una cadena (`bash` → `sudo` → `sh`) se convierte en una sola alerta, con las ocurrencias. Una detección de otra sesión de inicio de sesión ya no entra en un caso solo por cercanía en el tiempo.
+- **Correcciones:**
+  - una VM que vuelve a un snapshot, o cuyo disco se restaura desde un backup, recupera el agente sola en hasta ~10 min, con una alerta baja "Dispositivo volvió a un estado anterior";
+  - una pestaña de la consola abierta durante la actualización de la plataforma ya no rompe la terminal de Live Response;
+  - cuatro búsquedas predefinidas del data lake volvieron a abrirse.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.0.3`. Probada con el agente `3.3.0-dev.747`.
+- Notas completas: [release v1.0.3](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.0.3).
+
+## 1.0.2 (2026-12-05) {#102-2026-12-05}
+
+- **Casos automáticos:** una detección alta o crítica abre un caso, y las detecciones siguientes del mismo ataque entran en él cuando comparten proceso, sesión de inicio de sesión, ejecutable, hash o dirección pública. Cada vínculo registra el motivo en la línea de tiempo. Para desactivarlo: `OPENEDR_AUTO_CASES_ENABLED=false`.
+- **Causa raíz** en cada detección y caso: cómo entró el atacante (inicio de sesión SSH y la fuerza bruta previa), quién escribió el ejecutable y la cadena hasta la detección.
+- **Protección de `/etc/ld.so.preload`** en la política de protección contra amenazas (desactivada, auditoría o bloqueo; recomendado: bloqueo).
+- Alertas de manipulación del agente más claras: la operación, la línea de comandos y el ejecutable padre aparecen en la alerta.
+- Corrección: un ataque de ransomware que continúa después de que se descarta la alerta abre una alerta nueva.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.0.2`.
+- Notas completas: [release v1.0.2](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.0.2).
+
+## 1.0.1 (2026-12-03) {#101-2026-12-03}
 
 - Imágenes de la plataforma y del firmador para `x86_64` y `arm64`. Firmador: `ghcr.io/segark-oficial/segark-edr-signer:1.0.1`.
 - El servidor de distribución (`dl.segark.com`, pistas estables) y las claves de release de SEGARK vienen integrados en la plataforma: ya no hay dirección de índice ni clave que configurar. Las únicas opciones son las pistas beta, u `off` en una red aislada.
 - La [instalación](instalacao/plataforma.md) guarda las semillas de las claves de reserva del firmador en el archivo `signer-keys.offline`, para llevarlo a la bóveda. También edita las líneas del `.env` en lugar de duplicarlas y define `OPENEDR_NGINX_USER`, para que nginx pueda leer la clave del certificado en Linux.
-- Procedimiento de [actualización de la plataforma](operacao/atualizar-plataforma.md) (en portugués), con lo que hay que hacer al venir de la 1.0.0.
+- Procedimiento de [actualización de la plataforma](operacao/atualizar-plataforma.md), con lo que hay que hacer al venir de la 1.0.0.
 - Notas completas: [release v1.0.1](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.0.1).
 
-## 1.0.0 (2026-12-03)
+## 1.0.0 (2026-12-03) {#100-2026-12-03}
 
 - Primera versión pública del código fuente de la plataforma, en el repositorio [SEGARK-oficial/segark-edr](https://github.com/SEGARK-oficial/segark-edr), bajo la Elastic License 2.0.
 - Firmador: imagen `ghcr.io/segark-oficial/segark-edr-signer:1.0.0`.

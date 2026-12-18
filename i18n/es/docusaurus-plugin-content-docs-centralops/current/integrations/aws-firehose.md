@@ -8,7 +8,7 @@ description: Recibe WAF, CloudTrail, GuardDuty, Security Hub y CloudWatch Logs c
 
 Las otras integraciones de AWS **buscan** los logs: leen el bucket S3 o llaman a la API en cada ciclo. Esta integración **recibe**: la propia AWS empuja los logs a CentralOps a través de un stream de **Amazon Data Firehose** con destino **HTTP endpoint**. El retraso baja del ciclo de recolección más la entrega en el bucket (5 a 15 minutos en CloudTrail) al buffer de Firehose (60 segundos o menos).
 
-## Cuándo usarla
+## Cuándo usarla {#quando-usar}
 
 - **La latencia importa.** Detección sobre WAF o sobre CloudTrail que no puede esperar 15 minutos.
 - **Sin acceso de lectura a la cuenta.** El cliente no necesita crear un rol ni abrir un bucket: solo configura Firehose apuntando a CentralOps.
@@ -16,7 +16,7 @@ Las otras integraciones de AWS **buscan** los logs: leen el bucket S3 o llaman a
 
 Cuando la latencia no importa y ya tienes el rol de lectura, las integraciones de pull ([CloudTrail](./aws-cloudtrail.md), [WAF](./aws-waf.md), [Security Hub y GuardDuty](./aws-findings.md)) son más simples: no hay stream de Firehose que mantener ni costo de Firehose.
 
-## Cómo funciona
+## Cómo funciona {#como-funciona}
 
 ```
 web ACL (WAF) ───────────────────────────────┐
@@ -44,17 +44,17 @@ Los mappings son los mismos de las integraciones de pull. CentralOps deshace, al
 - **Formato de GuardDuty.** En EventBridge el hallazgo viene en `camelCase` (`accountId`), en la API en `PascalCase` (`AccountId`). CentralOps lo convierte, y el mismo mapping sirve para los dos.
 - **Origen de WAF.** El bloque `centralops` recibe `source: firehose`, la cuenta y la región sacadas del `webaclId` y el nombre del stream de Firehose.
 
-## Requisitos previos
+## Requisitos previos {#pré-requisitos}
 
 - **CentralOps accesible desde internet por HTTPS, en el puerto 443.** Firehose solo entrega a ese tipo de dirección.
 - **En la cuenta de AWS, permiso para crear** el stream de Firehose, un bucket S3 de respaldo y los roles IAM que usa AWS para entregar en el stream. La consola crea esos roles sola; la CLI los necesita listos (consulta [Roles que usa AWS](#papéis-que-a-aws-usa)).
 - **Ningún acceso de CentralOps a la cuenta.** Aquí es AWS quien envía: no hay rol de CentralOps ni External ID.
 
-## Configuración
+## Configuración {#configuração}
 
 El camino es siempre el mismo: **(1)** crear la integración y obtener el token, **(2)** crear un stream de Firehose que entregue en CentralOps, **(3)** enviar el log a ese stream.
 
-### 1. Crear la integración y obtener el token
+### 1. Crear la integración y obtener el token {#1-criar-a-integração-e-pegar-o-token}
 
 1. En CentralOps, ve a **Recolecta -> Integraciones** y agrega **AWS via Firehose (push)**. No hay credencial de AWS que indicar.
 2. Abre la integración. En el panel **Ingesta push**, haz clic en **Emitir token** y copia el token en ese momento: aparece una sola vez.
@@ -62,7 +62,7 @@ El camino es siempre el mismo: **(1)** crear la integración y obtener el token,
 
 Un solo token sirve para todos los streams de la integración. Si se filtra, haz clic en **Rotar token** y actualiza la access key de los streams.
 
-### 2. Crear el stream de Firehose
+### 2. Crear el stream de Firehose {#2-criar-o-stream-do-firehose}
 
 Crea **un stream para cada tipo de log**. Por la consola:
 
@@ -104,7 +104,7 @@ aws firehose create-delivery-stream \
   }'
 ```
 
-### 3. Enviar el log al stream
+### 3. Enviar el log al stream {#3-mandar-o-log-para-o-stream}
 
 **WAF** (stream `waf`). El stream tiene que estar en la misma cuenta y en la misma región que la web ACL. Para CloudFront, usa `us-east-1`.
 
@@ -161,7 +161,7 @@ aws logs put-subscription-filter \
 
 Crea la regla en cada región donde el servicio esté activado. Con la agregación entre regiones de Security Hub, basta con la región de agregación.
 
-### 4. Verificar
+### 4. Verificar {#4-conferir}
 
 - Después de 1 a 2 minutos, los eventos aparecen en **Recolecta -> Colectores**, en el stream de la integración.
 - En Firehose, la pestaña **Monitoring** del stream muestra las entregas. Si algo falla, la pestaña **Destination error logs** muestra el mensaje de CentralOps (por ejemplo, token inválido o lote demasiado grande).
@@ -208,7 +208,7 @@ Ejemplo del rol de CloudWatch Logs (cambia región, cuenta y stream):
 
 El primer documento es la *trust policy* (política de confianza) del rol. El segundo es el permiso.
 
-## Entrega, retry y qué pasa ante una falla
+## Entrega, retry y qué pasa ante una falla {#entrega-retry-e-o-que-acontece-numa-falha}
 
 CentralOps solo responde 200 después de que los eventos quedan escritos en el data-plane. Si no, Firehose reintenta el mismo lote hasta que se acaba el **retry duration** y entonces escribe el lote en el bucket de respaldo. No se pierde nada en silencio.
 
@@ -224,7 +224,7 @@ CentralOps **nunca responde 413** a Firehose. Para Firehose, 413 es una falla pe
 
 Un registro que no se decodifica (base64 inválido, gzip corrupto, texto que no es JSON en un stream que espera JSON) no mejora con el retry. Se cuenta en `collector_ingest_malformed_total` (motivo `parse`), se avisa en el log y se salta, y el resto del lote sigue.
 
-## Deduplicación
+## Deduplicación {#deduplicação}
 
 Firehose puede volver a entregar un lote: en el retry, o cuando el 200 se pierde en la red. Cada evento usa el id nativo de AWS como clave de deduplicación:
 
@@ -237,7 +237,7 @@ Firehose puede volver a entregar un lote: en el retry, o cuando el 200 se pierde
 
 Sin id nativo, la clave es el hash del contenido del evento.
 
-## Limitaciones
+## Limitaciones {#limitações}
 
 - **Security Hub nuevo (OCSF).** Solo entra el formato ASFF ("Security Hub Findings - Imported"). Los hallazgos que el Security Hub nuevo ya entrega en OCSF no coinciden con el mapping y van a la cuarentena.
 - **Sin prueba de conexión.** La integración no tiene credencial que probar. Está funcionando cuando llegan los eventos. En Firehose, las métricas de entrega del stream y los logs de error del destino muestran cada rechazo con el mensaje de CentralOps.

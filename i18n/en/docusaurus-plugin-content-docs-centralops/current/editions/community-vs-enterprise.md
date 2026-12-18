@@ -11,7 +11,7 @@ open-source (AGPLv3), complete, and usable in production on your own. The **Ente
 edition adds the capabilities that scale with the **size and maturity** of the
 organization — designed for MSSPs and multi-tenant SOCs.
 
-## What is always free (Community)
+## What is always free (Community) {#o-que-está-sempre-livre-community}
 
 Baseline security **never** sits behind a paywall:
 
@@ -23,7 +23,7 @@ Baseline security **never** sits behind a paywall:
 - **Encryption / KMS** and **PII redaction** in the pipeline.
 - **Baseline append-only auditing** and the **MCP server** for automation.
 
-## What Enterprise adds
+## What Enterprise adds {#o-que-a-enterprise-adiciona}
 
 | Capability | Why it's Enterprise |
 |---|---|
@@ -32,7 +32,7 @@ Baseline security **never** sits behind a paywall:
 | **Cross-tenant audit & compliance** | Tamper-evident auditing (WORM), long retention, signed export. |
 | **HA / fleet** | High availability, multi-node, and fleet orchestration. |
 
-## How the gate works
+## How the gate works {#como-o-gate-funciona}
 
 The separation is **honest and verifiable**:
 
@@ -50,7 +50,7 @@ This is the same pattern used by projects like GitLab and Grafana: the core is g
 open and useful, and monetization comes from the capabilities that scale with the
 organization.
 
-## Ready for Enterprise?
+## Ready for Enterprise? {#pronto-para-a-enterprise}
 
 See the step-by-step guide in **[Upgrade to Enterprise](./upgrade.md)** or reach out to
 **support@segark.com**.

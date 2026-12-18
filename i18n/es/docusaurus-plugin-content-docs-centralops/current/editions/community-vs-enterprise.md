@@ -11,7 +11,7 @@ open-source (AGPLv3), completa y utilizable en producción por tu cuenta. La edi
 **Enterprise** agrega las funciones que escalan con el **tamaño y la madurez** de la
 organización — pensada para MSSPs y SOCs multi-tenant.
 
-## Lo que siempre está libre (Community)
+## Lo que siempre está libre (Community) {#o-que-está-sempre-livre-community}
 
 La seguridad de base **nunca** queda detrás de un muro de pago:
 
@@ -23,7 +23,7 @@ La seguridad de base **nunca** queda detrás de un muro de pago:
 - **Cifrado / KMS** y **redacción de PII** en el pipeline.
 - **Auditoría append-only** de base y el **servidor MCP** para automatización.
 
-## Lo que agrega Enterprise
+## Lo que agrega Enterprise {#o-que-a-enterprise-adiciona}
 
 | Función | Por qué es Enterprise |
 |---|---|
@@ -32,7 +32,7 @@ La seguridad de base **nunca** queda detrás de un muro de pago:
 | **Audit & compliance cross-tenant** | Auditoría tamper-evident (WORM), retención prolongada, export firmado. |
 | **HA / fleet** | Alta disponibilidad, multi-node y orquestación de flota. |
 
-## Cómo funciona el gate
+## Cómo funciona el gate {#como-o-gate-funciona}
 
 La separación es **honesta y verificable**:
 
@@ -49,7 +49,7 @@ La separación es **honesta y verificable**:
 Este es el mismo patrón de proyectos como GitLab y Grafana: el core es genuinamente abierto y
 útil, y la monetización proviene de las capacidades que escalan con la organización.
 
-## ¿Listo para Enterprise?
+## ¿Listo para Enterprise? {#pronto-para-a-enterprise}
 
 Mira el paso a paso en **[Upgrade a Enterprise](./upgrade.md)** o escribe a
 **support@segark.com**.

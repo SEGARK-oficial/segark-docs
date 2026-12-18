@@ -8,13 +8,13 @@ description: Collect a CloudWatch Logs log group (Lambda, ECS, API Gateway, RDS,
 
 Connect a CloudWatch Logs **log group** to CentralOps to collect the logs that services and applications write there: Lambda functions, ECS tasks, API Gateway, logs exported from RDS, appliances with the CloudWatch agent. It is AWS's "catch-all" source. For AWS's own API events (IAM, console), use [AWS CloudTrail](./aws-cloudtrail.md).
 
-## When to use it
+## When to use it {#quando-usar}
 
 - **Application logs on AWS.** Errors and access denials from an API that runs on Lambda or ECS.
 - **Managed service logs.** API Gateway, error and audit logs exported from RDS.
 - **Sources without their own integration** that already write to CloudWatch through an agent.
 
-## How it works
+## How it works {#como-funciona}
 
 ```
 service / app ──────► log group ──FilterLogEvents (every 5 min) ──► CentralOps
@@ -34,17 +34,17 @@ service / app ──────► log group ──FilterLogEvents (every 5 min
 
 The `FilterLogEvents` response does not include the log group, region, account or a readable time. CentralOps adds the `logGroupName`, `awsRegion`, `awsAccountId` (when entered) and `eventTime` (ISO 8601, converted from the `timestamp` in milliseconds) fields to the raw event.
 
-## Who can do what
+## Who can do what {#quem-pode-fazer-o-quê}
 
 - **Platform administrator:** creates and edits the integration (menu **Collect -> Integrations**).
 - **In AWS:** creating the role (or the user) and the policy requires IAM permissions.
 
-## Prerequisites
+## Prerequisites {#pré-requisitos}
 
 - The **exact name of the log group** (e.g. `/aws/lambda/faturamento-api`) and its **region**.
 - A **cross-account role** (recommended) or an **IAM user access key**. Temporary credentials with a session token typed in by hand are not accepted.
 
-## Step 1: Give CentralOps read access
+## Step 1: Give CentralOps read access {#passo-1-dar-acesso-de-leitura-ao-centralops}
 
 **Recommended: cross-account role.** The step by step in the console is in [AWS: give CentralOps access](./aws-acesso.md). It is the same role as for CloudTrail: the **AWS role access** panel, in the integration form, shows the organization's External ID, the CentralOps principal and the CloudFormation template. The template already includes `logs:DescribeLogGroups` and `logs:FilterLogEvents` on all the log groups in the account. To limit it to a single log group, create the role by hand ([Path C](./aws-acesso.md#caminho-c-à-mão-no-console-do-iam)) with the policy below. The step by step, including the server identity in a self-hosted installation, is in [AWS CloudTrail — Option A](./aws-cloudtrail.md#opção-a-recomendada-papel-cross-account). Keep the stack's `RoleArn`.
 
@@ -73,7 +73,7 @@ aws iam create-access-key --user-name centralops-cloudwatch
 
 Keep the `AccessKeyId` and the `SecretAccessKey` from the output. To read several log groups, repeat the `Resource` in the policy (or use `log-group:/aws/lambda/*`) and create one integration per log group.
 
-## Step 2: Create the integration in CentralOps
+## Step 2: Create the integration in CentralOps {#passo-2-criar-a-integração-no-centralops}
 
 1. In the side menu, go to **Collect -> Integrations** and add an **AWS CloudWatch Logs** integration.
 2. Fill in:
@@ -89,7 +89,7 @@ Keep the `AccessKeyId` and the `SecretAccessKey` from the output. To read severa
 3. Click **Test connection**. The test runs a `FilterLogEvents` for 1 event over the log group's last hour. It checks the credential, the permission and that the log group exists, all at once. With a role, it first really assumes the role. It replies `Conexão OK (papel assumido)…` or `Conexão OK (chave fixa)…`, or the reason for the failure (e.g. `Falha ao consultar o log group: ResourceNotFoundException — o recurso (ex.: log group) não existe nesta região.`).
 4. Save. Collection starts on the next cycle (within 5 minutes).
 
-## What is collected
+## What is collected {#o-que-é-coletado}
 
 Each event in the log group becomes an event normalized to OCSF 1.8, class **Base Event (0)**, because the content of a log group is free-form. The original event stays in `raw`.
 
@@ -113,7 +113,7 @@ If the `message` field is JSON, CentralOps reads it and uses some common fields.
 
 For a specific source (an application format of your own), create your own mapping in **Normalize -> Mappings** that puts the fields in the right OCSF class. See [Normalization](../normalization/overview).
 
-### Example
+### Example {#exemplo}
 
 Raw event (synthetic data), already with the fields CentralOps adds:
 
@@ -196,7 +196,7 @@ Normalized event:
 }
 ```
 
-## Troubleshooting
+## Troubleshooting {#solução-de-problemas}
 
 **`Falha ao consultar o log group: ResourceNotFoundException`.** The log group does not exist in that region. Check the name (with the leading slash) and the region: `aws logs describe-log-groups --log-group-name-prefix /aws/lambda/faturamento --region sa-east-1`.
 
@@ -210,7 +210,7 @@ Normalized event:
 
 **Throttling errors (`ThrottlingException`).** The `FilterLogEvents` quota is per account and region, and it is shared with any other tool that reads logs in the same account. The cycle that fails is retried on the next one, from the saved position.
 
-## Known limitations
+## Known limitations {#limitações-conhecidas}
 
 - **One log group per integration**, by exact name. There is no wildcard or list.
 - **One role per integration, with no log group discovery.** The log group name is typed in.

@@ -44,16 +44,16 @@ same way.
 
 :::
 
-## Before you start
+## Before you start {#antes-de-começar}
 
 - **Back up the database.** A quick `pg_dump` before any upgrade
   (`docker compose -f compose/docker-compose.yml exec postgres pg_dump -U centralops centralops > backup.sql`).
-- **Read the [release notes](#release-notes)** for your target version — especially the
+- **Read the [release notes](#notas-da-versão)** for your target version — especially the
   breaking changes.
 - **Pin an immutable tag** (with `sha`) in production, so you know exactly what is running
   and can roll back reliably.
 
-## How versions are tagged
+## How versions are tagged {#como-as-versões-são-identificadas}
 
 Each release's images get two tags — a **moving** one (tracks the version) and an
 **immutable** one (never changes content). In production, **pin the immutable one**.
@@ -74,9 +74,9 @@ Each release's images get two tags — a **moving** one (tracks the version) and
   credential from your subscription — see
   **[Upgrade to Enterprise](../editions/upgrade.md)**.
 
-## Docker Compose
+## Docker Compose {#docker-compose}
 
-### Community
+### Community {#community}
 
 In `compose/.env`, point at the new tag:
 
@@ -94,7 +94,7 @@ docker compose -f compose/docker-compose.yml up -d
 
 There is no local build — the images come ready from the registry.
 
-### Enterprise
+### Enterprise {#enterprise}
 
 On an Enterprise stack, swap **both** EE images in `compose/.env`:
 
@@ -120,7 +120,7 @@ mechanics are in **[Upgrade to Enterprise](../editions/upgrade.md)**.
 
 :::
 
-## Kubernetes (Helm)
+## Kubernetes (Helm) {#kubernetes-helm}
 
 Run a `helm upgrade` changing only the image **tag**.
 
@@ -161,7 +161,7 @@ Prefer editing `image.tag`/`frontendImage.tag` in your `values.override.yaml` an
 
 :::
 
-## What happens to your data
+## What happens to your data {#o-que-acontece-com-os-dados}
 
 On the first boot of the new version, the API runs a **lightweight, idempotent
 migration/seed** — **there is no manual Alembic step** in this release. Your **data is
@@ -170,7 +170,7 @@ preserved**:
 - **Existing** mapping definitions (those that already have an active version) are **not
   overwritten**.
 - Only **empty** definitions get a `v1` — that's how a release's **new defaults** show up
-  (see [release notes](#release-notes)).
+  (see [release notes](#notas-da-versão)).
 - Running the migration again (on a restart) **changes nothing** — it is idempotent.
 
 Because the seed is **additive and non-destructive**, rolling back to the previous version
@@ -178,7 +178,7 @@ is safe (see below). If, right after the upgrade, the platform looks unavailable
 moment while the services come up, give it a few seconds — the new version needs a short
 time to become fully ready.
 
-## Verify
+## Verify {#verifique}
 
 1. **Edition and boot** — the boot log shows the resolved edition (and confirms the API
    came up on the new version):
@@ -199,7 +199,7 @@ the boot log (`edition=`) or the **Settings → License** screen.
 
 :::
 
-## Rollback
+## Rollback {#rollback}
 
 Because this release has **no destructive migration**, going back is safe:
 
@@ -211,12 +211,12 @@ Because this release has **no destructive migration**, going back is safe:
 Data written by the new version stays readable by the previous one — the schema changes
 are additive.
 
-## Release notes
+## Release notes {#notas-da-versão}
 
 Each version adds a section here. Read the one for your target version **before**
 upgrading.
 
-### 2.3.1
+### 2.3.1 {#231}
 
 A **patch** release. It fixes a 2.3.0 defect that could **leave the upgrade hanging**. There
 is nothing new to configure: everything 2.3.0 brought (read the section below) still applies,
@@ -276,7 +276,7 @@ error** instead of hanging in silence. That is a new symptom, and a better one �
 is in
 **[The migration aborted with a "lock timeout"](../runbooks/migration-and-boot#lock-timeout)**.
 
-### 2.3.0
+### 2.3.0 {#230}
 
 A **minor** release: nothing breaks compatibility. Upgrading is the routine mechanic
 described above, and an installation that never opens the new screens behaves exactly as
@@ -339,7 +339,7 @@ minutes. High Data lag on its own does not change the color — a stream with no
 its position parked on purpose. Details in
 [Pipeline Health](../operations/pipeline-health).
 
-### 2.2.0
+### 2.2.0 {#220}
 
 **In-flight detection (correlation on the hot path).** Correlation rules can now be
 evaluated during ingestion, not only at the end of a federated search. The screen gained a
@@ -349,7 +349,7 @@ counters, and documentation of why a rule stays silent.
 Nothing changes for anyone who does not create an in-flight rule — the evaluation mode
 starts at the previous behaviour.
 
-### 2.1.0
+### 2.1.0 {#210}
 
 **OCSF fidelity and collection fixes.** `timestamp_t` is now emitted in **milliseconds**
 (it was seconds — a 1000× error across every mapping), Veeam now maps to *Scheduled Job
@@ -370,7 +370,7 @@ attacks.
 **Per-route counters and savings metrics** are now recorded unconditionally, not only when
 sampling was on.
 
-### 2.0.0
+### 2.0.0 {#200}
 
 **2.0.0** is a **major**: it removes the Alerts surface — that is why the jump from `1.x`
 to `2.0`. It is the **only** compatibility-breaking change; everything else is features,
@@ -433,9 +433,9 @@ cutting Redis I/O latency on the hot path.
 **New mapping defaults.** This version seeds default definitions for **Wazuh** and for
 **CrowdStrike, Entra ID, Okta and CloudTrail**. They only fill **empty definitions** —
 mappings you have already customized are left untouched (see
-[what happens to your data](#what-happens-to-your-data)).
+[what happens to your data](#o-que-acontece-com-os-dados)).
 
-## Next steps
+## Next steps {#próximos-passos}
 
 - **[Upgrade to Enterprise](../editions/upgrade.md)** — change **edition**
   (Community → Enterprise), not version.

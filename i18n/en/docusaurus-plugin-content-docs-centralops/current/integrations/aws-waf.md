@@ -8,14 +8,14 @@ description: "Collect the log of every request evaluated by AWS WAF web ACLs, fr
 
 Connect AWS WAF to CentralOps to collect the **log of every request evaluated by a web ACL**: what WAF decided (allow, block, CAPTCHA, challenge), which rule decided, the client's IP and country, the URI and the User-Agent. CentralOps reads the log where WAF itself delivers it: in an S3 bucket or in a CloudWatch Logs log group.
 
-## When to use
+## When to use {#quando-usar}
 
 - **See attacks blocked at the edge.** SQLi, XSS, bots, AWS managed rules.
 - **Find what got through.** A rule in **COUNT** mode matched and the request reached the application. This is the event that calls for investigation.
 - **Track a client.** All requests from an IP or from a TLS fingerprint (JA4) that changes IP.
 - **Tune rules.** Which rules block legitimate traffic, by URI and country.
 
-## How it works
+## How it works {#como-funciona}
 
 ```
 Request ────► web ACL (WAF) ─► logging ─► bucket S3 aws-waf-logs-*      ─┐
@@ -39,12 +39,12 @@ Both paths deliver the same record. An S3 file that **cannot be read** (no `s3:G
 
 To receive the WAF log **in near real time**, with the web ACL's **Firehose** destination, use the [AWS via Firehose](./aws-firehose.md) integration.
 
-## Prerequisites
+## Prerequisites {#pré-requisitos}
 
 - **Logging turned on in the web ACL**, to an S3 bucket or a log group named `aws-waf-logs-…`. In the console: **WAF & Shield → Web ACLs → your ACL → Logging and metrics → Enable**.
 - **Read access** to the destination: the CentralOps cross-account role (recommended) or an access key.
 
-## Step 1: Turn on web ACL logging
+## Step 1: Turn on web ACL logging {#passo-1-ligar-o-logging-da-web-acl}
 
 If it is not on yet, choose the destination and turn it on. With the CLI, for S3:
 
@@ -70,7 +70,7 @@ WAF also logs the allowed requests, which are most of them. To send only what ma
 
 :::
 
-## Step 2: Give CentralOps read access
+## Step 2: Give CentralOps read access {#passo-2-dar-acesso-de-leitura-ao-centralops}
 
 Use the same **cross-account role** as CloudTrail. The step by step in the console is in [AWS: give CentralOps access](./aws-acesso.md). In the integration form, the **AWS role access** panel shows the organization's External ID, the CentralOps principal and the CloudFormation template. The step by step is in [AWS CloudTrail: Option A](./aws-cloudtrail.md#opção-a-recomendada-papel-cross-account).
 
@@ -114,7 +114,7 @@ With an **access key** (legacy), or with a role created by hand, this is the min
 }
 ```
 
-## Step 3: Create the integration in CentralOps
+## Step 3: Create the integration in CentralOps {#passo-3-criar-a-integração-no-centralops}
 
 1. Go to **Collect -> Integrations** and add an **AWS WAF** integration.
 2. Fill in:
@@ -130,7 +130,7 @@ With an **access key** (legacy), or with a role created by hand, this is the min
 3. Click **Test connection**. With a role, the test assumes the role. Then it lists the bucket (S3) or reads 1 event from the log group (CloudWatch).
 4. Save. Collection starts on the next cycle (up to 5 minutes).
 
-## What is collected
+## What is collected {#o-que-é-coletado}
 
 Each record becomes an OCSF 1.8 event of class **HTTP Activity (4002)**, with the original record in `raw`.
 
@@ -166,7 +166,7 @@ The allowed request that matched a rule in COUNT gets the higher severity on pur
 
 The other fields (`ruleGroupList`, `rateBasedRuleList`, full headers) are kept in `raw`. Duplicates are dropped by the combination of web ACL + `requestId` + `timestamp`.
 
-## Troubleshooting
+## Troubleshooting {#solução-de-problemas}
 
 **`Informe o destino de logging da web ACL como ARN…`.** The field got a bare name. Use the ARN from Step 1 or `s3://bucket`.
 
@@ -182,7 +182,7 @@ Empty? Logging is not on, or the Account ID is not the account of the web ACLs. 
 
 **Events in quarantine with `unparsedMessage`.** The log group you entered has events that are not from WAF. Check the log group ARN.
 
-## Known limitations
+## Known limitations {#limitações-conhecidas}
 
 - **This integration does not read Firehose.** For the web ACL's Firehose destination, use the [AWS via Firehose](./aws-firehose.md) integration: WAF delivers straight to CentralOps, with no bucket.
 - **One account per integration on S3.** A central bucket with logs from several accounts needs one integration per account.
