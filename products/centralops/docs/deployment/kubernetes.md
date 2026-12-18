@@ -181,7 +181,8 @@ Para conferir, abra uma integração AWS nova: o painel **Acesso por papel AWS**
 - **Data-plane**: `raw-processor` (processa) e `kafka-dispatcher` (entrega), que
   escalam por réplicas até o número de partições dos tópicos `raw` e `deliver`. O
   evento só passa por eles: Celery e Redis ficam no controle (agenda, tokens,
-  disjuntor).
+  disjuntor). O papel de cada Deployment está em
+  **[O que cada serviço faz](./servicos.md)**.
 
 ## Dimensionamento
 

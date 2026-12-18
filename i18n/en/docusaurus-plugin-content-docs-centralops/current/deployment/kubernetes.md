@@ -181,7 +181,8 @@ To check, open a new AWS integration: the **AWS role access** panel should show 
 - **Data-plane**: `raw-processor` (processes) and `kafka-dispatcher` (delivers), which
   scale by replicas up to the number of partitions of the `raw` and `deliver` topics. The
   event only passes through them: Celery and Redis stay in control (schedule, tokens,
-  circuit breaker).
+  circuit breaker). The role of each Deployment is in
+  **[What each service does](./servicos.md)**.
 
 ## Sizing {#dimensionamento}
 

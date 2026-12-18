@@ -189,9 +189,10 @@ docker compose -f compose/docker-compose.yml up -d
 
 :::note
 
-El stack necesita varios servicios (API, frontend, workers, Postgres, Redis); no hay
+El stack necesita varios servicios (API, frontend, workers, Redpanda, Postgres, Redis); no hay
 una imagen única que ejecute todo en un solo contenedor. El `compose/docker-compose.yml` es el que
-orquesta el conjunto, ya sea compilando (paso 3) o descargando las imágenes ya construidas.
+orquesta el conjunto, ya sea compilando (paso 3) o descargando las imágenes ya construidas. El
+papel de cada servicio está en **[Qué hace cada servicio](./servicos.md)**.
 
 :::
 

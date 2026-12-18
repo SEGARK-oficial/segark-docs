@@ -199,7 +199,8 @@ While the containers restart in a loop, each attempt opens new sessions, and you
 ```bash
 docker compose -f compose/docker-compose.yml stop centralops \
   collector-worker-priority collector-worker-bulk collector-worker-maintenance \
-  collector-worker-query collector-dispatcher collector-kafka-dispatcher collector-beat
+  collector-worker-query collector-dispatcher collector-raw-processor \
+  collector-kafka-dispatcher collector-beat
 ```
 
 In Kubernetes, scale the replicas to zero:
@@ -207,6 +208,7 @@ In Kubernetes, scale the replicas to zero:
 ```bash
 kubectl -n centralops scale deploy/centralops-api --replicas=0
 kubectl -n centralops get deploy -o name | grep worker | xargs -n1 kubectl -n centralops scale --replicas=0
+kubectl -n centralops scale deploy/centralops-raw-processor deploy/centralops-kafka-dispatcher --replicas=0
 ```
 
 `stop` sends `SIGTERM`, which often already ends the stuck process, and Postgres rolls back the transaction on its own. **Run the query from the previous section again.** If no platform session is left, skip straight to step 3.
