@@ -8,14 +8,14 @@ description: Collect CloudTrail API events (IAM, console logins, resource change
 
 Connect an AWS account to CentralOps to collect the **API events recorded by CloudTrail**: who called which API, from where, with which credential, and whether the call failed. CentralOps reads the `.json.gz` files that a *trail* delivers to an S3 bucket.
 
-## When to use it
+## When to use it {#quando-usar}
 
 - **Watch IAM.** `CreateAccessKey`, `AttachUserPolicy` with `AdministratorAccess`, `CreateUser`, `UpdateAssumeRolePolicy`.
 - **See console logins.** `ConsoleLogin` with and without MFA, and failed logins.
 - **Detect defenses being turned off.** `StopLogging`, `DeleteTrail`, `PutBucketPolicy` making a bucket public, `DisableKey`.
 - **Investigate a leaked key.** All the calls made with an `accessKeyId`, and from which IPs.
 
-## How it works
+## How it works {#como-funciona}
 
 ```
 AWS API ─────► CloudTrail (trail) ──► bucket S3 ──list + get (every 5 min) ──► CentralOps
@@ -37,12 +37,12 @@ CloudTrail partitions by the file's **delivery** date, not by the event time. Th
 
 Each file carries a `Records[]`. Each item becomes an event. A file that **cannot be read** (no `s3:GetObject`, no `kms:Decrypt`, network) **stops the cycle**: the collection position does not move forward and the error shows in **Pipeline health**, so that no file is lost. Only a **corrupted** file (invalid gzip or JSON, which re-reading will not fix) is skipped; it is recorded in the collection state (see [Troubleshooting](#solução-de-problemas)).
 
-## What comes in and what does not
+## What comes in and what does not {#o-que-entra-e-o-que-não-entra}
 
 - **Comes in:** everything the trail writes to the bucket: management events and, if the trail also records *data events* (S3, Lambda), those too, because they go into the same files.
 - **Does not come in:** the console's **Event history** (90 days, no trail) is not read. CloudTrail Insights and the *digest* files live under other prefixes (`CloudTrail-Insight/`, `CloudTrail-Digest/`) and are ignored. CloudTrail Lake is not used.
 
-## Who can do what
+## Who can do what {#quem-pode-fazer-o-quê}
 
 - **Platform administrator:** creates and edits the integration (menu **Collect -> Integrations**).
 - **In AWS:** creating the trail requires CloudTrail and S3 permissions in the account. Creating the user and the policy requires IAM permissions.
@@ -61,7 +61,7 @@ In a multi-region trail, events from global services (IAM, global STS, root user
 
 :::
 
-## Step 1: Have a trail delivering to S3
+## Step 1: Have a trail delivering to S3 {#passo-1-ter-uma-trail-entregando-no-s3}
 
 If you already have a trail, write down the bucket name and whether it uses a key prefix (**CloudTrail → Trails → your trail → General details**).
 
@@ -86,7 +86,7 @@ aws cloudtrail start-logging --name centralops
 
 AWS delivers the first file a few minutes after the trail starts logging.
 
-## Step 2: Give CentralOps read access
+## Step 2: Give CentralOps read access {#passo-2-dar-acesso-de-leitura-ao-centralops}
 
 There are two ways. Prefer the **role**: CentralOps does not store any long-lived key, and the customer can revoke access by deleting the role.
 
@@ -139,7 +139,7 @@ To assume roles, the CentralOps server needs an AWS identity of its own, through
 
 :::
 
-### Option B (legacy): IAM user access key
+### Option B (legacy): IAM user access key {#opção-b-legado-access-key-de-usuário-iam}
 
 CentralOps also accepts an **IAM user access key** (Access Key ID + Secret Access Key). It is a long-lived credential: use it only when the role is not possible. Temporary credentials (`ASIA...` with a session token) are not accepted.
 
@@ -193,7 +193,7 @@ Keep the `AccessKeyId` and the `SecretAccessKey` from the output. The secret is 
 
 If the bucket is in **another account** (a central logging account), that account's bucket policy also needs to allow `s3:ListBucket` and `s3:GetObject` for the ARN of the role or the user.
 
-## Step 3: Create the integration in CentralOps
+## Step 3: Create the integration in CentralOps {#passo-3-criar-a-integração-no-centralops}
 
 1. In the side menu, go to **Collect -> Integrations** and add an **AWS CloudTrail** integration.
 2. Fill in:
@@ -216,13 +216,13 @@ If the bucket is in **another account** (a central logging account), that accoun
 
 4. Save. Collection starts on the next cycle (within 5 minutes).
 
-## Step 4: Check the first collection
+## Step 4: Check the first collection {#passo-4-conferir-a-primeira-coleta}
 
 - In **Collect -> Collectors**, the integration's `events` stream should show events after the first cycle.
 - In **Pipeline health**, the data lag is the time since the last file read. See [Pipeline health](../operations/pipeline-health).
 - To see the raw event and the normalized one side by side, use [live capture](../operations/live-capture).
 
-## What is collected
+## What is collected {#o-que-é-coletado}
 
 Each item in `Records[]` becomes an event normalized to OCSF 1.8, class **API Activity (6003)**, with the original record kept in `raw`.
 
@@ -244,7 +244,7 @@ Each item in `Records[]` becomes an event normalized to OCSF 1.8, class **API Ac
 
 `requestParameters`, `responseElements` and `userIdentity.accessKeyId` stay only in `raw`. Detection rules that look at, for example, which policy was attached should read `raw.requestParameters.policyArn`.
 
-### Example
+### Example {#exemplo}
 
 Raw event (synthetic data), as it comes out of the trail file:
 
@@ -380,7 +380,7 @@ Normalized event:
 
 **"Backlog" in Pipeline health.** Each cycle processed 500 files and there was still a queue left. This is normal on the first load and after a stop. If it stays on for a long time, the trail's volume is more than one 5-minute cycle can drain.
 
-## Known limitations
+## Known limitations {#limitações-conhecidas}
 
 - **One account per integration.** In an Organization trail, each account needs its own integration. The **CloudTrail — AWS Organization** card (Enterprise) creates a parent that lists the accounts and one child per approved account, all reading the central bucket with the parent's role. This role needs to list the accounts (`organizations:ListAccounts`, with `AllowListAccounts=true` in the template) and read the bucket: usually it is the log archive account registered as a delegated administrator.
 - **The bucket is typed in.** CentralOps discovers the layout inside the bucket, but does not discover which bucket the trail uses (`DescribeTrails`).

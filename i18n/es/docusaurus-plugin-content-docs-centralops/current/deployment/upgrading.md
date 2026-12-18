@@ -44,16 +44,16 @@ exactamente de la misma forma.
 
 :::
 
-## Antes de empezar
+## Antes de empezar {#antes-de-começar}
 
 - **Haz un backup de la base de datos.** Un `pg_dump` rápido antes de cualquier upgrade
   (`docker compose -f compose/docker-compose.yml exec postgres pg_dump -U centralops centralops > backup.sql`).
-- **Lee las [notas de la versión](#notas-de-la-versión)** de destino — sobre todo los
+- **Lee las [notas de la versión](#notas-da-versão)** de destino — sobre todo los
   cambios que rompen compatibilidad (*breaking changes*).
 - **Fija una tag inmutable** (con `sha`) en producción, para saber exactamente qué está
   corriendo y poder hacer rollback de forma fiable.
 
-## Cómo se identifican las versiones
+## Cómo se identifican las versiones {#como-as-versões-são-identificadas}
 
 Las imágenes de cada release reciben dos tags — una **móvil** (acompaña la versión) y una
 **inmutable** (nunca cambia de contenido). En producción, **fija la inmutable**.
@@ -74,9 +74,9 @@ Las imágenes de cada release reciben dos tags — una **móvil** (acompaña la 
   credencial de pull de tu suscripción — consulta
   **[Actualización a Enterprise](../editions/upgrade.md)**.
 
-## Docker Compose
+## Docker Compose {#docker-compose}
 
-### Community
+### Community {#community}
 
 En `compose/.env`, apunta a la nueva tag:
 
@@ -94,7 +94,7 @@ docker compose -f compose/docker-compose.yml up -d
 
 No hay build local — las imágenes vienen listas del registry.
 
-### Enterprise
+### Enterprise {#enterprise}
 
 En una stack Enterprise, cambia las **dos** imágenes EE en `compose/.env`:
 
@@ -120,7 +120,7 @@ completa está en **[Actualización a Enterprise](../editions/upgrade.md)**.
 
 :::
 
-## Kubernetes (Helm)
+## Kubernetes (Helm) {#kubernetes-helm}
 
 Ejecuta un `helm upgrade` cambiando solo la **tag** de la imagen.
 
@@ -161,7 +161,7 @@ Prefiere editar `image.tag`/`frontendImage.tag` en tu `values.override.yaml` y e
 
 :::
 
-## Qué pasa con tus datos
+## Qué pasa con tus datos {#o-que-acontece-com-os-dados}
 
 En el primer arranque de la nueva versión, la API ejecuta una **migración/seed ligera e
 idempotente** — **no hay paso manual de Alembic** en este release. Tus **datos se
@@ -170,7 +170,7 @@ conservan**:
 - Las definiciones de mapping **existentes** (las que ya tienen una versión activa) **no
   se sobrescriben**.
 - Solo las definiciones **vacías** reciben una `v1` — así aparecen los **nuevos defaults**
-  de un release (ver [notas de la versión](#notas-de-la-versión)).
+  de un release (ver [notas de la versión](#notas-da-versão)).
 - Volver a ejecutar la migración (en un restart) **no cambia nada** — es idempotente.
 
 Como el seed es **aditivo y no destructivo**, el rollback a la versión anterior es seguro
@@ -178,7 +178,7 @@ Como el seed es **aditivo y no destructivo**, el rollback a la versión anterior
 instante mientras los servicios arrancan, espera unos segundos — la nueva versión necesita
 un corto período para quedar totalmente lista.
 
-## Verifica
+## Verifica {#verifique}
 
 1. **Edición y arranque** — el log de arranque muestra la edición resuelta (y confirma que
    la API subió en la nueva versión):
@@ -200,7 +200,7 @@ de arranque (`edition=`) o la pantalla **Configuración → Licencia**.
 
 :::
 
-## Rollback
+## Rollback {#rollback}
 
 Como este release **no tiene migración destructiva**, volver es seguro:
 
@@ -212,12 +212,12 @@ Como este release **no tiene migración destructiva**, volver es seguro:
 Los datos escritos por la nueva versión siguen siendo legibles por la anterior — los
 cambios de esquema son aditivos.
 
-## Notas de la versión
+## Notas de la versión {#notas-da-versão}
 
 Cada versión agrega una sección aquí. Lee la de tu versión de destino **antes** de
 actualizar.
 
-### 2.3.1
+### 2.3.1 {#231}
 
 Versión de **corrección**. Arregla un defecto de la 2.3.0 que podía **dejar la actualización
 colgada**. No hay nada nuevo que configurar: todo lo que trajo la 2.3.0 (lee la sección de
@@ -278,7 +278,7 @@ ahora **falla con un error explícito** en lugar de colgarse en silencio. Es un 
 mejor — el procedimiento está en
 **[La migración abortó con "lock timeout"](../runbooks/migration-and-boot#lock-timeout)**.
 
-### 2.3.0
+### 2.3.0 {#230}
 
 Versión **menor**: ningún cambio rompe compatibilidad. Actualizar es la mecánica de rutina
 descrita arriba, y una instalación que no abra las pantallas nuevas se comporta
@@ -344,7 +344,7 @@ ese stream pasa de 30 minutos. Retraso de los datos alto por sí solo no cambia 
 un stream sin eventos mantiene la posición detenida a propósito. Detalles en
 [Salud del Pipeline](../operations/pipeline-health).
 
-### 2.2.0
+### 2.2.0 {#220}
 
 **Detección en vuelo (correlación en el hot path).** Las reglas de correlación ahora pueden
 evaluarse durante la ingesta, y no solo al final de una búsqueda federada. La pantalla ganó
@@ -354,7 +354,7 @@ por regla, y documentación de por qué una regla permanece en silencio.
 Nada cambia para quien no cree una regla en vuelo — el modo de evaluación nace en el
 comportamiento anterior.
 
-### 2.1.0
+### 2.1.0 {#210}
 
 **Correcciones de fidelidad OCSF y de recolección.** `timestamp_t` pasó a emitirse en
 **milisegundos** (era segundos — error de 1000× en todos los mapeos), Veeam pasó a mapear a
@@ -374,7 +374,7 @@ lo que será tirado. Ese es el problema que ataca el **filtro de recolección** 
 **Los contadores por ruta y las métricas de ahorro** pasaron a registrarse
 incondicionalmente, y no solo cuando el muestreo estaba activado.
 
-### 2.0.0
+### 2.0.0 {#200}
 
 La **2.0.0** es un **major**: elimina la superficie de Alertas — por eso el salto de `1.x`
 a `2.0`. Es el **único** cambio que rompe compatibilidad; el resto son features,
@@ -440,9 +440,9 @@ configurado en cada destino). Para desactivarlo, define `COST_METERING_ENABLED=f
 **Nuevos defaults de mapping.** Esta versión seedea definiciones por defecto para
 **Wazuh** y para **CrowdStrike, Entra ID, Okta y CloudTrail**. Solo rellenan
 **definiciones vacías** — los mappings que ya personalizaste no se tocan (ver
-[qué pasa con tus datos](#qué-pasa-con-tus-datos)).
+[qué pasa con tus datos](#o-que-acontece-com-os-dados)).
 
-## Próximos pasos
+## Próximos pasos {#próximos-passos}
 
 - **[Actualización a Enterprise](../editions/upgrade.md)** — cambiar de **edición**
   (Community → Enterprise), no de versión.

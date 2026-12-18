@@ -8,7 +8,7 @@ description: "What the SEGARK EDR platform server needs before installation: Lin
 
 The platform runs on **one Linux server with Docker Compose**. One installation serves one company: each company has its own stack, with separate data, keys and certificates.
 
-## Software
+## Software {#software}
 
 | Item | Requirement |
 |---|---|
@@ -19,7 +19,7 @@ The platform runs on **one Linux server with Docker Compose**. One installation 
 | Time | Clock synchronized by NTP. Agents reject differences larger than 5 minutes. |
 | Internet egress | During installation and every platform upgrade: HTTPS to `github.com`, `ghcr.io`, Docker Hub, PyPI and the npm registry, to download the code and build the images. Always: HTTPS to `dl.segark.com`, to download agent packages and detection content. See [Ports and firewall](rede/portas-e-firewall.md#saida-instalacao). |
 
-## What runs on the server
+## What runs on the server {#o-que-roda-no-servidor}
 
 | Service | Role | Memory limit |
 |---|---|---|
@@ -32,7 +32,7 @@ The platform runs on **one Linux server with Docker Compose**. One installation 
 
 The memory limits add up to about **9 GB**, not counting the operating system.
 
-## Sizing
+## Sizing {#dimensionamento}
 
 :::caution[Being validated]
 We have not published official CPU, memory and disk numbers per fleet size yet. Internal load testing showed that above about 9,000 telemetry rows per second, write latency goes over 1 second. Measure on your hardware before sizing for production.
@@ -45,7 +45,7 @@ We have not published official CPU, memory and disk numbers per fleet size yet. 
 
 Use SSD for the ClickHouse volume and keep the backup volume on another disk.
 
-## Before you continue
+## Before you continue {#antes-de-seguir}
 
 - [ ] x86_64 or arm64 server with Docker and Compose v2
 - [ ] Gateway DNS name created

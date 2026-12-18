@@ -21,7 +21,7 @@ Antes de empezar, tenga a mano:
 
 La consola está en portugués. Los nombres de pantalla aparecen abajo tal como en la consola, con la traducción.
 
-## 1. Descargar la versión
+## 1. Descargar la versión {#1-baixar-a-versão}
 
 ```bash
 git clone --branch v1.0.1 https://github.com/SEGARK-oficial/segark-edr.git
@@ -30,7 +30,7 @@ cd segark-edr/deploy
 
 Todos los comandos siguientes se ejecutan en esa carpeta `deploy/`.
 
-## 2. Generar la configuración, los secretos y las claves
+## 2. Generar la configuración, los secretos y las claves {#2-gerar-a-configuração-os-segredos-e-as-chaves}
 
 ```bash
 docker build -t openedr/backend:dev ../backend
@@ -82,7 +82,7 @@ sed -i "s|^OPENEDR_NGINX_USER=.*|OPENEDR_NGINX_USER=$(id -u):$(id -g)|" .env
 Los agentes fijan la clave `server.key`. Si se pierde, ningún agente vuelve a conectarse. Copie la carpeta `pki/out` entera a la bóveda, junto con el `.env`. Después, saque del servidor `ca.key` y `reserve.key`: la plataforma solo usa `ca.crt`, `server.crt` y `server.key`. Esos dos vuelven al servidor solo para [renovar el certificado](operacao/certificado.md), que vale 397 días.
 :::
 
-## 4. Revisar el `.env`
+## 4. Revisar el `.env` {#4-revisar-o-env}
 
 La mayor parte del `.env` ya está lista. Lo que usted edita:
 
@@ -99,7 +99,7 @@ La mayor parte del `.env` ya está lista. Lo que usted edita:
 
 No edite a mano las líneas que generaron `gen-secrets` y `gen-keys`: las contraseñas de PostgreSQL y ClickHouse, `OPENEDR_CONSOLE_JWT_SECRET`, `OPENEDR_MFA_KEY`, `OPENEDR_TERMINAL_JWT_*`, `OPENEDR_REVOCATION_AUTHZ_KEY`, `OPENEDR_INTEL_*` y todas las `OPENEDR_SIGNER_*`. El resto del archivo: déjelo como está.
 
-## 5. Levantar la pila y crear el administrador
+## 5. Levantar la pila y crear el administrador {#5-subir-a-pilha-e-criar-o-administrador}
 
 ```bash
 docker compose up -d
@@ -111,7 +111,7 @@ Use el identificador y el nombre de su empresa. `bootstrap` imprime el inicio de
 
 No existe cuenta predeterminada. `bootstrap` solo se ejecuta en una plataforma vacía: si ya hay usuarios, se niega.
 
-## 6. Comprobar
+## 6. Comprobar {#6-conferir}
 
 ```bash
 docker compose ps                                   # todos "healthy" o "running"

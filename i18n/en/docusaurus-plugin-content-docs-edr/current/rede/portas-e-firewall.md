@@ -8,7 +8,7 @@ description: Port matrix for the SEGARK EDR platform and agents, egress during i
 
 The general rule: **agents always start the connection**. The platform does not open connections to the endpoints, and the database is never exposed.
 
-## Port matrix
+## Port matrix {#matriz-de-portas}
 
 | Port | Protocol | Source → destination | Purpose | Expose? |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ The console listens only on `127.0.0.1:9443`. To reach it from another machine, 
 
 Never publish the console on the internet without an access control layer in front of it.
 
-### Local network with satellites (optional)
+### Local network with satellites (optional) {#rede-local-com-satélites-opcional}
 
 In branch offices with a limited link, an endpoint can act as a satellite and pass traffic and updates on to its neighbors:
 
@@ -72,11 +72,11 @@ In branch offices with a limited link, an endpoint can act as a satellite and pa
 | `8444` | Relay | Branch agents → satellite |
 | `8443` | Update cache | Branch agents → satellite |
 
-## Sample rules on the platform server
+## Sample rules on the platform server {#exemplos-de-regras-no-servidor-da-plataforma}
 
 Replace `10.0.0.0/8` with your endpoint network and `10.20.0.0/24` with the analyst network.
 
-### ufw (Ubuntu, Debian)
+### ufw (Ubuntu, Debian) {#ufw-ubuntu-debian}
 
 ```bash
 sudo ufw allow from 10.0.0.0/8 to any port 9080 proto tcp comment 'SEGARK EDR agents'
@@ -84,7 +84,7 @@ sudo ufw allow from 10.0.0.0/8 to any port 9080 proto tcp comment 'SEGARK EDR ag
 sudo ufw allow from 10.20.0.0/24 to any port 9443 proto tcp comment 'SEGARK EDR console'
 ```
 
-### firewalld (Rocky, RHEL, openSUSE)
+### firewalld (Rocky, RHEL, openSUSE) {#firewalld-rocky-rhel-opensuse}
 
 ```bash
 sudo firewall-cmd --permanent --new-zone=edr-agents
@@ -97,12 +97,12 @@ sudo firewall-cmd --reload
 Docker writes its own NAT rules and can publish ports around ufw and firewalld. Check with `sudo nft list ruleset` (or `iptables -L DOCKER-USER`) and, if you need to restrict sources, use the `DOCKER-USER` chain.
 :::
 
-## On the endpoints
+## On the endpoints {#nos-endpoints}
 
 The agent only needs TCP **egress** to the platform, on the agent port. No inbound port is opened on the endpoint.
 
 When a host is **isolated**, the agent blocks all traffic except to the platform and to the configured management networks (`OPENEDR_ISOLATION_MANAGEMENT_CIDRS`). Include the network you manage servers from, so you do not lose SSH during an isolation.
 
-## Proxy and TLS inspection
+## Proxy and TLS inspection {#proxy-e-inspeção-tls}
 
 The agent pins the public key of the gateway certificate. A proxy that intercepts TLS between the agent and the platform breaks the connection: let agent port traffic through without inspection.

@@ -20,7 +20,7 @@ This page is about **changing edition** (Community → Enterprise). To update fr
 
 :::
 
-## What you will need
+## What you will need {#o-que-você-vai-precisar}
 
 The license comes as **two files**, and both are required:
 
@@ -37,7 +37,7 @@ Community by design. Always download **both** files.
 
 :::
 
-## Overview
+## Overview {#visão-geral}
 
 ```text
   segark.com portal          Registry                    Run
@@ -49,7 +49,7 @@ Community by design. Always download **both** files.
                                                     edition=enterprise ✅
 ```
 
-## 1. Download the license from the portal
+## 1. Download the license from the portal {#1-baixe-a-licença-no-portal}
 
 1. Subscribe to a plan on the portal (**segark.com**). The license is issued to your account.
 2. Sign in to the portal and open the **License** page.
@@ -59,7 +59,7 @@ Community by design. Always download **both** files.
 
 The page itself shows the "How to activate" summary with these steps.
 
-## 2. Authenticate to the registry
+## 2. Authenticate to the registry {#2-autentique-no-registry}
 
 The Enterprise images live in the SEGARK registry: `registry.segark.com/centralops-ee` (API/workers) and
 `registry.segark.com/centralops-ee-frontend` (frontend). Access follows your organization's **license**:
@@ -92,12 +92,12 @@ the **license**, verified offline inside the product.
 
 :::
 
-## 3. Start with the Enterprise images
+## 3. Start with the Enterprise images {#3-suba-com-as-imagens-enterprise}
 
 `registry.segark.com` only carries the immutable `vX.Y.Z-ee.<sha>` tag (e.g. `v1.0.1-ee.2e8917d`), and only
 for the 3 newest versions: use the one the portal recommends.
 
-### Docker Compose
+### Docker Compose {#docker-compose}
 
 Put the public key next to the compose files and configure `compose/.env`:
 
@@ -159,7 +159,7 @@ docker compose -f compose/docker-compose.yml -f compose/docker-compose.ee.yml \
 
 :::
 
-### Kubernetes (Helm)
+### Kubernetes (Helm) {#kubernetes-helm}
 
 Create the image pull secret (the chart uses `ghcr-secret` by default) and upgrade
 pointing at the images, token and keyring:
@@ -184,7 +184,7 @@ The chart mounts the keyring on every pod and sets `CENTRALOPS_LICENSE_KEYS_DIR`
 automatically. For GitOps/ExternalSecrets, use `secrets.existingSecret` and
 `secrets.existingLicenseKeyring` instead of the inline values.
 
-## 4. Verify
+## 4. Verify {#4-verifique}
 
 At boot, the API logs the resolved edition:
 
@@ -210,7 +210,7 @@ corresponding action with the **`license_required`** state — for example, when
 a partner's tenants. In that case the fix is not the keyring: check the plan and the
 validity under **Settings → License** or on the portal.
 
-### Fixing `unknown key id`
+### Fixing `unknown key id` {#corrigindo-unknown-key-id}
 
 The dominant cause is an **empty keyring inside the container** — usually because the
 stack was brought up (or recreated) **without the Enterprise overlay**. The
@@ -250,11 +250,11 @@ variables. With the keyring fixed, paste the token again on the License screen
 every periodic refresh). On Helm, check `secrets.licenseKeyring` and the `/licensing`
 mount on the pods.
 
-## Downgrade
+## Downgrade {#downgrade}
 
 Go back to the Community images (or remove `CENTRALOPS_LICENSE_TOKEN`) and start again —
 the platform falls back to Community by design, without losing data.
 
-## Need help?
+## Need help? {#precisa-de-ajuda}
 
 Talk to **support@segark.com**.

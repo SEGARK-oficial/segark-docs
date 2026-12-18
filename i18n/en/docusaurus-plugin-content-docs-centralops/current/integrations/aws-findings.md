@@ -15,7 +15,7 @@ Two integrations to bring AWS **security findings** into CentralOps, normalized 
 
 With both turned on, GuardDuty findings arrive twice (through Security Hub and directly). Pick one.
 
-## How it works
+## How it works {#como-funciona}
 
 | Item | Security Hub | GuardDuty |
 |---|---|---|
@@ -34,7 +34,7 @@ With both turned on, GuardDuty findings arrive twice (through Security Hub and d
 
 **Security Hub with cross-Region aggregation.** If *cross-Region aggregation* is on, the aggregation region returns the findings of all regions. Enter only that one; listing the others would bring duplicates.
 
-## Prerequisites
+## Prerequisites {#pré-requisitos}
 
 - **The service turned on in the account and in the regions you will list.** In the console: **Security Hub → Go to Security Hub → Enable Security Hub**, or **GuardDuty → Get Started → Enable GuardDuty**, in each region. GuardDuty only creates findings after it is turned on; there is no earlier history.
 - Read access through the CentralOps **cross-account role**. The step by step in the console is in [AWS: give CentralOps access](./aws-acesso.md). The template in the **AWS role access** panel already includes `securityhub:GetFindings`, `guardduty:ListDetectors`, `guardduty:ListFindings`, `guardduty:GetFindings` and `ec2:DescribeRegions`. The step by step for the role is in [AWS CloudTrail: Option A](./aws-cloudtrail.md#opção-a-recomendada-papel-cross-account).
@@ -61,7 +61,7 @@ With a role created by hand (or with an access key, legacy), this is the minimum
 }
 ```
 
-### Several accounts in an AWS Organization
+### Several accounts in an AWS Organization {#várias-contas-de-uma-aws-organization}
 
 The full step by step, in the console and with the CLI, is in [AWS: give CentralOps access](./aws-acesso.md#várias-contas-de-uma-aws-organization). Summary:
 
@@ -88,7 +88,7 @@ Two ways to cover the accounts:
 - **The service's delegated administrator account.** With Security Hub or GuardDuty set up with a delegated administrator, a single integration in that account receives the findings of all member accounts.
 - **AWS Organization mode (Enterprise).** The **Security Hub — AWS Organization** and **GuardDuty — AWS Organization** cards create a *parent* that lists the accounts (`organizations:ListAccounts`) and, for each approved account, a child integration in this same organization, assuming the role with the **same name and path** in the member account (the one the StackSet above created). Accounts that are suspended or leave the Organization have their child turned off at the next sync. The parent's role lives in the management account or in an AWS Organizations delegated administrator; create the stack there with `AllowListAccounts=true`. In Community the parent is created, but no account is imported. Organization mode requires a role; a fixed key is not accepted.
 
-## Create the integration
+## Create the integration {#criar-a-integração}
 
 1. Go to **Collect -> Integrations** and add **AWS Security Hub** or **Amazon GuardDuty**.
 2. Fill in:
@@ -102,9 +102,9 @@ Two ways to cover the accounts:
 3. **Test connection.** Security Hub: reads 1 finding from the first region (`InvalidAccessException` = Security Hub is not enabled there). GuardDuty: looks for the detector in the first region.
 4. Save.
 
-## What is collected
+## What is collected {#o-que-é-coletado}
 
-### Security Hub (ASFF)
+### Security Hub (ASFF) {#security-hub-asff}
 
 | OCSF field | Source |
 |---|---|
@@ -123,7 +123,7 @@ Two ways to cover the accounts:
 
 **INFORMATIONAL** findings come in with `is_alert=false`: the CSPM controls create many `PASSED` findings. Drop or sample them in the route, if you want.
 
-### GuardDuty
+### GuardDuty {#guardduty}
 
 | OCSF field | Source |
 |---|---|
@@ -138,7 +138,7 @@ Two ways to cover the accounts:
 
 The full finding is kept in `raw`.
 
-## Troubleshooting
+## Troubleshooting {#solução-de-problemas}
 
 **`InvalidAccessException` in Security Hub.** The service is not enabled in the region queried, or the account is not the administrator.
 
@@ -146,7 +146,7 @@ The full finding is kept in `raw`.
 
 **Duplicate findings.** Security Hub and GuardDuty are both turned on for the same account, or Security Hub has aggregation and you listed several regions.
 
-## Known limitations
+## Known limitations {#limitações-conhecidas}
 
 - **Creating one integration per account automatically is Enterprise** (AWS Organization mode). In Community, use the service's delegated administrator or one integration per account.
 - **Security Hub in ASFF.** The native OCSF format of the new Security Hub (`GetFindingsV2`) is not used.
