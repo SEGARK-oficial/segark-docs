@@ -16,6 +16,22 @@ When applicable, each entry includes:
 
 The roadmap is on the [Releases](https://www.segark.com/releases#edr) page of the website. To install a new version, follow [Update the platform](operacao/atualizar-plataforma.md).
 
+## 1.5.2 (2026-12-19) {#152-2026-12-19}
+
+A release with fewer repeated alerts and fewer false positives, without losing sight of a real attack. It brings two database migrations, applied on their own at startup.
+
+- **Restore and allow** in the quarantine: returns a false positive to its place and allows its SHA-256 on the device, on a device group or (administrators only) on the whole organization, with an optional expiry, a reason and an audit trail. The allow entry goes in the signed policy and shows up on the Reputation page; the file does not come back to quarantine. It applies to Linux agents; on Windows the plain restore stays.
+- **Repeated alerts grouped:** the same rule on the same device, from the same parent process within 10 minutes, becomes a single alert with the count, the first and last occurrence and the targets. A more severe occurrence becomes its own alert; sensor, malware, ransomware and response alerts are never grouped, and the raw events stay in the data lake.
+- **Agent update without false alerts:** the service stopped or restarted alerts (`OEDR-LNX-0108` and `OEDR-LNX-0114`) raised by the agent's own installer, during an update the platform recorded, arrive informational and resolved, with the reason. Any other origin keeps alerting.
+- **Exceptions with conditions:** a detection exception can be narrowed by the parent's path, an ancestor's path and a command-line pattern (with `*`). See [Alerts](operacao/alertas.md).
+- **Security:** console build dependencies updated (Vite and `semver`), the scheduled queries' SQL check no longer slows down on malicious input, and a fixed message when an agent release bundle is refused.
+- **Recommended agent `3.3.0-dev.990`:**
+  - webshell family rules need a webshell's capability (attacker input and execution), never the name alone; a password list or dictionary with a family's name no longer goes to quarantine;
+  - stopping or disabling log and security services (`rsyslog`, `journald`, `auditd`, `falco`, `osqueryd`, AppArmor and others) is detected by the command's verb; inside a package update, only disabling or masking alerts;
+  - new rule: a log or monitoring service stopped and not started again within 10 minutes (high).
+- Signer `ghcr.io/segark-oficial/segark-edr-signer:1.5.2`. Tested with agent `3.3.0-dev.990`; earlier agents keep working.
+- Full notes: [release v1.5.2](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.2).
+
 ## 1.5.1 (2026-12-18) {#151-2026-12-18}
 
 A fixes release, with no migration and no agent change: disk encryption on Windows Server and console wording.
