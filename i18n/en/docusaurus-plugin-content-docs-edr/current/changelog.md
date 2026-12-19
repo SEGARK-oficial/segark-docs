@@ -16,6 +16,20 @@ When applicable, each entry includes:
 
 The roadmap is on the [Releases](https://www.segark.com/releases#edr) page of the website. To install a new version, follow [Update the platform](operacao/atualizar-plataforma.md).
 
+## 1.6.0 (2026-12-19) {#160-2026-12-19}
+
+A release in which an agent update no longer fills the alert queue. It brings one database migration, applied on its own at startup, and changes what a SIEM integration receives (see below).
+
+- **Agent notices in the device's activity:** the install window opened and closed and a stop the platform confirmed as authorized (by a published agent update or a maintenance window signed in the console) leave the alert queue and go to the "Atividade do agente" card on the device's Timeline tab. An agent update no longer raises 7 alerts per Linux host. These keep alerting as before: an unauthorized stop (critical), a stop authorized only by the host (medium), a stop at host shutdown (low), sensor down, sensor silenced, tampering and any notice with an invalid device signature. Old notices still new are resolved with the reason; nothing is deleted.
+- **SIEM integration:** the format of `/api/integrations/v1/alerts` does not change, but these notices stop arriving there; the ones that were new go out one last time as resolved. To keep receiving them, the collector reads `/api/integrations/v1/device-activity`, with the same account and the `alerts:read` scope.
+- **Disk encryption:** the console says why a Windows system volume was left unencrypted by the boot-configuration guard, and the host is flagged for attention in the device's health.
+- **Recommended agent `3.3.0-dev.995`:**
+  - the SSH binary changed alert watches the OpenSSH binaries by their path in every supported distribution (including `sshd-session` and `sshd-auth`) and catches a swap with `mv`; a socket with the same name, such as SSSD's, no longer alerts;
+  - the timestomp rule looks only at system executables and libraries: a log compressed by logrotate no longer alerts;
+  - the Windows boot configuration read works on every host.
+- Signer `ghcr.io/segark-oficial/segark-edr-signer:1.6.0`. Tested with agent `3.3.0-dev.995`; earlier agents keep working.
+- Full notes: [release v1.6.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.6.0).
+
 ## 1.5.2 (2026-12-19) {#152-2026-12-19}
 
 A release with fewer repeated alerts and fewer false positives, without losing sight of a real attack. It brings two database migrations, applied on their own at startup.

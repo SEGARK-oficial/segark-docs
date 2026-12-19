@@ -16,6 +16,20 @@ Cuando corresponda, cada entrada incluye:
 
 La hoja de ruta está en la página [Versiones](https://www.segark.com/releases#edr) del sitio. Para instalar una versión nueva, sigue [Actualizar la plataforma](operacao/atualizar-plataforma.md).
 
+## 1.6.0 (2026-12-19) {#160-2026-12-19}
+
+Versión en la que la actualización del agente deja de llenar la cola de alertas. Trae una migración de la base de datos, que se aplica sola al arrancar, y cambia lo que recibe una integración SIEM (vea abajo).
+
+- **Avisos del agente en la actividad del dispositivo:** la ventana de instalación abierta y cerrada y la detención autorizada que la plataforma confirmó (por una actualización publicada del agente o por una ventana de mantenimiento firmada en la consola) salen de la cola de alertas y van a la tarjeta "Atividade do agente", en la pestaña Línea de tiempo del dispositivo. Una actualización del agente deja de generar 7 alertas por host Linux. Siguen alertando como antes: detención no autorizada (crítica), detención autorizada solo por el host (media), detención al apagar el host (baja), sensor caído, sensor silenciado, manipulación y cualquier aviso con firma inválida del dispositivo. Los avisos antiguos todavía nuevos se resuelven con el motivo; nada se borra.
+- **Integración SIEM:** el formato de `/api/integrations/v1/alerts` no cambia, pero estos avisos dejan de llegar allí; los que estaban nuevos salen una última vez como resueltos. Para seguir recibiéndolos, el colector lee `/api/integrations/v1/device-activity`, con la misma cuenta y el alcance `alerts:read`.
+- **Cifrado de disco:** la consola dice por qué el volumen del sistema de un Windows quedó sin cifrar por el bloqueo de la configuración de arranque, y el host queda en atención en la salud del dispositivo.
+- **Agente recomendado `3.3.0-dev.995`:**
+  - la alerta de binario de SSH alterado vigila los binarios de OpenSSH por su ruta en cada distribución soportada (incluye `sshd-session` y `sshd-auth`) y detecta el cambio con `mv`; un socket con el mismo nombre, como el de SSSD, ya no alerta;
+  - la regla de fecha manipulada (timestomp) mira solo ejecutables y bibliotecas del sistema: un log comprimido por logrotate ya no alerta;
+  - la lectura de la configuración de arranque de Windows funciona en todo host.
+- Firmador `ghcr.io/segark-oficial/segark-edr-signer:1.6.0`. Probada con el agente `3.3.0-dev.995`; los agentes anteriores siguen funcionando.
+- Notas completas: [release v1.6.0](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.6.0).
+
 ## 1.5.2 (2026-12-19) {#152-2026-12-19}
 
 Versión con menos alertas repetidas y menos falsos positivos, sin perder visibilidad de un ataque real. Trae dos migraciones de la base de datos, que se aplican solas al arrancar.
