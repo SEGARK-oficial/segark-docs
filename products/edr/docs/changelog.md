@@ -16,6 +16,22 @@ Quando houver, cada entrada traz:
 
 O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
+## 1.5.2 (2026-12-19)
+
+Versão com menos alertas repetidos e menos falsos positivos, sem perder visibilidade de um ataque real. Traz duas migrações do banco, aplicadas sozinhas na subida.
+
+- **Restaurar e permitir** na quarentena: devolve um falso positivo ao lugar e permite o SHA-256 dele no dispositivo, num grupo de dispositivos ou (só administradores) na organização inteira, com validade opcional, motivo e auditoria. A permissão vai na política assinada e aparece na página Reputação; o arquivo não volta para a quarentena. Vale para agentes Linux; no Windows continua só a restauração simples.
+- **Alertas repetidos agrupados:** a mesma regra no mesmo dispositivo, vinda do mesmo processo pai em até 10 minutos, vira um alerta só, com a contagem, a primeira e a última ocorrência e os alvos. Uma ocorrência mais grave vira alerta próprio; alertas de sensor, malware, ransomware e resposta nunca são agrupados, e os eventos brutos continuam no data lake.
+- **Atualização do agente sem alerta falso:** os alertas de serviço parado ou reiniciado (`OEDR-LNX-0108` e `OEDR-LNX-0114`) gerados pelo próprio instalador do agente, durante uma atualização que a plataforma registrou, chegam informativos e resolvidos, com o motivo. Qualquer outra origem continua alertando.
+- **Exceções com condição:** uma exceção de detecção pode ser limitada pelo caminho do pai, de um ancestral e por um padrão da linha de comando (com `*`). Veja [Alertas](operacao/alertas.md).
+- **Segurança:** dependências de build do console atualizadas (Vite e `semver`), checagem de SQL das consultas agendadas sem lentidão em entrada maliciosa e mensagem fixa ao recusar um pacote de release do agente.
+- **Agente recomendado `3.3.0-dev.990`:**
+  - as regras de famílias de webshell exigem a capacidade de um webshell (entrada do atacante e execução), nunca só o nome; uma lista de senhas ou dicionário com o nome de uma família não vai mais para a quarentena;
+  - parar ou desligar serviços de log e de segurança (`rsyslog`, `journald`, `auditd`, `falco`, `osqueryd`, AppArmor e outros) é detectado pelo verbo do comando; dentro de uma atualização de pacotes, só desabilitar ou mascarar alerta;
+  - regra nova: serviço de log ou de monitoração parado e não religado em 10 minutos (alta).
+- Assinador `ghcr.io/segark-oficial/segark-edr-signer:1.5.2`. Testada com o agente `3.3.0-dev.990`; os agentes anteriores continuam funcionando.
+- Notas completas: [release v1.5.2](https://github.com/SEGARK-oficial/segark-edr/releases/tag/v1.5.2).
+
 ## 1.5.1 (2026-12-18)
 
 Versão de correções, sem migração e sem troca de agente: criptografia de disco no Windows Server e textos do console.
