@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
-title: Primer inicio de sesión
+title: Primer inicio de sesión · CentralOps
+sidebar_label: Primer inicio de sesión
 description: Entra a CentralOps por primera vez, crea la cuenta de administrador inicial, conoce el menú y da acceso al equipo de SOC con el rol correcto para cada persona.
 ---
 

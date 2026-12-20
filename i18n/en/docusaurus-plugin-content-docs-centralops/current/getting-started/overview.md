@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
-title: Overview
+title: Overview · CentralOps
+sidebar_label: Overview
 description: "What CentralOps is: it collects alerts from Sophos, Defender, NinjaOne, and Wazuh, normalizes the fields, and delivers them to destinations such as Splunk, Elastic, and Sentinel."
 ---
 

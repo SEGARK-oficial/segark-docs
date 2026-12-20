@@ -18,7 +18,7 @@ O SEGARK EDR tem dois modelos de machine learning que dão a cada executável um
 | PE | Executáveis Windows | Agente Windows (pré-release) |
 
 - A análise roda no próprio host, sem enviar o arquivo.
-- Do host saem só atributos numéricos do arquivo, e só se o [compartilhamento de inteligência](https://www.segark.com/privacy#inteligencia) estiver ligado.
+- Do host saem só atributos numéricos do arquivo, e só se o [compartilhamento de inteligência](https://www.segark.com/pt-br/privacy#inteligencia) estiver ligado.
 - Os modelos são atualizados como conteúdo assinado, junto com as regras. Publicar um modelo novo não liga nada.
 - Um alerta de ML aparece em **Detecções** com a origem **Aprendizado de máquina**. Filtre por essa origem na triagem.
 

@@ -1,5 +1,6 @@
 ---
-title: Visão geral
+title: Visão geral · SEGARK EDR
+sidebar_label: Visão geral
 slug: /
 sidebar_position: 1
 description: O que é o SEGARK EDR, como a plataforma e o agente se encaixam, como os dados circulam, a licença gratuita de até 50 endpoints e por onde começar.
@@ -12,7 +13,7 @@ O SEGARK EDR detecta ataques em servidores, ajuda a investigar o que aconteceu e
 Esta documentação é para quem instala e opera: administradores de sistemas, de redes e equipes de SecOps.
 
 :::warning[Beta]
-O SEGARK EDR está em beta, no programa de acesso antecipado. Recursos marcados como **laboratório** vêm desligados por padrão. A página [Versões](https://www.segark.com/releases#edr) mostra a situação de cada recurso.
+O SEGARK EDR está em beta, no programa de acesso antecipado. Recursos marcados como **laboratório** vêm desligados por padrão. A página [Versões](https://www.segark.com/pt-br/releases#edr) mostra a situação de cada recurso.
 :::
 
 ## As duas partes
@@ -27,7 +28,7 @@ O SEGARK EDR está em beta, no programa de acesso antecipado. Recursos marcados 
 - O agente se conecta à plataforma por TLS, na **porta do agente** (padrão `9080`). A plataforma nunca abre conexão até o agente.
 - Alertas e telemetria ficam na plataforma, no seu ambiente. A retenção padrão é de 90 dias.
 - A plataforma baixa os pacotes do agente e as atualizações de conteúdo de detecção do servidor de distribuição da SEGARK (`dl.segark.com`), autenticada pela sua licença.
-- Nada do seu ambiente é enviado à SEGARK, a menos que um administrador ligue o [compartilhamento de inteligência](https://www.segark.com/privacy#inteligencia).
+- Nada do seu ambiente é enviado à SEGARK, a menos que um administrador ligue o [compartilhamento de inteligência](https://www.segark.com/pt-br/privacy#inteligencia).
 
 ## Código-fonte
 

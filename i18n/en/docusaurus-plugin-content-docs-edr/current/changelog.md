@@ -1,5 +1,6 @@
 ---
-title: Release history
+title: Release history · SEGARK EDR
+sidebar_label: Release history
 sidebar_position: 99
 description: New features, fixes, and breaking changes for each version of the SEGARK EDR platform, with the signer image and a link to the full notes.
 ---
@@ -14,7 +15,7 @@ When applicable, each entry includes:
 - **Fixes**
 - **Breaking changes**, with what to do before updating
 
-The roadmap is on the [Releases](https://www.segark.com/releases#edr) page of the website. To install a new version, follow [Update the platform](operacao/atualizar-plataforma.md).
+The roadmap is on the [Releases](https://www.segark.com/en/releases#edr) page of the website. To install a new version, follow [Update the platform](operacao/atualizar-plataforma.md).
 
 ## 1.6.0 (2026-12-19) {#160-2026-12-19}
 
