@@ -49,6 +49,12 @@ diseño. Descarga siempre **los dos** archivos.
                                                     edition=enterprise ✅
 ```
 
+## Sincronización de licencia y uso
+
+**Sincronizar la licencia con el portal SEGARK** viene marcada en las nuevas activaciones. El servidor vincula la instalación con la cuenta de la licencia y envía la licencia, un identificador, la clave pública y los totales de organizaciones y cuentas activas y de cuentas con acceso en los últimos 30 días. Consulta la primera confirmación en **Licencias** y la medición en **Portal → Pipeline → Licencia**. La validación se repite cada 6 horas.
+
+En una red aislada define `CENTRALOPS_LICENSE_SYNC_ENABLED=false` en la API y los workers antes de iniciar o desmarca la opción antes de activar. Usa el token firmado y la clave pública locales. Sin conexión, el portal no recibe mediciones. Las instalaciones existentes mantienen el modo local al actualizarse.
+
 ## 1. Descarga la licencia en el portal {#1-baixe-a-licença-no-portal}
 
 1. Suscríbete a un plan en el portal (**segark.com**). La licencia se emite para tu cuenta.

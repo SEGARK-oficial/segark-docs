@@ -18,7 +18,7 @@ SEGARK EDR has two machine learning models that give each executable a risk scor
 | PE | Windows executables | Windows agent (pre-release) |
 
 - The analysis runs on the host itself, without sending the file.
-- Only numeric attributes of the file leave the host, and only if [intelligence sharing](https://www.segark.com/privacy#inteligencia) is on.
+- Only numeric attributes of the file leave the host, and only if [intelligence sharing](https://www.segark.com/en/privacy#inteligencia) is on.
 - Models are updated as signed content, together with the rules. Publishing a new model does not turn anything on.
 - An ML alert appears in **Detections** with the **Machine learning** source. Filter by that source during triage.
 

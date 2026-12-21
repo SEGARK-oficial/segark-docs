@@ -1,5 +1,6 @@
 ---
-title: First login
+title: First login · SEGARK EDR
+sidebar_label: First login
 sidebar_position: 2
 description: "First login to the SEGARK EDR console: change the password, enroll MFA, import the license, review organization security settings and create team users."
 ---
@@ -36,6 +37,10 @@ Next, the console shows the **recovery codes**, only once. Each code replaces th
 ## 3. Import the license {#licenca}
 
 Under **Administração › Licença** (Administration › License), paste the license generated in the SEGARK portal. Without internet access, use the **Operações offline** (offline operations) tab to request and import the license bundle. The license is checked locally.
+
+New activations enable sync by default. The server registers the installation with the licence account, verifies the returned bundle and sends signed endpoint counts every 6 hours, starting at activation. Check the confirmation under **License** and the sample under **Portal → EDR → Usage**. File upload remains available for isolated environments.
+
+To disable licence sync, set `OPENEDR_LICENSE_SYNC_ENABLED=false` before starting the server or clear the checkbox before activation. Configure agent release distribution and other external services separately.
 
 ![License screen with used and available agents](/img/edr/primeiro-acesso/licenca.png)
 

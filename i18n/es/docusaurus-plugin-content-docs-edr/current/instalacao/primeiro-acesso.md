@@ -1,5 +1,6 @@
 ---
-title: Primer acceso
+title: Primer acceso · SEGARK EDR
+sidebar_label: Primer acceso
 sidebar_position: 2
 description: "Primer acceso a la consola de SEGARK EDR: cambia la contraseña, registra el MFA, importa la licencia, revisa la seguridad y crea los usuarios del equipo."
 ---
@@ -36,6 +37,10 @@ Después, la consola muestra los **códigos de recuperación**, una sola vez. Ca
 ## 3. Importar la licencia {#licenca}
 
 En **Administração › Licença** (Administración › Licencia), pegue la licencia generada en el portal de SEGARK. Sin acceso a internet, use la pestaña **Operações offline** (operaciones offline) para pedir e importar el paquete de licencia. La licencia se verifica localmente.
+
+Las nuevas activaciones habilitan la sincronización por defecto. El servidor registra la instalación en la cuenta de la licencia, verifica el paquete recibido y envía recuentos firmados de endpoints al activar y cada 6 horas. Consulta la confirmación en **Licencia** y la medición en **Portal → EDR → Uso**. Puedes enviar archivos en entornos aislados.
+
+Para bloquear la sincronización de licencias, define `OPENEDR_LICENSE_SYNC_ENABLED=false` antes de iniciar el servidor o desmarca la opción antes de activar. Configura por separado la distribución de versiones del agente y los demás servicios externos.
 
 ![Pantalla de licencia con los agentes usados y disponibles](/img/edr/primeiro-acesso/licenca.png)
 

@@ -114,6 +114,7 @@ const config: Config = {
   ],
 
   themeConfig: {
+    image: 'img/og-default.png',
     colorMode: {defaultMode: 'light', respectPrefersColorScheme: true},
     navbar: {
       title: 'SEGARK Docs',

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
-title: Visión general
+title: Visión general · CentralOps
+sidebar_label: Visión general
 description: "Qué es CentralOps: recolecta alertas de Sophos, Defender, NinjaOne y Wazuh, normaliza los campos y los entrega a destinos como Splunk, Elastic y Sentinel."
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
-title: First login
+title: First login · CentralOps
+sidebar_label: First login
 description: Sign in to CentralOps for the first time, create the initial administrator account, learn the menu, and give the SOC team access with the right role for each person.
 ---
 

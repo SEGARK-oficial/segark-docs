@@ -1,5 +1,6 @@
 ---
-title: Histórico de atualizações
+title: Histórico de atualizações · SEGARK EDR
+sidebar_label: Histórico de atualizações
 sidebar_position: 99
 description: Novidades, correções e mudanças incompatíveis de cada versão da plataforma do SEGARK EDR, com a imagem do assinador e o link para as notas completas.
 ---
@@ -14,7 +15,7 @@ Quando houver, cada entrada traz:
 - **Correções**
 - **Mudanças incompatíveis**, com o que fazer antes de atualizar
 
-O roadmap fica na página [Versões](https://www.segark.com/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
+O roadmap fica na página [Versões](https://www.segark.com/pt-br/releases#edr) do site. Para instalar uma versão nova, siga [Atualizar a plataforma](operacao/atualizar-plataforma.md).
 
 ## 1.6.0 (2026-12-19)
 

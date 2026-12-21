@@ -49,6 +49,12 @@ Community by design. Always download **both** files.
                                                     edition=enterprise ✅
 ```
 
+## Licence and usage sync
+
+**Sync the license with the SEGARK portal** is selected for new activations. The server links the installation to the existing licence account and sends the licence, an installation ID, the public key, active organisation and account counts and the number of accounts that signed in during the last 30 days. Check the first confirmation in **Licensing** and the sample under **Portal → Pipeline → License**. Validation repeats every 6 hours.
+
+For isolated networks set `CENTRALOPS_LICENSE_SYNC_ENABLED=false` on the API and workers before startup or clear the checkbox before activating. Use a local signed token and public key. The portal receives no samples while disconnected. Existing installations stay local on upgrade.
+
 ## 1. Download the license from the portal {#1-baixe-a-licença-no-portal}
 
 1. Subscribe to a plan on the portal (**segark.com**). The license is issued to your account.
