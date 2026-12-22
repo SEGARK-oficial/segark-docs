@@ -49,6 +49,7 @@ Tudo que traz evento para dentro: as integrações com fornecedores, o estado de
 - `test-connection` abre conexão real com o fornecedor e registra o resultado no histórico de saúde.
 - `DELETE` de integração tem limite de 5 por minuto por usuário. Uma integração pai com filhas ativas devolve `409`, a menos que você peça cascata.
 - `pipeline-health` não consulta o fornecedor: ele agrega o que já está no banco, com cache de 60 segundos. No agregado de todas as integrações a chave de cache é **por usuário**; no de uma integração só, a chave é por integração e o cache é compartilhado entre usuários. Nos dois casos um número parado pode ser cache e não estagnação, e o campo `cached_at` diz de quando é.
+- `GET /api/integrations/daily-counts?day=AAAA-MM-DD` devolve quantos eventos cada integração processou num dia UTC. Serve para portal, faturamento por volume e alerta de fonte muda. O contrato está em [Contagem diária por integração](#contagem-diaria).
 - Duas rotas degradam em silêncio sem a edição Enterprise: sincronizar tenants responde `200` com um aviso no corpo em vez de erro, e a seleção de tenants grava a escolha sem materializar nada.
 
 - `POST /api/ingest/{stream}` aparece como **pública** na tabela, e isso merece explicação: ela não é aberta, ela usa **outro sistema de autenticação**. Em vez de token de gestão, ela valida o token de ingestão da própria integração, que não passa pela árvore de permissões. Veja a comparação na [visão geral](overview.md#dois-tipos-de-token-e-eles-não-se-substituem).
@@ -129,6 +130,42 @@ Tudo que traz evento para dentro: as integrações com fornecedores, o estado de
 | `DELETE /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/{stream}` | **pública** |
+
+#### integration-daily-counts (1) {#contagem-diaria}
+
+| Endpoint | Exige |
+|---|---|
+| `GET /api/integrations/daily-counts?day=AAAA-MM-DD` | `integration.read` |
+
+Disponível em todas as edições. Mostra só as integrações das organizações que o token alcança.
+
+```json
+{
+  "day": "2026-12-21",
+  "closed": true,
+  "counted_from": "2026-12-20",
+  "items": [
+    {"integration_id": 15, "organization_id": 41,
+     "collected": 120345, "normalized": 120001, "quarantined": 300}
+  ],
+  "total": 1
+}
+```
+
+| Campo | O que é |
+|---|---|
+| `day` | Dia UTC em que o evento foi **processado**, não o horário do evento. |
+| `closed` | `true` a partir de 00:05 UTC do dia seguinte. Antes disso o dia ainda cresce. |
+| `counted_from` | Primeiro dia contado por inteiro na instalação. `null` enquanto nada foi contado. |
+| `normalized` | Eventos entregues ao roteamento. Descarte por rota, supressão e amostragem não reduzem este número. |
+| `quarantined` | Eventos enviados à quarentena, inclusive os que passaram do teto de escrita e não aparecem na tela. |
+| `collected` | `normalized` + `quarantined` + descartados pela política OCSF. |
+
+- **Zero é medida; ausência não é.** Integração ativa que não recebeu nada aparece com zeros quando `day` é igual ou posterior a `counted_from`. Integração fora de `items` não foi medida naquele dia. Uma integração pai (Sophos Partner) nunca aparece, porque não tem fluxo próprio: quem é medido são as filhas.
+- Evento repetido e recoleta histórica (backfill) não contam.
+- Dia futuro ou fora do formato devolve `422`.
+- O número é gravado a cada 10 segundos. Um processador morto à força perde até esse intervalo, e um lote relido depois de uma troca de processador conta de novo, assim como é entregue de novo. Lote que esgota as tentativas e vai para a DLQ `__raw__` conta só a parte já entregue.
+- Os dias ficam guardados por 120 dias (`INTEGRATION_DAILY_COUNTS_RETENTION_DAYS`, mínimo 90).
 
 #### pipeline-health (2)
 
