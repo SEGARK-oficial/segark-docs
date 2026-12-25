@@ -100,6 +100,7 @@ const sidebars: SidebarsConfig = {
         'integrations/fortinet-fortigate',
         'integrations/windows-event-log',
         'integrations/syslog-receiver',
+        'integrations/kaspersky',
         'integrations/custom-json',
         'integrations/adding-new-vendor',
       ],
