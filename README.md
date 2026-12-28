@@ -60,6 +60,10 @@ A doc é escrita em pt-BR; a tradução de cada página fica em `i18n/<locale>/d
 - Blocos de código não se traduzem; mensagens que o produto mostra em português ficam como estão.
 - O script também põe em cada página de doc um JSON-LD `TechArticle` que aponta para a entidade do produto no www.segark.com (mesmo `@id` do site), para o buscador tratar site, doc e repositório como um produto só.
 
+## Medição (Microsoft Clarity)
+
+O site usa o mesmo projeto do Clarity do www.segark.com, com a mesma regra: nada é carregado antes de o leitor aceitar o aviso, e "Preferências de cookies" no rodapé permite voltar atrás. O id vem de `CLARITY_ID` no build que publica (`deploy.yml`); em dev e em PR ele é vazio e não há aviso. Para ver só a doc no painel, filtre pela etiqueta `site = docs` ou pela URL `docs.segark.com`. Mudar o que se mede exige atualizar antes a política de privacidade (repositório do site) e trocar o sufixo da chave em `src/components/Analytics/consent.ts`.
+
 ## Versionamento
 
 As versões seguem a **linha maior** de cada produto, como o Wazuh faz com 3.x e 4.x:

@@ -1,0 +1,46 @@
+.banner {
+  position: fixed;
+  z-index: calc(var(--ifm-z-index-fixed) + 1);
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.5rem;
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--ifm-global-shadow-md);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Continua o rodapé escuro: a mesma cor de .footer--dark no Infima (lá a variável só existe dentro dele). */
+.settings {
+  padding: 0 1rem 1.5rem;
+  background: #303846;
+  text-align: center;
+}
+
+.settings button {
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ifm-color-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media print {
+  .banner,
+  .settings {
+    display: none;
+  }
+}

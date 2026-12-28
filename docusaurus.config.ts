@@ -34,6 +34,9 @@ const config: Config = {
   projectName: 'segark-docs',
   trailingSlash: false,
 
+  // Microsoft Clarity (src/components/Analytics): só com aceite, e só no build que publica (ver deploy.yml).
+  customFields: {clarityId: process.env.CLARITY_ID ?? ''},
+
   // Herdado do docs-site do CentralOps: link quebrado falha o build, nunca
   // aparece publicado.
   onBrokenLinks: 'throw',

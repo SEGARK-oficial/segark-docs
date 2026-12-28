@@ -28,5 +28,23 @@
   },
   "portal.edr.ports": {
     "message": "Puertos y firewall"
+  },
+  "consent.label": {
+    "message": "Consentimiento de cookies"
+  },
+  "consent.text": {
+    "message": "¿Podemos usar Microsoft Clarity para entender cómo se usa la documentación (clics, desplazamiento y grabaciones de la visita con el texto escrito enmascarado)? No se carga nada sin tu aceptación, y puedes cambiar de idea cuando quieras, en el pie de página."
+  },
+  "consent.policy": {
+    "message": "Política de privacidad"
+  },
+  "consent.accept": {
+    "message": "Aceptar"
+  },
+  "consent.decline": {
+    "message": "Rechazar"
+  },
+  "consent.settings": {
+    "message": "Preferencias de cookies"
   }
 }
