@@ -62,6 +62,8 @@ jobs:
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          # Projeto do Clarity do www.segark.com (id público). Vazio em PR: build de teste não mede nada.
+          CLARITY_ID: ${{ github.ref == 'refs/heads/main' && 'ze16lqrt32' || '' }}
 
       # Rede de segurança do passo do admonition: diretiva não interpretada
       # chega ao HTML como texto. `:::` grudado em outro caractere é conteúdo

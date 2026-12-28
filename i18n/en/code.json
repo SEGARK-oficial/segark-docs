@@ -28,5 +28,23 @@
   },
   "portal.edr.ports": {
     "message": "Ports and firewall"
+  },
+  "consent.label": {
+    "message": "Cookie consent"
+  },
+  "consent.text": {
+    "message": "May we use Microsoft Clarity to see how the documentation is used (clicks, scrolling and session replays with typed text masked)? Nothing is loaded unless you accept, and you can change your mind at any time in the footer."
+  },
+  "consent.policy": {
+    "message": "Privacy policy"
+  },
+  "consent.accept": {
+    "message": "Accept"
+  },
+  "consent.decline": {
+    "message": "Decline"
+  },
+  "consent.settings": {
+    "message": "Cookie preferences"
   }
 }
