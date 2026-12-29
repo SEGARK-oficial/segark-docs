@@ -49,6 +49,7 @@ This is where you look when the question is "is the data coming in?".
 - `test-connection` opens a real connection to the vendor and records the result in the health history.
 - `DELETE` of an integration is limited to 5 per minute per user. A parent integration with active children returns `409`, unless you ask for cascade.
 - `pipeline-health` does not query the vendor: it aggregates what is already in the database, with a 60-second cache. In the aggregate of all integrations the cache key is **per user**; in that of a single integration, the key is per integration and the cache is shared between users. In both cases a stalled number may be cache and not stagnation, and the `cached_at` field tells you when it is from.
+- `GET /api/integrations/daily-counts?day=YYYY-MM-DD` returns how many events each integration processed in a UTC day. Use it for portals, volume-based billing and silent-source alerts. The contract is in [Daily counts per integration](#contagem-diaria).
 - Two routes degrade silently without the Enterprise edition: syncing tenants responds `200` with a warning in the body instead of an error, and tenant selection records the choice without materializing anything.
 
 - `POST /api/ingest/{stream}` appears as **public** in the table, and this deserves an explanation: it is not open, it uses a **different authentication system**. Instead of a management token, it validates the integration's own ingest token, which does not go through the permission tree. See the comparison in the [overview](overview.md#dois-tipos-de-token-e-eles-não-se-substituem).
@@ -129,6 +130,42 @@ This is where you look when the question is "is the data coming in?".
 | `DELETE /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/{stream}` | **public** |
+
+#### integration-daily-counts (1) {#contagem-diaria}
+
+| Endpoint | Requires |
+|---|---|
+| `GET /api/integrations/daily-counts?day=YYYY-MM-DD` | `integration.read` |
+
+Available in every edition. It only shows integrations of the organizations the token can reach.
+
+```json
+{
+  "day": "2026-12-21",
+  "closed": true,
+  "counted_from": "2026-12-20",
+  "items": [
+    {"integration_id": 15, "organization_id": 41,
+     "collected": 120345, "normalized": 120001, "quarantined": 300}
+  ],
+  "total": 1
+}
+```
+
+| Field | What it is |
+|---|---|
+| `day` | UTC day on which the event was **processed**, not the event's own timestamp. |
+| `closed` | `true` from 00:05 UTC of the following day. Until then the day is still growing. |
+| `counted_from` | First day counted in full on this installation. `null` while nothing has been counted. |
+| `normalized` | Events handed to routing. Route drops, suppression and sampling do not reduce this number. |
+| `quarantined` | Events sent to quarantine, including those above the write cap that do not show up on screen. |
+| `collected` | `normalized` + `quarantined` + events discarded by the OCSF policy. |
+
+- **Zero is a measurement; absence is not.** An active integration that received nothing appears with zeros when `day` is on or after `counted_from`. An integration missing from `items` was not measured that day. A parent integration (Sophos Partner) never appears, because it has no stream of its own: its children are what gets measured.
+- Duplicate events and historical recollection (backfill) do not count.
+- A future or malformed day returns `422`.
+- The number is written every 10 seconds. A processor that is killed loses up to that interval, and a batch re-read after a processor change counts again, just as it is delivered again. A batch that exhausts its attempts and goes to the `__raw__` DLQ counts only the part already delivered.
+- Days are kept for 120 days (`INTEGRATION_DAILY_COUNTS_RETENTION_DAYS`, minimum 90).
 
 #### pipeline-health (2) {#pipeline-health-2}
 

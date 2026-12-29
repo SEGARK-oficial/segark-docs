@@ -27,6 +27,7 @@ Every new organization starts with these periods. They suit most cases and can b
 | **History** | 30 days | Record of the platform's activities. |
 | **Search results** | 7 days | Search cache; can be recalculated at any time. |
 | **Audit logs** | 365 days (fixed minimum) | Compliance requirement (LGPD/GDPR): at least 1 year, and they cannot be deleted before that. |
+| **Daily counts per integration** | 120 days (minimum 90) | Numbers only, no event content. The period applies to the whole installation, through an environment variable, not per organization. |
 
 ## Configure an organization's retention {#configurar-a-retenção-de-uma-organização}
 

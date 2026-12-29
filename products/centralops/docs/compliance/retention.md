@@ -27,6 +27,7 @@ Toda organização nova começa com estes prazos. Eles servem para a maioria dos
 | **Histórico** | 30 dias | Registro de atividades da plataforma. |
 | **Resultados de busca** | 7 dias | Cache de buscas; pode ser recalculado a qualquer momento. |
 | **Logs de auditoria** | 365 dias (mínimo fixo) | Exigência de compliance (LGPD/GDPR): pelo menos 1 ano, e não podem ser apagados antes disso. |
+| **Contagem diária por integração** | 120 dias (mínimo 90) | Só números, sem conteúdo de evento. O prazo vale para a instalação inteira, por variável de ambiente, e não por organização. |
 
 ## Configurar a retenção de uma organização
 

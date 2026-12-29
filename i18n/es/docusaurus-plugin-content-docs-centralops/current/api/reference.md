@@ -49,6 +49,7 @@ Aquí es donde miras cuando la pregunta es "¿están entrando los datos?".
 - `test-connection` abre una conexión real con el proveedor y registra el resultado en el historial de salud.
 - `DELETE` de integración tiene un límite de 5 por minuto por usuario. Una integración padre con hijas activas devuelve `409`, a menos que pidas cascada.
 - `pipeline-health` no consulta al proveedor: agrega lo que ya está en la base de datos, con caché de 60 segundos. En el agregado de todas las integraciones la clave de caché es **por usuario**; en el de una sola integración, la clave es por integración y la caché se comparte entre usuarios. En ambos casos un número que no se mueve puede ser caché y no estancamiento, y el campo `cached_at` dice de cuándo es.
+- `GET /api/integrations/daily-counts?day=AAAA-MM-DD` devuelve cuántos eventos procesó cada integración en un día UTC. Sirve para portales, facturación por volumen y alerta de fuente muda. El contrato está en [Conteo diario por integración](#contagem-diaria).
 - Dos rutas se degradan en silencio sin la edición Enterprise: sincronizar tenants responde `200` con un aviso en el cuerpo en lugar de un error, y la selección de tenants guarda la elección sin materializar nada.
 
 - `POST /api/ingest/{stream}` aparece como **pública** en la tabla, y eso merece una explicación: no está abierta, usa **otro sistema de autenticación**. En lugar del token de gestión, valida el token de ingesta de la propia integración, que no pasa por el árbol de permisos. Consulta la comparación en la [visión general](overview.md#dois-tipos-de-token-e-eles-não-se-substituem).
@@ -129,6 +130,42 @@ Aquí es donde miras cuando la pregunta es "¿están entrando los datos?".
 | `DELETE /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/integrations/{integration_id}/token` | `user.manage` |
 | `POST /api/ingest/{stream}` | **pública** |
+
+#### integration-daily-counts (1) {#contagem-diaria}
+
+| Endpoint | Exige |
+|---|---|
+| `GET /api/integrations/daily-counts?day=AAAA-MM-DD` | `integration.read` |
+
+Disponible en todas las ediciones. Muestra solo las integraciones de las organizaciones que el token alcanza.
+
+```json
+{
+  "day": "2026-12-21",
+  "closed": true,
+  "counted_from": "2026-12-20",
+  "items": [
+    {"integration_id": 15, "organization_id": 41,
+     "collected": 120345, "normalized": 120001, "quarantined": 300}
+  ],
+  "total": 1
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `day` | Día UTC en que el evento fue **procesado**, no la hora del evento. |
+| `closed` | `true` a partir de las 00:05 UTC del día siguiente. Hasta entonces el día sigue creciendo. |
+| `counted_from` | Primer día contado por completo en la instalación. `null` mientras no se haya contado nada. |
+| `normalized` | Eventos entregados al enrutamiento. El descarte por ruta, la supresión y el muestreo no reducen este número. |
+| `quarantined` | Eventos enviados a cuarentena, incluso los que superaron el tope de escritura y no aparecen en pantalla. |
+| `collected` | `normalized` + `quarantined` + descartados por la política OCSF. |
+
+- **Cero es una medida; la ausencia no.** Una integración activa que no recibió nada aparece con ceros cuando `day` es igual o posterior a `counted_from`. Una integración ausente de `items` no fue medida ese día. Una integración padre (Sophos Partner) nunca aparece, porque no tiene flujo propio: se miden sus hijas.
+- Los eventos repetidos y la recolección histórica (backfill) no cuentan.
+- Un día futuro o con formato inválido devuelve `422`.
+- El número se graba cada 10 segundos. Un procesador detenido a la fuerza pierde hasta ese intervalo, y un lote releído tras un cambio de procesador cuenta de nuevo, igual que se entrega de nuevo. Un lote que agota los intentos y va a la DLQ `__raw__` cuenta solo la parte ya entregada.
+- Los días se guardan durante 120 días (`INTEGRATION_DAILY_COUNTS_RETENTION_DAYS`, mínimo 90).
 
 #### pipeline-health (2) {#pipeline-health-2}
 

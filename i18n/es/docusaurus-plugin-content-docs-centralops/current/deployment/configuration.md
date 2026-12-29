@@ -113,6 +113,12 @@ ruta. Consulta [Enrutamiento](../outputs/routing.md).
 | `KAFKA_PARKED_HOLD_SECONDS` | `30` | Intervalo entre intentos de entregar un lote estacionado mientras el destino sigue caído. |
 | `KAFKA_PARKED_MAX_INFLIGHT` | `8` | Cuántas particiones del estacionamiento se drenan al mismo tiempo. Un destino lento no retrasa la recuperación de los demás mientras haya cupo. |
 
+## Conteo diario por integración
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `INTEGRATION_DAILY_COUNTS_RETENTION_DAYS` | `120` | Días que se guardan del [conteo diario por integración](../api/reference.md#contagem-diaria). Un valor menor que 90 pasa a 90. |
+
 ## Identidad AWS del servidor {#identidade-aws-do-servidor}
 
 Solo para integraciones AWS con el servidor fuera de AWS. Dentro de AWS (EC2, EKS), el rol de la máquina basta y estas variables quedan vacías. El paso a paso está en [AWS: dar acceso a CentralOps](../integrations/aws-acesso.md#instalação-própria-a-identidade-do-servidor).
