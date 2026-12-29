@@ -40,6 +40,7 @@ Estas son las plataformas de las que CentralOps recolecta eventos hoy:
 | Vicarius vRx | Vulnerabilidades / Patch | CVEs detectadas y mitigadas (con CVSS y sensibilidad), abuso de memoria de proceso, resultado de las tareas de patch/script por activo e inventario de activos |
 | Wazuh | SIEM | Detecciones del Indexer (`wazuh-alerts-*`) |
 | Fortinet FortiGate | Red / Firewall | Logs de tráfico/UTM por syslog (fuente **push**) |
+| Kaspersky | EDR / XDR | Eventos de Security Center y de la consola en la nube por syslog (fuente **push**, con la Fuente genérica) |
 | Windows Event Log | Endpoint / OS | Eventos de seguridad por WEC/WEF (fuente **push**) |
 
 Las fuentes marcadas como **push** no tienen API de recolección: *empujan* los datos hacia CentralOps mediante un edge-collector (Vector/Fluent Bit). La configuración es distinta de las demás: mira [Ingesta push](./push-ingestion.md).
@@ -68,6 +69,7 @@ Para configurar cualquiera de ellas, abre el menú **Recolecta -> Integraciones*
 - [Integración NinjaOne](./ninjaone.md)
 - [Integración Veeam Backup & Replication](./veeam.md)
 - [Integración Vicarius vRx](./vicarius-vrx.md)
+- [Kaspersky (syslog)](./kaspersky.md)
 - [Ingesta push (FortiGate, Windows Event Log)](./push-ingestion.md)
 
 ## Adónde van los eventos (destinos) {#para-onde-os-eventos-vão-destinos}

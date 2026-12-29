@@ -44,7 +44,7 @@ The names below are the Docker Compose ones. In Kubernetes they change a little:
 |---|---|---|
 | `collector-worker-priority` | Fetches real-time events from vendors, such as alerts, in cycles of a few minutes. | New alerts are no longer fetched. When it comes back, it picks up where it left off. |
 | `collector-worker-bulk` | Runs the heavy fetches: audit logs, large volumes and historical re-collection of up to 90 days. It is kept separate so a big job does not delay alerts. | Heavy collections and historical re-collections wait. Alerts are not affected. |
-| `syslog-receiver` | **Optional.** Receives the events that firewalls and other devices send over syslog (ports 514 and 6514). It only comes up with the `syslog` profile on. See [Native syslog receiver](../integrations/syslog-receiver.md). | Devices that send syslog have no one to receive them. |
+| `syslog-receiver` | Receives the events that firewalls and other devices send over syslog (ports 514 and 6514). It starts by default and only accepts registered sources; `SYSLOG_RECEIVER_REPLICAS=0` turns it off. See [Native syslog receiver](../integrations/syslog-receiver.md). | Devices that send syslog have no one to receive them. |
 
 ### Processing and delivery {#processamento-e-entrega}
 
@@ -97,8 +97,9 @@ In Kubernetes, each service becomes a Deployment with the installation's name in
 | `collector-beat` | `<installation>-worker-beat` |
 | `collector-raw-processor` | `<installation>-raw-processor` |
 | `collector-kafka-dispatcher` | `<installation>-kafka-dispatcher` |
+| `syslog-receiver` | `<installation>-syslog-receiver` |
 
-In production on Kubernetes, the database, Redis and the conveyor belt are usually managed services, outside the chart. See [Deploy with Kubernetes](./kubernetes.md). `syslog-receiver` has no equivalent in the chart yet.
+In production on Kubernetes, the database, Redis and the conveyor belt are usually managed services, outside the chart. See [Deploy with Kubernetes](./kubernetes.md).
 
 ## Next steps {#próximos-passos}
 

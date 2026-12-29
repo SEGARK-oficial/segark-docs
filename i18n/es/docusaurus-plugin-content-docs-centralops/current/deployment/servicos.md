@@ -44,7 +44,7 @@ Los nombres de abajo son los de Docker Compose. En Kubernetes cambian un poco: c
 |---|---|---|
 | `collector-worker-priority` | Busca en los proveedores los eventos en tiempo real, como alertas, en ciclos de pocos minutos. | Las alertas nuevas dejan de buscarse. Cuando vuelve, continúa desde donde se quedó. |
 | `collector-worker-bulk` | Hace las búsquedas pesadas: auditoría, grandes volúmenes y la recolección histórica de hasta 90 días. Está separado para que un trabajo grande no retrase las alertas. | Las recolecciones pesadas y las históricas quedan en espera. Las alertas no se ven afectadas. |
-| `syslog-receiver` | **Opcional.** Recibe los eventos que firewalls y otros equipos envían por syslog (puertos 514 y 6514). Solo se levanta con el perfil `syslog` activado. Consulta [Receptor syslog nativo](../integrations/syslog-receiver.md). | Los equipos que envían syslog se quedan sin quien los reciba. |
+| `syslog-receiver` | Recibe los eventos que firewalls y otros equipos envían por syslog (puertos 514 y 6514). Se levanta por defecto y solo acepta fuentes registradas; `SYSLOG_RECEIVER_REPLICAS=0` lo desactiva. Consulta [Receptor syslog nativo](../integrations/syslog-receiver.md). | Los equipos que envían syslog se quedan sin quien los reciba. |
 
 ### Procesamiento y entrega {#processamento-e-entrega}
 
@@ -97,8 +97,9 @@ En Kubernetes, cada servicio se convierte en un Deployment con el nombre de la i
 | `collector-beat` | `<instalación>-worker-beat` |
 | `collector-raw-processor` | `<instalación>-raw-processor` |
 | `collector-kafka-dispatcher` | `<instalación>-kafka-dispatcher` |
+| `syslog-receiver` | `<instalación>-syslog-receiver` |
 
-En producción con Kubernetes, la base de datos, Redis y la cinta suelen ser servicios gestionados, fuera del chart. Consulta [Despliegue con Kubernetes](./kubernetes.md). El `syslog-receiver` todavía no tiene equivalente en el chart.
+En producción con Kubernetes, la base de datos, Redis y la cinta suelen ser servicios gestionados, fuera del chart. Consulta [Despliegue con Kubernetes](./kubernetes.md).
 
 ## Próximos pasos {#próximos-passos}
 

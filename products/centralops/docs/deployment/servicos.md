@@ -44,7 +44,7 @@ Os nomes abaixo são os do Docker Compose. No Kubernetes eles mudam um pouco: ve
 |---|---|---|
 | `collector-worker-priority` | Busca nos fornecedores os eventos de tempo real, como alertas, em ciclos de poucos minutos. | Os alertas novos deixam de ser buscados. Quando ele volta, continua de onde parou. |
 | `collector-worker-bulk` | Faz as buscas pesadas: auditoria, grandes volumes e a recoleta histórica de até 90 dias. Fica separado para que um trabalho grande não atrase os alertas. | As coletas pesadas e as recoletas históricas ficam esperando. Os alertas não são afetados. |
-| `syslog-receiver` | **Opcional.** Recebe os eventos que firewalls e outros equipamentos enviam por syslog (portas 514 e 6514). Só sobe com o perfil `syslog` ligado. Ver [Receptor syslog](../integrations/syslog-receiver.md). | Os equipamentos que enviam syslog ficam sem ter quem os receba. |
+| `syslog-receiver` | Recebe os eventos que firewalls e outros equipamentos enviam por syslog (portas 514 e 6514). Sobe por padrão e só aceita fontes cadastradas; `SYSLOG_RECEIVER_REPLICAS=0` desliga. Ver [Receptor syslog](../integrations/syslog-receiver.md). | Os equipamentos que enviam syslog ficam sem ter quem os receba. |
 
 ### Processamento e entrega
 
@@ -97,8 +97,9 @@ No Kubernetes, cada serviço vira um Deployment com o nome da instalação na fr
 | `collector-beat` | `<instalação>-worker-beat` |
 | `collector-raw-processor` | `<instalação>-raw-processor` |
 | `collector-kafka-dispatcher` | `<instalação>-kafka-dispatcher` |
+| `syslog-receiver` | `<instalação>-syslog-receiver` |
 
-Em produção no Kubernetes, o banco, o Redis e a esteira costumam ser serviços gerenciados, fora do chart. Ver [Deploy com Kubernetes](./kubernetes.md). O `syslog-receiver` ainda não tem equivalente no chart.
+Em produção no Kubernetes, o banco, o Redis e a esteira costumam ser serviços gerenciados, fora do chart. Ver [Deploy com Kubernetes](./kubernetes.md).
 
 ## Próximos passos
 
