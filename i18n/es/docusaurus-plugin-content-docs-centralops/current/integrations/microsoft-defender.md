@@ -27,7 +27,10 @@ Antes de empezar, asegúrate de tener:
 
 - Acceso de **administrador en Azure AD** (Entra ID) de tu organización, para registrar una aplicación y generar credenciales.
 - Acceso de **administrador en CentralOps**, para crear la integración.
-- **Permisos de API en Microsoft Defender**: la aplicación registrada necesita los permisos `SecurityAlert.Read.All` y `SecurityIncident.Read.All` (como mínimo).
+- **Permisos de API en Microsoft Graph** para la aplicación registrada:
+  - `SecurityAlert.Read.All` y `SecurityIncident.Read.All`, para recolectar alertas e incidentes.
+  - `ThreatHunting.Read.All`, para las búsquedas en vivo con KQL. Los dos primeros no alcanzan para ejecutar KQL.
+- Para las búsquedas con KQL, una **licencia de Defender con advanced hunting**, como Defender for Endpoint Plan 2. [Defender for Business no la incluye](https://learn.microsoft.com/en-us/defender-business/mdb-overview): con esa licencia, CentralOps recolecta alertas e incidentes, pero no ejecuta KQL.
 
 ## Paso 1: Registrar una aplicación en Azure AD {#passo-1-registrar-uma-aplicação-no-azure-ad}
 
@@ -67,6 +70,7 @@ Todavía en el App Registration:
 5. En el cuadro de búsqueda, busca y selecciona los permisos necesarios:
    - `SecurityAlert.Read.All` — para leer alertas.
    - `SecurityIncident.Read.All` — para leer incidentes.
+   - `ThreatHunting.Read.All` — para ejecutar búsquedas KQL (Paso 6). Es solo de lectura, pero da acceso a la telemetría de Defender: actividad de equipos y cuentas y registros de correo. Si solo vas a recolectar alertas e incidentes, no lo concedas.
 6. Haz clic en **Add permissions** (Agregar permisos).
 7. De vuelta en **API permissions**, haz clic en **Grant admin consent for [tu organización]** (Conceder consentimiento de administrador) y confirma.
 
@@ -106,6 +110,10 @@ Si no aparece nada después de unos minutos, consulta la sección [Solución de 
 ## Paso 6 (opcional): Ejecutar búsquedas en vivo con KQL {#passo-6-opcional-executar-buscas-ao-vivo-com-kql}
 
 A partir de la integración creada, puedes ejecutar **advanced hunting** (búsquedas en vivo con KQL) directamente en CentralOps, sin necesidad de abrir el portal de Azure.
+
+:::warning[Permiso para KQL]
+La búsqueda exige el permiso `ThreatHunting.Read.All` de Microsoft Graph, [según Microsoft](https://learn.microsoft.com/en-us/graph/api/security-security-runhuntingquery). Si la integración ya existe sin él, agrega el permiso en la misma aplicación y haz clic de nuevo en **Grant admin consent** (Paso 3). El secreto sigue siendo el mismo.
+:::
 
 1. Ve a **Detecta -> Búsqueda federada**.
 2. Selecciona **Microsoft Defender** como plataforma.
@@ -153,10 +161,11 @@ Estas capacidades son visibles en **Detecta -> Búsqueda federada**, en el selec
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | Error "Falla en la autenticación" al probar la conexión | Client ID o Client Secret incorrectos, o permisos no concedidos | Verifica en Azure AD: el Client ID es correcto, el secreto no expiró y se concedió el consentimiento del administrador para los permisos. Genera un nuevo secreto si es necesario. |
-| Error "Permiso denegado" (access denied) | Permisos de API no concedidos o insuficientes | En Azure AD, en **API permissions**, confirma que `SecurityAlert.Read.All` y `SecurityIncident.Read.All` estén presentes y con consentimiento concedido (ícono verde). |
+| Error "Permiso denegado" (access denied) | Permisos de API no concedidos o insuficientes | En Azure AD, en **API permissions**, confirma que `SecurityAlert.Read.All` y `SecurityIncident.Read.All` estén presentes y con consentimiento concedido (ícono verde). Para ejecutar KQL, confirma también `ThreatHunting.Read.All`. |
+| La recolección funciona, pero la búsqueda KQL falla con HTTP 403 | Falta el permiso `ThreatHunting.Read.All`, o su consentimiento | Agrega el permiso y concede el consentimiento del administrador (Paso 3). Si todo está en orden, revisa si la licencia de Defender incluye advanced hunting. |
 | No aparece ningún evento | No hay incidentes o alertas recientes en Defender, o el evento fue a cuarentena | Confirma en la consola de Defender si hay incidentes/alertas recientes. Si los hay, espera unos minutos. Si aun así no aparece nada en **Detecta -> Queries guardadas**, revisa la pantalla **Normaliza -> Cuarentena**. |
 | Error de conexión "connection refused" | Host o puerto incorrectos (improbable — Graph está en línea) | Confirma que tu red permite conexiones salientes a `graph.microsoft.com` en el puerto 443 (HTTPS). Si el bloqueo es por firewall, solicita una excepción. |
-| La búsqueda KQL devuelve el error "Query syntax error" | Sintaxis KQL inválida | Verifica la sintaxis en [Microsoft Defender Advanced Hunting](https://security.microsoft.com/advanced-hunting) antes de copiarla a CentralOps. Errores comunes: falta de `|` entre operadores, nombres de tabla incorrectos. |
+| La búsqueda KQL devuelve el error "Query syntax error" | Sintaxis KQL inválida | Verifica la sintaxis en [Microsoft Defender Advanced Hunting](https://security.microsoft.com/advanced-hunting) antes de copiarla a CentralOps. Errores comunes: falta de `\|` entre operadores, nombres de tabla incorrectos. |
 | La búsqueda KQL queda "Pendiente" por mucho tiempo | Se alcanzó la tasa límite de Graph (45/min) | Espera unos minutos e inténtalo de nuevo. Si necesitas ejecutar muchas queries, escálalas. Para un aumento permanente, habla con el soporte de Microsoft. |
 | Integración detenida por error de token | Falló la renovación automática del acceso | CentralOps intenta renovar el token por sí solo. Si sigue fallando, verifica la vigencia del secreto en Azure AD (puede haber expirado). Genera un nuevo secreto y actualiza la integración, probando la conexión a continuación. |
 
