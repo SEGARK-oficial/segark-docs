@@ -148,6 +148,25 @@ Una vez restablecida la conectividad, los lotes estacionados salen solos — el 
 - Cuando el contador llega a cero, todos los eventos se reentregaron con éxito.
 - Si aún quedan eventos en la cola o aparecen nuevos rechazos, el problema de fondo no se resolvió por completo. Vuelve a los síntomas 2 y 4 para investigar el tipo de error restante.
 
+## Eventos sin procesar {#eventos-não-processados}
+
+Algunos eventos se detienen antes de llegar a cualquier destino. Quedan en una lista aparte, con el evento guardado tal como llegó. Los casos más comunes:
+
+- El procesamiento falló varias veces con el mismo evento.
+- El evento es demasiado grande para Kafka.
+- La integración se desactivó o se eliminó con eventos todavía en la cola.
+
+Cuando hay alguno, **Enruta -> Destinos** muestra el aviso **Eventos sin procesar**. Para tratarlos:
+
+1. Haz clic en **Ver y reprocesar**. La lista muestra los 50 más recientes; **Cargar más** trae los anteriores.
+2. Abre un evento y mira la integración, el stream y el tipo de error.
+3. Corrige la causa.
+4. Haz clic en **Reprocesar** en la fila, o en **Reprocesar todo**. El evento pasa de nuevo por todo el procesamiento.
+
+Un evento demasiado grande vuelve a la lista incluso después de reprocesar, y la fila explica por qué.
+
+La lista guarda los eventos durante 30 días. Después se borran.
+
 ## Prevención {#prevenção}
 
 ### 1. Valida el formato antes de encender un destino nuevo {#1-valide-o-formato-antes-de-ligar-um-destino-novo}

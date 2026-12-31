@@ -112,6 +112,11 @@ route. See [Routing](../outputs/routing.md).
 | `KAFKA_PARKED_RETENTION_MS` | `604800000` (7 days) | How long a batch waits in parking for a destination that is down. Once the period passes, the batch is deleted. |
 | `KAFKA_PARKED_HOLD_SECONDS` | `30` | Interval between attempts to deliver a parked batch while the destination is still down. |
 | `KAFKA_PARKED_MAX_INFLIGHT` | `8` | How many parking partitions drain at the same time. A slow destination does not hold back the recovery of the others while there is a free slot. |
+| `KAFKA_PARKED_INFLIGHT_PER_PARTITION` | `4` | How many requests the drain keeps going at once, per partition. |
+| `KAFKA_PARKED_COALESCE_MAX_EVENTS` | `500` | Most events the drain joins into one request. `1` turns joining off. |
+| `KAFKA_PARKED_COALESCE_MAX_BYTES` | `1048576` (1 MiB) | Largest size of that request. |
+
+In Helm, the drain settings are under `dataPlane.dispatcher.tuning`. When to use each one: [If the waiting queue shrinks slowly](../runbooks/destination-down.md#se-a-fila-de-espera-cai-devagar).
 
 ## Daily counts per integration
 

@@ -128,17 +128,27 @@ When the destination is overloaded (rejections due to **too many requests**, **t
 
 Parked batches are kept for **7 days** (default). After that, the data plane deletes them and the events are lost. For a destination that will be down for longer, ask the platform administrator to increase the parking retention (`KAFKA_PARKED_RETENTION_MS`) before the deadline, or to turn off the routes that point to it.
 
+### If the waiting queue shrinks slowly {#se-a-fila-de-espera-cai-devagar}
+
+CentralOps joins batches for the same destination and organization into a single request, and keeps up to four requests going at once. If the queue still does not shrink, the destination is getting more than it can write. In this order:
+
+1. Find out on the destination why each request takes so long.
+2. If it can take more, raise `KAFKA_PARKED_INFLIGHT_PER_PARTITION`.
+3. To buy time, raise `KAFKA_PARKED_RETENTION_MS`.
+
+The default values are in [Configuration](../deployment/configuration.md#data-plane-dedupe-e-estacionamento). A destination set to ordered delivery still gets one request at a time.
+
 ## Prevention {#prevenção}
 
 To reduce the chance of a destination going down without warning:
 
 - **Test the connection periodically.** Use the **test connection** button in **Route → Destinations** from time to time, especially on destinations whose credentials expire (short-lived tokens, keys rotated by the cloud team).
 - **Monitor parking and the resend queue.** In **Route → Destinations**, the **Waiting for the destination to come back** warning and a rising resend queue are the first signs of a destination with a problem.
-- **Use the ready-made alerts.** Those who integrate CentralOps with Prometheus receive two parking alerts: **batches waiting for 30 minutes** (destination down) and **batch parked for more than 5 days** (critical: close to the 7-day deadline).
+- **Turn on the ready-made alerts.** Two of them cover the waiting queue: **batches waiting for 30 minutes** (warning) and **batch waiting for more than 5 days** (critical, because it is deleted at 7 days). See [Ready-made alerts](../operations/observability.md#alertas-prontos).
 - **Follow pipeline health.** The **Overview → Pipeline health** screen shows the overall delivery health and helps identify degraded destinations before a complete outage.
 - **Keep credentials up to date.** Agree with the teams that own the destinations (Splunk, cloud, Kafka) on a notice before rotating credentials, so you can rotate the credential in CentralOps in the same window.
 
-> Automatic sending of notifications (Slack, email) when the resend queue exceeds a threshold is on the roadmap and is not yet available in the interface. For now, use the manual monitoring described above.
+> The console does not send notifications yet. To get them by email, Telegram, or Teams, use the Alertmanager that ships with the observability stack.
 
 ## When to escalate {#quando-escalar}
 

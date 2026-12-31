@@ -165,14 +165,12 @@ exatos para uma stack Enterprise estão em
 No primeiro boot da nova versão, a API roda uma **migração/seed leve e idempotente** —
 **não há passo manual de Alembic** neste release. Os **dados são preservados**:
 
-- As definições de mapping **existentes** (que já têm uma versão ativa) **não são
-  sobrescritas**.
-- Só definições **vazias** ganham uma `v1` — é assim que os **novos defaults** de um
-  release aparecem (ver [Notas da versão](#notas-da-versão)).
+- Um mapping que **você editou** não é alterado.
+- Um mapping **de fábrica** que ninguém editou recebe a versão nova, quando o release traz uma.
+- Um mapping vazio ganha a `v1`.
 - Rodar a migração de novo (num restart) **não muda nada** — ela é idempotente.
 
-Como o seed é **aditivo e não-destrutivo**, o rollback para a versão anterior é seguro
-(ver abaixo). Se, logo após o upgrade, a plataforma parecer indisponível por um instante
+Se, logo após o upgrade, a plataforma parecer indisponível por um instante
 enquanto os serviços sobem, aguarde alguns segundos — a nova versão leva um curto período
 para ficar totalmente pronta. Persistindo, veja o runbook
 **[A plataforma não está respondendo?](../runbooks/migration-and-boot.md)**.
@@ -201,20 +199,70 @@ boot (`edition=`) ou a tela **Configurações → Licença**.
 
 ## Rollback
 
-Como este release **não tem migração destrutiva**, voltar é seguro:
+- **Compose:** volte a **tag imutável anterior** no `compose/.env` e rode `pull` e `up -d` (com os dois `-f` numa stack Enterprise).
+- **Helm:** `helm rollback centralops` volta para a revisão anterior.
 
-- **Compose:** re-aponte a **tag imutável anterior** no `compose/.env` e rode `pull` +
-  `up -d` (com os dois `-f` numa stack Enterprise).
-- **Helm:** `helm rollback centralops` (volta à revisão anterior) ou
-  `helm upgrade ... --set image.tag=<tag-anterior>`.
-
-Os dados gravados pela versão nova continuam legíveis pela anterior — as mudanças de
-schema são aditivas.
+:::warning[Antes de voltar, veja se a versão mudou o banco]
+A imagem antiga não sobe com o banco de uma versão mais nova: o boot falha com `Can't locate revision`. Nesse caso, desfaça a migração antes de trocar a imagem. A [2.31.0](#2310) é um desses casos, e a nota dela traz os comandos.
+:::
 
 ## Notas da versão
 
-Cada versão adiciona uma seção aqui. Leia a da sua versão de destino **antes** de
-atualizar.
+Aqui ficam só as versões que pedem algum cuidado. Leia as que estão entre a sua e a de destino **antes** de atualizar. A lista completa do que mudou está no [histórico de atualizações](../changelog.md).
+
+### 2.31.0
+
+A atualização é a de rotina e não quebra compatibilidade. No Compose, um `up -d` troca todos os serviços juntos e não há passo extra.
+
+**Melhora sozinho, sem você mexer em nada:**
+
+- Um evento grande demais ou uma busca expirada na Sophos não param mais a coleta. Se uma integração sua parou por isso, ela volta de onde estava. Não use o **Reset**, que pularia esse período.
+- Um destino que ficou fora do ar recebe a fila acumulada mais rápido.
+- Se o Kafka cair, o receptor syslog guarda os eventos em disco e os envia depois.
+- Um lote com defeito não trava mais o processamento dos outros clientes.
+- Os logs do FortiGate enviados direto por syslog chegam com IP, porta, ação e hora.
+
+**Novo para você usar:**
+
+- [Fuso do equipamento](../integrations/syslog-receiver.md#horário-e-fuso) em cada fonte syslog, e edição da fonte pela tela.
+- Tela de [eventos não processados](../runbooks/dlq-and-destination-delivery.md#eventos-não-processados), para ver e reprocessar.
+- [Alertas por e-mail, Telegram ou Teams](../operations/observability.md#alertas-prontos).
+- [Reenvio sem duplicar](../integrations/push-ingestion.md#reenviar-sem-duplicar) na ingestão por HTTPS.
+
+**Confira depois de atualizar:**
+
+- **Fontes syslog que já existem ficam sem fuso**, e sem fuso o horário é lido como UTC. Se o aparelho usa a hora local, cadastre o fuso dele.
+- O receptor syslog pode usar até 1 CPU e 512 MB, o dobro de antes, e até 1 GB de disco.
+- Há um proxy seu na frente do CentralOps? Ele precisa aceitar 16 MiB em `/api/ingest/`.
+- Copiou as regras de alerta para o seu Prometheus? Copie de novo. A regra de coleta atrasada antiga disparava para toda fonte sem evento novo.
+- Um destino pode receber até quatro requisições ao mesmo tempo enquanto a fila acumulada sai. Se for demais para ele, use `KAFKA_PARKED_INFLIGHT_PER_PARTITION=1`.
+
+**Se você atualiza um serviço por vez**, siga esta ordem: `collector-raw-processor`, os demais `collector-*`, e por último a API, o frontend e o `syslog-receiver`.
+
+**Para voltar à versão anterior:**
+
+1. Você recebe logs do FortiGate? Em **Normaliza -> Mapeamentos**, abra o mapping dele e clique em **Restaurar** na versão anterior. A imagem antiga não conhece os operadores do mapping novo e mandaria os eventos para a quarentena.
+2. Desfaça a migração com a imagem nova e só então troque a imagem:
+
+   ```bash
+   # ainda com a imagem nova
+   docker compose -f compose/docker-compose.yml stop
+   docker compose -f compose/docker-compose.yml start postgres
+   docker compose -f compose/docker-compose.yml run --rm --no-deps --entrypoint alembic \
+     centralops downgrade 0008_syslog_client_cert
+
+   # volte IMAGE_TAG para a anterior no compose/.env e suba
+   docker compose -f compose/docker-compose.yml up -d
+   ```
+
+   No Enterprise, use os dois `-f` em todos os comandos. No Kubernetes, rode os dois em seguida:
+
+   ```bash
+   kubectl -n centralops exec deploy/centralops-api -- alembic downgrade 0008_syslog_client_cert
+   helm -n centralops rollback centralops
+   ```
+
+Voltar apaga os fusos cadastrados nas fontes syslog. Eventos acima de 1 MiB que ainda estiverem na fila também se perdem, porque a versão antiga não sabe lê-los.
 
 ### 2.3.1
 

@@ -9,7 +9,7 @@ description: Point a firewall, Linux, or WEC straight at CentralOps on UDP/TCP 5
 [Push ingestion](./push-ingestion.md) receives JSON over HTTPS from an edge-collector. The **syslog receiver** is the agentless path: the appliance speaks syslog directly to CentralOps, the receiver parses it (RFC 3164, RFC 5424 with structured-data, CEF, and LEEF) and writes it to the **same log** (the `raw` topic) as the push integration. From there on, the pipeline does not know how the event came in.
 
 :::tip[When to use each one]
-**Native receiver**: POC, appliances that only speak syslog (FortiGate, ASA, PAN-OS, pfSense, Linux `rsyslog`), environments with no place to run an agent. **Edge-collector (Vector)**: scale (many sources, many GB/day), on-disk buffering at the edge, or when you already have a collector on the network. The two coexist — the integration is the same.
+**Native receiver**: appliances that only speak syslog (FortiGate, ASA, PAN-OS, pfSense, Linux with `rsyslog`) and networks with no place to run an agent. **Edge-collector (Vector)**: many sources, high volume, or an unreliable link between the appliance and CentralOps, because only a collector near the source keeps what the link would lose. Both use the same integration and can run side by side.
 :::
 
 ## How it works {#como-funciona}
@@ -18,7 +18,7 @@ description: Point a firewall, Linux, or WEC straight at CentralOps on UDP/TCP 5
 2. Each message is assigned to a **source** by its source IP: the source is a CIDR registered in a push integration (`fortinet_fortigate`, `windows_event_log`, or the [generic source](./custom-json.md)). The most specific CIDR wins; port and transport can restrict it further.
 3. With no source for the IP, the message is **discarded and counted** (`collector_syslog_received_total{outcome="unknown_source"}`); over TCP and TLS the connection is not even opened. Port 514 has no authentication header: the network is the credential, and accepting from any IP would mean accepting from the whole internet. That is why `0.0.0.0/0` is refused at registration.
 4. The source's **classifier** decides the `stream` by content. If no rule matches, the source's default stream applies.
-5. The parsed event gets the `_ingest` stamp (content-based id, `received_at`, `transport` with `udp`, `tcp` or `tls`, `peer`) and goes to the integration's `raw` topic, with broker acknowledgment. Broker down: the batch stays in memory (with a cap) and is rewritten on the next attempt.
+5. The parsed event gets the `_ingest` stamp (its own id, `received_at`, `transport` with `udp`, `tcp` or `tls`, `peer`) and goes to the integration's `raw` topic, with broker acknowledgment. Two identical lines count as two events. If the broker goes down, events wait on disk: see [If the broker goes down](#se-o-broker-cair).
 
 ## Start the receiver {#subir-o-receptor}
 
@@ -36,11 +36,35 @@ If the server already runs an `rsyslog` listening on 514, Docker cannot publish 
 | `SYSLOG_TLS_CERT` / `SYSLOG_TLS_KEY` | empty | Path **inside the container**. The project's `certs/` folder appears as `/certs`. A renewed certificate applies to the next connection, with no restart |
 | `SYSLOG_TLS_CA` | empty | Requires **everyone** to present a certificate signed by that CA. For one certificate per client, use the source field |
 | `SYSLOG_MAX_CONNECTIONS` / `SYSLOG_MAX_CONNECTIONS_PER_IP` | `300` / `100` | Simultaneous TCP/TLS connections per port and per IP |
-| `SYSLOG_RECEIVER_MEMORY_LIMIT` | `256m` | Each TLS connection costs about 0.4 MB: raise it together with the connection limit |
-| `SYSLOG_RECEIVER_CPUS` | `0.5` | CPU cap |
+| `SYSLOG_RECEIVER_MEMORY_LIMIT` | `512m` | Each TLS connection costs about 0.4 MB: raise it together with the connection limit |
+| `SYSLOG_RECEIVER_CPUS` | `1.0` | CPU cap |
+| `SYSLOG_QUEUE_MAX_BYTES` / `SYSLOG_QUEUE_MAX_EVENTS` | `33554432` (32 MB) / `50000` | How much fits in memory. Whichever fills up first applies |
+| `SYSLOG_SPOOL_MAX_BYTES` | `1073741824` (1 GB) | How much fits on disk. `0` turns the disk off |
+| `SYSLOG_UDP_RCVBUF_BYTES` | `8388608` (8 MB) | UDP receive buffer. The server may cap it: see [UDP bursts](#rajadas-em-udp) |
+| `SYSLOG_WORKERS` | `1` | Receiver processes. Only helps when several sources send at the same time |
 | `SYSLOG_SOURCE_REFRESH_S` | `15` | How long until a new or changed source takes effect |
 
 Messages above 65,536 bytes are cut at that size and counted.
+
+### If the broker goes down {#se-o-broker-cair}
+
+The receiver keeps receiving. Events go to disk, in the `syslog-spool` volume, and leave in the order they arrived when the broker comes back.
+
+If the disk fills up too, UDP drops the new events and counts each one in `collector_syslog_dropped_total`. On TCP and TLS the receiver stops reading, and the appliance holds the events. If your network sends a lot of volume, raise `SYSLOG_SPOOL_MAX_BYTES`.
+
+What is on disk survives a receiver crash. What was only in memory is lost. On Kubernetes the disk belongs to the pod: if the pod is removed while the broker is down, whatever it held is lost.
+
+### UDP bursts {#rajadas-em-udp}
+
+UDP does not tell anyone when it loses a packet. To handle bursts, the receiver asks the system for an 8 MB buffer, but Linux usually ships with a much lower limit, and the receiver log warns you when that happens. Raise the limit on the server:
+
+```bash
+echo 'net.core.rmem_max=8388608' | sudo tee /etc/sysctl.d/90-centralops-syslog.conf
+sudo sysctl --system
+docker compose -f compose/docker-compose.yml restart syslog-receiver
+```
+
+On our test bench, with 1 CPU and 512 MB, the receiver took 5,000 events per second over UDP without losing any, even with the broker stopped for 30 seconds. At 10,000 per second it lost between 0.5% and 7%. Near that volume, use TCP, more replicas, or an edge-collector.
 
 ### On Kubernetes {#no-kubernetes}
 
@@ -59,7 +83,7 @@ The Service uses `externalTrafficPolicy: Local` to preserve the source IP, which
 
 ### Scaling {#escala}
 
-In Compose it is one replica per server, because the published port cannot be shared. For high availability, use the chart, or more than one server behind an L4 load balancer **that preserves the source IP**. The [edge-collector](./push-ingestion.md) is still the option when you need on-disk buffering at the edge.
+In Compose it is one replica per server, because the published port cannot be shared. For high availability, use the chart, or more than one server behind an L4 load balancer **that preserves the source IP**. If the link between the appliance and CentralOps drops often, use the [edge-collector](./push-ingestion.md): it keeps the events on the source side.
 
 ### Expose it to the internet {#expor-à-internet}
 
@@ -79,7 +103,10 @@ On the push integration page, the **Syslog sources** panel asks for:
 | Port / transport | Optional. Used to separate two sources that share the network (e.g., firewall on UDP, servers on TLS). The port is the container's, `514` or `6514`, even if you publish another one on the server. |
 | Client certificate | Optional, TLS transport only. Paste the PEM certificate, without the private key. See [Two clients on the same IP](#dois-clientes-no-mesmo-ip). |
 | Default stream | Where whatever no rule classifies goes. For the generic source, create the streams first. |
+| Device time zone | Optional. IANA name, such as `America/Sao_Paulo`. Only used for times that arrive without a zone. Empty = UTC. See [Time and time zone](#horário-e-fuso). |
 | Classification rules | Ordered list of `when → stream`. The first one that matches wins. |
+
+To change a source, click the pencil on its row. If it has a client certificate, leave the field empty to keep the current one. The change takes effect within 15 seconds.
 
 `when` accepts a **built-in detector** by name or a [JMESPath](https://jmespath.org) expression over the parsed line:
 
@@ -107,7 +134,7 @@ If both sources already exist, disable one while you add the certificates.
 ## Configure the appliance {#configurar-o-aparelho}
 
 - **Linux (rsyslog)**: `*.* @@centralops.example.com:514` (TCP) or `@` for UDP. For TLS, `omfwd` with `StreamDriver="gtls"` on 6514.
-- **FortiGate**: `config log syslogd setting` → `set server <ip>`, `set mode udp` (or `reliable` for TCP), `default` format. Create the source with `@fortigate → traffic`.
+- **FortiGate**: see the [FortiGate guide](./fortinet-fortigate.md).
 - **Kaspersky**: see the [Kaspersky guide](./kaspersky.md).
 - **Windows**: the receiver does not speak WEF; use Vector/NXLog on the WEC collector with a syslog output, or the HTTPS path of the [WEC integration](./windows-event-log.md).
 
@@ -129,7 +156,15 @@ An RFC 5424 event becomes, for example:
 
 A message with an internal line break stays whole when it starts with `<PRI>`, the syslog standard: a following line without `<PRI>` is treated as a continuation. An appliance that does not send `<PRI>` gets one message per line.
 
-In RFC 3164 there is no year or time zone: the receiver assumes the current year and UTC and sets `ts_inferred: true`. Point `normalized.time` at `timestamp` and, if the appliance has a reliable clock, prefer its own field (`date`/`time` on FortiGate, for example). A line that matches no format **is not discarded**: it arrives as `format: "unknown"` with `msg` and `raw` intact, so you can see what the appliance sends.
+### Time and time zone {#horário-e-fuso}
+
+Old syslog (RFC 3164) carries neither the year nor the time zone. The receiver uses the current year and the **Device time zone** set on the source, and marks the event with `ts_inferred: true`. With no zone set, it reads the time as UTC: an appliance on Brasília time shows up three hours before the real time.
+
+Cisco ASA headers (with the year) and Cisco IOS headers (with a sequence number) are recognized too.
+
+In the mapping, point `normalized.time` at `timestamp`. If the appliance sends its own clock in the event, prefer that field. The FortiGate mapping already does.
+
+A line that matches no format arrives as `format: "unknown"`, with `msg` and `raw` intact, so you can see what the appliance sends.
 
 ## Troubleshooting {#solução-de-problemas}
 
@@ -142,3 +177,6 @@ In RFC 3164 there is no year or time zone: the receiver assumes the current year
 | `tls_failed` growing | Client certificate missing, expired, or different from the registered one. The receiver log tells you the IP. |
 | Two identical sources, events in only one | Old registration with the same origin: the oldest source wins, with an error in the log. Use certificates. |
 | TLS does not open | `SYSLOG_TLS_CERT`/`KEY` missing from the service; the log says "porta TLS NÃO aberta". |
+| Events hours off | The source has no **Device time zone**. See [Time and time zone](#horário-e-fuso). |
+| `collector_syslog_dropped_total` growing | The `reason` field says where. `kernel`: a burst larger than the UDP buffer, or CPU at its limit. `spool_full` or `queue_full`: broker down or slow, with no room left to hold events. |
+| The log says the UDP buffer is smaller than requested | Raise `net.core.rmem_max` on the server. See [UDP bursts](#rajadas-em-udp). |

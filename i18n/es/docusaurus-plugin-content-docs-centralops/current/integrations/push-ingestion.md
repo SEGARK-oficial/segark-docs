@@ -142,6 +142,40 @@ Si el edge-collector recibe `503` con frecuencia, el data-plane está caído o i
 - Confirma que el buffer de disco del edge-collector tenga espacio para retener los eventos durante la espera.
 - Habla con el administrador de la plataforma: la salud del broker y el retraso del procesamiento aparecen en las métricas del data-plane.
 
+## Tamaño del lote {#tamanho-do-lote}
+
+| Límite | Valor | Si lo superas |
+|---|---|---|
+| Cuerpo de la solicitud, ya descomprimido | 16 MiB | `413`, no se graba nada |
+| Eventos por solicitud | 20.000 | `413`, no se graba nada |
+| Un evento | 1 MiB | Solo ese se rechaza; los demás entran |
+
+¿Tienes un proxy propio delante de CentralOps? Permite el mismo tamaño en `/api/ingest/`. En nginx, usa `client_max_body_size 16m;`, porque su valor predeterminado es 1 MiB.
+
+En NDJSON, envía un evento por línea, separado por `\n`.
+
+## Reenviar sin duplicar {#reenviar-sem-duplicar}
+
+CentralOps descarta los eventos repetidos. Sin configurar nada, compara el contenido, y eso tiene un efecto secundario: dos líneas idénticas que ocurrieron de verdad se convierten en un solo evento.
+
+Si eso te importa, envía el encabezado `X-CentralOps-Batch-Id` con un id para cada lote:
+
+```bash
+curl -XPOST "https://sua-url/api/ingest/traffic" \
+  -H "Authorization: Bearer coi_3_xxxxxxxxxxxxx" \
+  -H "Content-Type: application/x-ndjson" \
+  -H "X-CentralOps-Batch-Id: 5f0c2e9a-1b7d-4c1e-9a53-0d8f6b1c2e77" \
+  --data-binary @lote.ndjson
+```
+
+- Las líneas iguales dentro del lote cuentan como eventos distintos.
+- ¿Tienes que reenviar? Usa el mismo id, con los mismos eventos en el mismo orden. Nada se duplica.
+- Lote nuevo, id nuevo. Un UUID sirve. Si repites el id con otro contenido, los eventos se descartan como repetidos.
+
+El id acepta de 1 a 64 caracteres: letras, números, punto, guion y guion bajo. La respuesta devuelve el valor en `batch_id`. En las rutas de Splunk HEC, OpenTelemetry y Firehose el encabezado se ignora.
+
+CentralOps recuerda los eventos durante una hora, en memoria. Un reenvío después de eso, o después de reiniciar el procesador, puede duplicar.
+
 ## Otros formatos: Splunk HEC y OpenTelemetry {#outros-formatos-splunk-hec-e-opentelemetry}
 
 Además de JSON/NDJSON, el mismo token de ingesta acepta dos formatos que muchos agentes ya hablan. Las garantías son las mismas: respuesta de éxito solo después de que el lote está grabado, `503` con `Retry-After` cuando no lo está, y se acepta un cuerpo con `Content-Encoding: gzip`.
@@ -193,6 +227,7 @@ Los eventos se normalizan al formato estándar de CentralOps, de modo que pueden
 |---|---|---|
 | **El edge-collector no logra conectarse** | URL incorrecta o firewall bloqueando HTTPS hacia CentralOps | Confirma que la URL sea correcta y completa (con `https://`). Verifica si hay un firewall bloqueando el puerto 443 hacia CentralOps. Prueba: `curl -v https://sua-url/api/ingest/traffic`. |
 | **Error 401 o 403 al enviar** | Token inválido, expirado o ya rotado | Confirma el token en la integración. Si fue rotado recientemente, actualiza el edge-collector con el nuevo token. |
+| **Error 413 al enviar** | Lote mayor que el límite, o un proxy en el camino con un límite menor | Reduce el lote en el edge-collector o aumenta el límite del proxy. Consulta [Tamaño del lote](#tamanho-do-lote). |
 | **Buffer muy alto (muchos drops)** | El edge-collector envía más rápido de lo que CentralOps procesa | Reduce la tasa de ingesta en el edge-collector (batch size, flush interval). Verifica si los destinos (Splunk, S3, Kafka) están lentos en **Enruta -> Destinos**. |
 | **No aparece ningún evento** | El edge-collector no está enviando o los eventos están en cuarentena | Confirma que el edge-collector esté en ejecución y enviando (el `curl` de la prueba anterior). Si la prueba devuelve `"accepted":1`, pero los eventos no aparecen en **Detecta -> Queries guardadas**, revisa **Normaliza -> Cuarentena**. |
 | **Muchos eventos en cuarentena** | Problema de normalización o de mapeo de campos | Abre **Normaliza -> Cuarentena**, selecciona un evento de la integración push y ve el motivo del error. Corrige el mapeo de campos en la integración si es necesario. |

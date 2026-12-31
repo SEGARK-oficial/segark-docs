@@ -240,6 +240,21 @@ Ao configurar, você indica:
 
 ---
 
+### Ler pares `chave=valor` (`kv_parse`)
+
+Muitos equipamentos mandam o log assim: `srcip=10.0.0.1 action="deny" msg="porta fechada"`. Este operador separa os pares e guarda cada um como campo.
+
+- As aspas são opcionais.
+- Se a chave aparece duas vezes, vale a primeira.
+- Chaves que começam com `_` são ignoradas.
+- O limite é de 512 pares e 1 MiB por evento, mesmo no modo tolerante. Acima disso, o evento vai para a quarentena.
+
+### Ler a hora do FortiGate (`fortios_time`)
+
+Descobre a hora do evento a partir dos campos do FortiGate: `eventtime` ou, na falta dele, `date`, `time` e `tz`. Sem `tz`, usa o fuso cadastrado na [fonte syslog](../integrations/syslog-receiver.md#cadastrar-uma-fonte). Se não der para saber a hora, fica vazio, e vale a regra seguinte do mapeamento.
+
+---
+
 ## Tipos de regra
 
 Além dos operadores acima, uma regra pode ser de um destes tipos.
@@ -285,4 +300,6 @@ Para um passo a passo completo, veja a [receita de construção de observáveis 
 | Aplicar a regra só se o campo estiver em uma lista | `in` | condição |
 | Aplicar a regra só se uma condição NÃO for satisfeita | `not` | condição |
 | Interpretar um texto JSON embutido no evento | `json_parse` | pré-processamento |
+| Separar pares `chave=valor` | `kv_parse` | pré-processamento |
+| Descobrir a hora de um evento do FortiGate | `fortios_time` | pré-processamento |
 | Montar uma lista de observáveis OCSF | `array_builder` | tipo de regra |

@@ -240,6 +240,21 @@ When configuring, you indicate:
 
 ---
 
+### Read `key=value` pairs (`kv_parse`) {#ler-pares-chavevalor-kv_parse}
+
+Many appliances send logs like this: `srcip=10.0.0.1 action="deny" msg="port closed"`. This operator splits the pairs and stores each one as a field.
+
+- Quotes are optional.
+- If a key appears twice, the first one applies.
+- Keys that start with `_` are ignored.
+- The limit is 512 pairs and 1 MiB per event, even in tolerant mode. Above that, the event goes to quarantine.
+
+### Read the FortiGate time (`fortios_time`) {#ler-a-hora-do-fortigate-fortios_time}
+
+Works out the event time from the FortiGate fields: `eventtime` or, without it, `date`, `time`, and `tz`. Without `tz`, it uses the zone set on the [syslog source](../integrations/syslog-receiver.md#cadastrar-uma-fonte). If the time cannot be worked out, it stays empty and the next rule in the mapping applies.
+
+---
+
 ## Rule types {#tipos-de-regra}
 
 Besides the operators above, a rule can be one of these types.
@@ -285,4 +300,6 @@ For a complete step-by-step, see the [observables-building recipe in the cookboo
 | Apply the rule only if the field is in a list | `in` | condition |
 | Apply the rule only if a condition is NOT met | `not` | condition |
 | Parse a JSON text embedded in the event | `json_parse` | preprocessing |
+| Split `key=value` pairs | `kv_parse` | preprocessing |
+| Work out the time of a FortiGate event | `fortios_time` | preprocessing |
 | Build a list of OCSF observables | `array_builder` | rule type |

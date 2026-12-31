@@ -142,6 +142,40 @@ Se o edge-collector recebe `503` com frequência, o data-plane está fora ou ins
 - Confirme que o buffer de disco do edge-collector tem espaço para segurar os eventos durante a espera.
 - Fale com o administrador da plataforma: a saúde do broker e o atraso do processamento aparecem nas métricas do data-plane.
 
+## Tamanho do lote
+
+| Limite | Valor | Se passar |
+|---|---|---|
+| Corpo da requisição, já descompactado | 16 MiB | `413`, nada é gravado |
+| Eventos por requisição | 20.000 | `413`, nada é gravado |
+| Um evento | 1 MiB | Só ele é recusado; os outros entram |
+
+Há um proxy seu na frente do CentralOps? Libere o mesmo tamanho em `/api/ingest/`. No nginx, use `client_max_body_size 16m;`, porque o padrão dele é 1 MiB.
+
+Em NDJSON, mande um evento por linha, separado por `\n`.
+
+## Reenviar sem duplicar
+
+O CentralOps descarta eventos repetidos. Sem nenhuma configuração, ele compara o conteúdo, e isso tem um efeito colateral: duas linhas idênticas que aconteceram de verdade viram um evento só.
+
+Se isso importa para você, mande o cabeçalho `X-CentralOps-Batch-Id` com um id para cada lote:
+
+```bash
+curl -XPOST "https://sua-url/api/ingest/traffic" \
+  -H "Authorization: Bearer coi_3_xxxxxxxxxxxxx" \
+  -H "Content-Type: application/x-ndjson" \
+  -H "X-CentralOps-Batch-Id: 5f0c2e9a-1b7d-4c1e-9a53-0d8f6b1c2e77" \
+  --data-binary @lote.ndjson
+```
+
+- Linhas iguais dentro do lote contam como eventos diferentes.
+- Precisou reenviar? Use o mesmo id, com os mesmos eventos na mesma ordem. Nada duplica.
+- Lote novo, id novo. Um UUID serve. Se você repetir o id com outro conteúdo, os eventos são descartados como repetidos.
+
+O id aceita de 1 a 64 caracteres: letras, números, ponto, hífen e sublinhado. A resposta devolve o valor em `batch_id`. Nas rotas Splunk HEC, OpenTelemetry e Firehose o cabeçalho é ignorado.
+
+O CentralOps lembra dos eventos por uma hora, em memória. Um reenvio depois disso, ou depois de reiniciar o processador, pode duplicar.
+
 ## Outros formatos: Splunk HEC e OpenTelemetry
 
 Além do JSON/NDJSON, o mesmo token de ingestão aceita dois formatos que muitos agentes já falam. As garantias são as mesmas: resposta de sucesso só depois que o lote está gravado, `503` com `Retry-After` quando não está, e corpo com `Content-Encoding: gzip` aceito.
@@ -193,6 +227,7 @@ Os eventos são normalizados para o formato padrão do CentralOps, de modo que p
 |---|---|---|
 | **Edge-collector não consegue conectar** | URL incorreta ou firewall bloqueando HTTPS para o CentralOps | Confirme que a URL está correta e completa (com `https://`). Verifique se há firewall bloqueando a porta 443 para o CentralOps. Teste: `curl -v https://sua-url/api/ingest/traffic`. |
 | **Erro 401 ou 403 ao enviar** | Token inválido, expirado ou já rotacionado | Confirme o token na integração. Se foi rotacionado recentemente, atualize o edge-collector com o novo token. |
+| **Erro 413 ao enviar** | Lote maior que o limite, ou um proxy no caminho com limite menor | Diminua o lote no edge-collector ou aumente o limite do proxy. Ver [Tamanho do lote](#tamanho-do-lote). |
 | **Buffer muito alto (muitos drops)** | Edge-collector enviando mais rápido que o CentralOps processa | Reduza a taxa de ingestão no edge-collector (batch size, flush interval). Verifique se os destinos (Splunk, S3, Kafka) estão lentos em **Roteia -> Destinos**. |
 | **Nenhum evento aparecendo** | Edge-collector não está enviando ou eventos estão na quarentena | Confirme que o edge-collector está rodando e enviando (`curl` do teste acima). Se o teste retorna `"accepted":1`, mas os eventos não aparecem em **Detecta -> Queries salvas**, verifique **Normaliza -> Quarentena**. |
 | **Muitos eventos na quarentena** | Problema de normalização ou mapeamento de campos | Abra **Normaliza -> Quarentena**, selecione um evento da integração push e veja o motivo do erro. Corrija o mapeamento de campos na integração se necessário. |

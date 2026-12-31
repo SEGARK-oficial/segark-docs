@@ -148,6 +148,25 @@ Depois que a conectividade for restabelecida, os lotes estacionados saem sozinho
 - Quando o contador zera, todos os eventos foram reentregues com sucesso.
 - Se ainda restarem eventos na fila ou novas rejeições aparecerem, o problema de fundo não foi totalmente resolvido. Volte aos sintomas 2 e 4 para investigar o tipo de erro remanescente.
 
+## Eventos não processados
+
+Alguns eventos param antes de chegar a qualquer destino. Eles ficam em uma lista à parte, com o evento guardado como chegou. Os casos mais comuns:
+
+- O processamento falhou várias vezes no mesmo evento.
+- O evento é grande demais para o Kafka.
+- A integração foi desativada ou removida com eventos ainda na fila.
+
+Quando há algum, **Roteia -> Destinos** mostra o aviso **Eventos não processados**. Para tratar:
+
+1. Clique em **Ver e reprocessar**. A lista mostra os 50 mais recentes; **Carregar mais** traz os anteriores.
+2. Abra um evento e veja a integração, o stream e o tipo do erro.
+3. Corrija a causa.
+4. Clique em **Reprocessar** na linha, ou em **Reprocessar tudo**. O evento passa de novo por todo o processamento.
+
+Um evento grande demais volta para a lista mesmo depois de reprocessar, e a linha explica por quê.
+
+A lista guarda os eventos por 30 dias. Depois disso eles são apagados.
+
 ## Prevenção
 
 ### 1. Valide o formato antes de ligar um destino novo

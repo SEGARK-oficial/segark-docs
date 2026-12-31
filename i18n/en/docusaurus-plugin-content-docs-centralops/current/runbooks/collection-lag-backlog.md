@@ -147,11 +147,22 @@ After skipping:
 2. **Turn on the collection filter** (step 4) before anything else. Without it, the backlog builds up again for the same reason and you will have to skip again.
 3. If the skipped period is needed later, it only comes back through **[backfill](../pipelines/backfill.md) with the filter off** — and a backfill of an interval of hours at high volume is not fast. Plan it outside peak hours.
 
+## If an alert brought you here {#se-você-chegou-aqui-por-um-alerta}
+
+- `CentralOpsCollectionStopped`: open the integration and read the last error. Fix the credential, the permission, or the network. Do not use **Reset** before that: it restarts from a recent point and skips what was not read.
+- `CentralOpsCollectionLagHigh`: follow steps 1 to 4 on this page.
+- `CentralOpsRawProcessorLagHigh`: processing cannot keep up with the input. Add `collector-raw-processor` replicas. Events wait for up to 24 hours.
+- `CentralOpsRawProcessingRetrying`: check that Postgres, Redis, and Kafka are up. Nothing is lost while the queue lasts (24 hours).
+- `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: see [If the broker goes down](../integrations/syslog-receiver.md#se-o-broker-cair) and [UDP bursts](../integrations/syslog-receiver.md#rajadas-em-udp).
+- `CentralOpsSyslogReceiverSilent`: check that the `syslog-receiver` container is up and read its log.
+
+Two causes of stopped collection were fixed in 2.31.0: an event that is too large and an expired search in Sophos. If one of them stopped your collection, upgrade and do not use **Reset**. It resumes where it left off.
+
 ## How to prevent it {#como-prevenir}
 
 - **Include Data lag in the morning check, always read together with the Backlog label.** It is the only number that exposes a collector that runs without errors and is in the past — but by itself it does not distinguish that from a source that is simply silent, and on a stream with a collection filter silence is normal. See [Pipeline Health](../operations/pipeline-health.md).
 - **Whenever you create a routing rule that discards a lot of volume, ask whether the cut fits in collection.** Discarding in routing saves delivery; filtering in collection saves transport. If the discard is large, the right saving is the second.
-- **Alert outside the platform** on `collector_watermark_lag_seconds` (for example, above 1800 s for 15 minutes) **together with** `collector_cycles_skipped_locked_total` — never on the first alone, which fires on any sparse stream. See [Observability](../operations/observability.md).
+- **Turn on the ready-made alerts.** They tell a late collection apart from a source that is just quiet. See [Ready-made alerts](../operations/observability.md#alertas-prontos).
 - **After connecting a new high-volume source**, check the Data lag in the first 24 hours: that is when the mismatch between volume and cycle cap shows up.
 
 ## Next steps {#próximos-passos}

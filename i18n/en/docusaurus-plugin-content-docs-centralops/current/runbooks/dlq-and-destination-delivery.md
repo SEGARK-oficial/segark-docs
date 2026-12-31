@@ -148,6 +148,25 @@ Once connectivity is restored, the parked batches leave on their own, and the **
 - When the counter reaches zero, all events were successfully redelivered.
 - If events remain in the queue or new rejections appear, the underlying problem was not fully resolved. Go back to symptoms 2 and 4 to investigate the remaining error type.
 
+## Unprocessed events {#eventos-não-processados}
+
+Some events stop before reaching any destination. They go to a separate list, with the event kept as it arrived. The most common cases:
+
+- Processing failed several times on the same event.
+- The event is too large for Kafka.
+- The integration was disabled or removed with events still in the queue.
+
+When there are any, **Route -> Destinations** shows the **Unprocessed events** notice. To handle them:
+
+1. Click **View and reprocess**. The list shows the 50 most recent; **Load more** brings the older ones.
+2. Open an event and check the integration, the stream, and the error type.
+3. Fix the cause.
+4. Click **Reprocess** on the row, or **Reprocess all**. The event goes through the whole processing again.
+
+An event that is too large returns to the list even after reprocessing, and the row explains why.
+
+The list keeps events for 30 days. After that they are deleted.
+
 ## Prevention {#prevenção}
 
 ### 1. Validate the format before turning on a new destination {#1-valide-o-formato-antes-de-ligar-um-destino-novo}

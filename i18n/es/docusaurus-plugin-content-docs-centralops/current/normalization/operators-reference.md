@@ -240,6 +240,21 @@ Al configurarlo, indicas:
 
 ---
 
+### Leer pares `clave=valor` (`kv_parse`) {#ler-pares-chavevalor-kv_parse}
+
+Muchos equipos envían el log así: `srcip=10.0.0.1 action="deny" msg="puerto cerrado"`. Este operador separa los pares y guarda cada uno como campo.
+
+- Las comillas son opcionales.
+- Si la clave aparece dos veces, vale la primera.
+- Las claves que empiezan con `_` se ignoran.
+- El límite es de 512 pares y 1 MiB por evento, incluso en modo tolerante. Por encima de eso, el evento va a la cuarentena.
+
+### Leer la hora de FortiGate (`fortios_time`) {#ler-a-hora-do-fortigate-fortios_time}
+
+Averigua la hora del evento a partir de los campos de FortiGate: `eventtime` o, si falta, `date`, `time` y `tz`. Sin `tz`, usa la zona registrada en la [fuente syslog](../integrations/syslog-receiver.md#cadastrar-uma-fonte). Si no se puede saber la hora, queda vacío y vale la regla siguiente del mapeo.
+
+---
+
 ## Tipos de regla {#tipos-de-regra}
 
 Además de los operadores anteriores, una regla puede ser de uno de estos tipos.
@@ -285,4 +300,6 @@ Para un paso a paso completo, consulta la [receta de construcción de observable
 | Aplicar la regla solo si el campo está en una lista | `in` | condición |
 | Aplicar la regla solo si una condición NO se cumple | `not` | condición |
 | Interpretar un texto JSON incrustado en el evento | `json_parse` | preprocesamiento |
+| Separar pares `clave=valor` | `kv_parse` | preprocesamiento |
+| Averiguar la hora de un evento de FortiGate | `fortios_time` | preprocesamiento |
 | Armar una lista de observables OCSF | `array_builder` | tipo de regla |

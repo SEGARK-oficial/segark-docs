@@ -1,162 +1,148 @@
 ---
 sidebar_position: 9
 title: Fortinet FortiGate
-description: Receive Fortinet FortiGate traffic and security events in CentralOps over syslog, with a Vector edge-collector and an ingest token, step by step.
+description: Send FortiGate logs to CentralOps over syslog, directly or through a Vector collector on your network, with the right time zone and fields already normalized.
 ---
 
 # Fortinet FortiGate
 
-Connect the Fortinet FortiGate to CentralOps to collect network traffic and security events in real time. The FortiGate sends events via syslog to an edge-collector (Vector), which validates them and forwards them to CentralOps securely and resiliently.
+The FortiGate sends its logs over syslog. There are two ways to get them to CentralOps, and both produce the same event in the end.
 
-## When to use {#quando-usar}
+| | Direct | With Vector |
+|---|---|---|
+| How it works | The FortiGate sends to the [syslog receiver](./syslog-receiver.md) | The FortiGate sends to a Vector on your network, which forwards over HTTPS |
+| What to install | Nothing | A container with Vector |
+| If the link to CentralOps drops | Over UDP, the event is lost | Vector keeps it on disk and resends |
+| Choose it when | The FortiGate reaches CentralOps over the internal network or a VPN | The path crosses the internet or the link is unreliable |
 
-- **Centralize firewall traffic events.** Bring in the FortiGate's packet negotiation logs, blocks, accepts, and application activity to correlate with endpoint alerts.
-- **Investigate suspicious network activity.** Look for source, destination, port, and protocol patterns without leaving CentralOps.
-- **Forward to SIEM and response.** Once collected, events follow the routing rules to your destinations (SIEM, data lake, response automation).
+## Before you start {#antes-de-começar}
 
-## Who can do what {#quem-pode-fazer-o-quê}
+- Administrator access on the FortiGate and in CentralOps.
+- FortiGate clock synchronized over NTP.
+- **Direct:** port 514 (UDP or TCP) open from the FortiGate to CentralOps.
+- **With Vector:** a machine with Docker, UDP port 5514 open from the FortiGate to it, and outbound HTTPS (443) from it to CentralOps.
 
-- **Platform administrator:** creates the integration and issues the token (menu **Collect -> Integrations**).
-- **Infrastructure administrator:** configures Vector near the FortiGate and validates connectivity.
-- **Other roles:** view the events already collected (menu **Detect -> Saved queries**).
+## Step 1: Create the integration {#passo-1-criar-a-integração}
 
-## Prerequisites {#pré-requisitos}
+1. In **Collect -> Integrations**, add an integration.
+2. Choose **Fortinet FortiGate**.
+3. Give it a name, such as "FortiGate - HQ", and choose the organization.
+4. Save. There is no credential to fill in.
 
-Before you start, make sure you have:
+## Step 2, direct: Register the source {#passo-2-direto-cadastrar-a-fonte}
 
-- **Administrator** access on the FortiGate to configure syslog.
-- **Administrator** access in CentralOps, to create the integration.
-- A server or container with **Docker** and **Docker Compose** to run the Vector edge-collector.
-- **Network connectivity:** Vector must reach the FortiGate on port **UDP 5514** (syslog) and CentralOps on port **443** (HTTPS for sending).
+On the integration page, open **Syslog sources** and register:
 
-## Step 1: Create the integration in CentralOps {#passo-1-criar-a-integração-no-centralops}
+| Field | What to enter |
+|---|---|
+| Name | A name that identifies the appliance |
+| Source CIDR | The IP the FortiGate uses to reach CentralOps, for example `10.0.5.1/32` |
+| Transport | UDP or TCP, the same one you will set on the FortiGate |
+| Default stream | `traffic` |
+| Device time zone | The FortiGate's time zone, for example `America/Sao_Paulo` |
 
-1. In the side menu, go to **Collect -> Integrations**.
-2. Click to add a new integration.
-3. Choose **Fortinet FortiGate** from the list of platforms and continue.
-4. Fill in the field below:
-
-   | Field | What to enter |
-   |---|---|
-   | Name | A name to identify this connection, for example "FortiGate - Headquarters". |
-
-5. The integration does not need credentials: the FortiGate uses token authentication on ingest.
-6. Save the integration.
-
-## Step 2: Issue the ingest token {#passo-2-emitir-o-token-de-ingestão}
-
-After saving, the integration shows a **"Push ingestion"** panel with the authentication token.
-
-1. Click **"Issue new token"** (if there is no active one).
-2. Copy the full token and store it securely.
-
-:::warning[Store the token securely]
-The token is a sensitive credential. Revoke it and issue a new one if you suspect it has been compromised.
-:::
-
-## Step 3: Run the Vector edge-collector {#passo-3-rodar-o-edge-collector-vector}
-
-Vector is a lightweight collector that runs near the FortiGate, receives syslog, and forwards it to CentralOps.
-
-### Prepare the environment variables {#preparar-as-variáveis-de-ambiente}
-
-On a machine with Docker and Docker Compose, create a `.env` file with:
-
-```env
-CENTRALOPS_INGEST_URL=https://seu-dominio/api/ingest/traffic
-CENTRALOPS_INGEST_TOKEN=<token copiado no Passo 2>
-```
-
-Replace `seu-dominio` with the URL of your CentralOps and paste the exact token.
-
-### Start Vector {#iniciar-o-vector}
-
-In the same folder as the `.env`, run:
-
-```bash
-docker compose -f compose/edge/docker-compose.edge.yml up -d
-```
-
-Confirm that the container is up:
-
-```bash
-docker compose ps
-```
-
-Vector now listens for syslog on **UDP 5514** and is ready.
-
-## Step 4: Configure syslog on the FortiGate {#passo-4-configurar-o-syslog-do-fortigate}
-
-Open the FortiGate administration console and configure the syslog server pointing to Vector.
+Then point the FortiGate at CentralOps:
 
 ```
 config log syslogd setting
   set status enable
-  set server "<IP_DO_VECTOR>"
-  set port 5514
+  set server "<CENTRALOPS_IP>"
+  set port 514
+  set mode udp
   set format default
 end
 ```
 
-Replace `<IP_DO_VECTOR>` with the IP address or host name of the machine where Vector is running. The format **must be "default"**, so that the FortiGate sends key=value pairs that Vector can parse.
+To send over TCP, replace `udp` with `reliable`. If the receiver uses another port on the server, change `514` too.
 
-:::info[Test connectivity]
-If the FortiGate cannot reach Vector, confirm:
-- The IP or host name is correct.
-- The firewall allows outbound UDP 5514 from the FortiGate.
-- Vector is running (`docker compose ps`).
+Go to [Step 3](#passo-3-conferir).
+
+## Step 2, with Vector: Start the collector {#passo-2-com-vector-subir-o-coletor}
+
+1. On the integration page, under **Push ingestion**, click **Issue token**. The token is shown only once, so copy it right away.
+2. On the Vector machine, with a copy of the CentralOps repository, create the `.env` and start the container:
+
+```bash
+cd compose/edge
+cat > .env <<'EOF'
+CENTRALOPS_INGEST_URL=https://centralops.example.com/api/ingest/traffic
+CENTRALOPS_INGEST_TOKEN=<token from the previous step>
+EOF
+docker compose -f docker-compose.edge.yml up -d
+docker compose -f docker-compose.edge.yml logs -f
+```
+
+3. Point the FortiGate at Vector:
+
+```
+config log syslogd setting
+  set status enable
+  set server "<VECTOR_IP>"
+  set port 5514
+  set mode udp
+  set format default
+end
+```
+
+:::note[Keep `format default`]
+CentralOps reads the `key=value` pairs of that format. In CEF, the network fields arrive empty.
 :::
 
-## Step 5: Verify collection {#passo-5-verificar-a-coleta}
+## Step 3: Check {#passo-3-conferir}
 
-### Through the integration panel {#via-painel-da-integração}
+1. Generate traffic on the FortiGate, for example by opening a website from its network.
+2. In **Settings -> Live capture**, start a capture filtered by Fortinet.
+3. Check that the event shows IPs, ports, and the right time.
 
-1. Go back to CentralOps, menu **Collect -> Integrations**, and select the FortiGate integration.
-2. In the **"Push ingestion"** panel, watch the **queue depth**: it should rise when events arrive, then fall about 20 seconds later (while Vector sends to CentralOps).
+On the direct path, **Test a line** (in the **Syslog sources** panel) shows how CentralOps reads a line before you touch the FortiGate.
 
-### Through event search {#via-busca-de-eventos}
+## What arrives {#o-que-chega}
 
-1. Go to **Detect -> Saved queries**.
-2. Look for events with `type: network_activity` or `source: fortigate`.
-3. If nothing appears, see the [Troubleshooting](#solução-de-problemas) section.
+Each log becomes an OCSF **Network Activity (4001)** event. Ports, protocol, and bytes come out as numbers.
 
-## What is collected {#o-que-é-coletado}
-
-Each FortiGate traffic event is normalized to the **OCSF Network Activity** standard with fields such as:
-
-| Field | Description | Example |
+| FortiGate field | What it is | Normalized field |
 |---|---|---|
-| **srcip** | Source IP | `192.168.1.50` |
-| **dstip** | Destination IP | `8.8.8.8` |
-| **srcport** | Source port | `54321` |
-| **dstport** | Destination port | `443` |
-| **action** | Firewall action | `accept`, `deny` |
-| **service** | Service name | `https`, `dns` |
-| **app** | Application / category | `web-application` |
-| **sentbyte** | Bytes sent | `1024` |
-| **rcvdbyte** | Bytes received | `2048` |
-| **devname** | Outbound interface | `port1`, `wan1` |
-| **user** | Associated user (if authenticated) | `domain\usuario` |
-| **timestamp** | Event time | `2026-06-26T10:30:00Z` |
+| `srcip` | Source IP | `normalized.src_endpoint.ip` |
+| `srcport` | Source port | `normalized.src_endpoint.port` |
+| `srcintf` | Incoming interface | `normalized.src_endpoint.interface_name` |
+| `dstip` | Destination IP | `normalized.dst_endpoint.ip` |
+| `dstport` | Destination port | `normalized.dst_endpoint.port` |
+| `dstintf` | Outgoing interface | `normalized.dst_endpoint.interface_name` |
+| `action` | Firewall action (`accept`, `deny`) | `normalized.action` |
+| `proto` | Protocol number | `normalized.connection_info.protocol_num` |
+| `sentbyte` | Bytes sent | `normalized.traffic.bytes_out` |
+| `rcvdbyte` | Bytes received | `normalized.traffic.bytes_in` |
+| `app` | Application. Without it, `service` is used | `normalized.app_name` |
+| `user` | User, if authenticated | `normalized.actor.user.name` |
+| `subtype` | Log type | `normalized.metadata.event_code` |
+| `logid` | Log code | `normalized.metadata.log_name` |
 
-CentralOps converts to OCSF automatically. If an event cannot be normalized (for example, an invalid timestamp field), it goes to **Quarantine** (menu **Normalize -> Quarantine**) for review.
+### Where the event time comes from {#de-onde-vem-a-hora-do-evento}
 
-:::note[Timestamp required]
-Vector adds an ISO-8601 timestamp automatically. Confirm that the FortiGate is synchronized with NTP.
+CentralOps uses the first one it finds:
+
+1. `eventtime`, sent by current FortiOS versions.
+2. `date` and `time`, with the zone from the `tz` field. Without `tz`, the zone set on the source applies.
+3. The time in the syslog header.
+4. The time CentralOps received the event.
+
+:::note[Have you edited the FortiGate mapping?]
+If you use the built-in mapping, you get this version automatically when you upgrade to 2.31.0. An edited mapping is left alone: compare it with the built-in one and bring over what is missing.
 :::
 
 ## Troubleshooting {#solução-de-problemas}
 
-| Symptom | Likely cause | What to do |
-|---|---|---|
-| **401 (Unauthorized) error in Vector** | Invalid or expired token | Go back to step 2, issue a new token in the integration panel, and update the `.env`. Restart Vector: `docker compose restart`. |
-| **Vector receives no syslog (no events coming in)** | The FortiGate cannot reach Vector, or a firewall is blocking UDP 5514 | Confirm the IP/host name on the FortiGate. Test connectivity: `telnet <IP_DO_VECTOR> 5514` (or `nc -u` for UDP). If blocked, open it on the firewall. |
-| **Events in quarantine** | Invalid format or timestamp | Confirm that the FortiGate is using the "default" format (key=value pairs). Check the FortiGate's NTP synchronization. Open **Normalize -> Quarantine** to see the rejected content. |
-| **Ingest queue does not drain (keeps growing)** | CentralOps unavailable or wrong URL | Confirm the URL in the `.env` (no typos). Test with `curl`: `curl -X POST -H "Authorization: Bearer <token>" -d '{}' https://seu-dominio/api/ingest/traffic`. If it does not respond, talk to the platform administrator. |
+| Symptom | What to do |
+|---|---|
+| Nothing arrives on the direct path | Check the receiver log (`docker compose logs syslog-receiver`). It shows the refused IP when the source is not registered. Compare it with the CIDR: a NAT on the way changes the IP. |
+| Nothing reaches Vector | Check the IP on the FortiGate and that UDP 5514 is open. `tcpdump -ni any udp port 5514` on the Vector machine shows whether packets arrive. |
+| Vector shows a 401 error | The token is wrong, revoked, or was rotated. Issue another one, update the `.env`, and run `up -d` again. |
+| Empty IP, port, and action | The FortiGate is using another format, such as CEF. Go back to `set format default`. |
+| Time off by a few hours | Set the **Device time zone** on the source and check NTP on the FortiGate. |
+| Events in quarantine | Open **Normalize -> Quarantine** and read the reason on the event. |
 
 ## Next steps {#próximos-passos}
 
-- **Events showing up?** See the [Dashboard](../operations/dashboard.md).
-- **Something in quarantine?** See [Quarantine](../operations/quarantine.md).
-- **Redirect to other destinations?** See [Routing](../outputs/routing.md).
-- **Add another vendor?** See the [Integrations overview](./overview.md).
+- [Routes](../outputs/routing.md): choose where events go.
+- [Syslog receiver](./syslog-receiver.md): TLS, limits, and the on-disk queue.
+- [Quarantine](../operations/quarantine.md): what to do with events that do not normalize.

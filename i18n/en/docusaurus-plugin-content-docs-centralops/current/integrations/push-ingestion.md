@@ -142,6 +142,40 @@ If the edge-collector receives `503` frequently, the data-plane is down or unsta
 - Confirm that the edge-collector's disk buffer has space to hold the events during the wait.
 - Talk to the platform administrator: broker health and processing lag appear in the data-plane metrics.
 
+## Batch size {#tamanho-do-lote}
+
+| Limit | Value | If you exceed it |
+|---|---|---|
+| Request body, after decompression | 16 MiB | `413`, nothing is written |
+| Events per request | 20,000 | `413`, nothing is written |
+| One event | 1 MiB | Only that event is refused; the others go in |
+
+Do you have your own proxy in front of CentralOps? Allow the same size on `/api/ingest/`. On nginx, use `client_max_body_size 16m;`, because its default is 1 MiB.
+
+In NDJSON, send one event per line, separated by `\n`.
+
+## Resend without duplicates {#reenviar-sem-duplicar}
+
+CentralOps drops repeated events. Out of the box it compares the content, and that has a side effect: two identical lines that really happened become a single event.
+
+If that matters to you, send the `X-CentralOps-Batch-Id` header with one id per batch:
+
+```bash
+curl -XPOST "https://sua-url/api/ingest/traffic" \
+  -H "Authorization: Bearer coi_3_xxxxxxxxxxxxx" \
+  -H "Content-Type: application/x-ndjson" \
+  -H "X-CentralOps-Batch-Id: 5f0c2e9a-1b7d-4c1e-9a53-0d8f6b1c2e77" \
+  --data-binary @lote.ndjson
+```
+
+- Identical lines inside the batch count as different events.
+- Need to resend? Use the same id, with the same events in the same order. Nothing is duplicated.
+- New batch, new id. A UUID works. If you reuse an id with other content, those events are dropped as repeats.
+
+The id takes 1 to 64 characters: letters, numbers, dot, hyphen, and underscore. The response returns the value in `batch_id`. On the Splunk HEC, OpenTelemetry, and Firehose routes the header is ignored.
+
+CentralOps remembers events for one hour, in memory. A resend after that, or after the processor restarts, may create duplicates.
+
 ## Other formats: Splunk HEC and OpenTelemetry {#outros-formatos-splunk-hec-e-opentelemetry}
 
 Besides JSON/NDJSON, the same ingestion token accepts two formats that many agents already speak. The guarantees are the same: a success response only after the batch is written, `503` with `Retry-After` when it isn't, and a body with `Content-Encoding: gzip` is accepted.
@@ -193,6 +227,7 @@ Events are normalized to the standard CentralOps format, so they can be searched
 |---|---|---|
 | **Edge-collector can't connect** | Incorrect URL or a firewall blocking HTTPS to CentralOps | Confirm the URL is correct and complete (with `https://`). Check whether a firewall is blocking port 443 to CentralOps. Test: `curl -v https://sua-url/api/ingest/traffic`. |
 | **401 or 403 error when sending** | Token invalid, expired, or already rotated | Confirm the token in the integration. If it was recently rotated, update the edge-collector with the new token. |
+| **413 error when sending** | Batch above the limit, or a proxy on the way with a lower limit | Make the batch smaller in the edge-collector or raise the proxy limit. See [Batch size](#tamanho-do-lote). |
 | **Buffer too high (many drops)** | Edge-collector sending faster than CentralOps processes | Reduce the ingestion rate in the edge-collector (batch size, flush interval). Check whether the destinations (Splunk, S3, Kafka) are slow in **Route -> Destinations**. |
 | **No events appearing** | Edge-collector isn't sending or events are in quarantine | Confirm the edge-collector is running and sending (the `curl` test above). If the test returns `"accepted":1`, but events don't appear in **Detect -> Saved queries**, check **Normalize -> Quarantine**. |
 | **Many events in quarantine** | Normalization or field mapping problem | Open **Normalize -> Quarantine**, select an event from the push integration, and see the reason for the error. Fix the field mapping in the integration if necessary. |

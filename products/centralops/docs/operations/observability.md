@@ -231,6 +231,46 @@ docker compose up -d
 Depois, aponte `OTEL_EXPORTER_OTLP_ENDPOINT` dos serviços `collector-*` para esse
 Collector (`http://otel-collector:4318` na mesma rede Docker, ou `http://<host>:4318`).
 
+### Alertas prontos
+
+A stack de referência já traz as regras de alerta e o Alertmanager. **De fábrica ninguém é avisado**: os alertas só aparecem na tela do Prometheus até você escolher um canal.
+
+Para receber por e-mail, Telegram ou Teams:
+
+1. Em `compose/observability/alertmanager.yml`, descomente o canal que você quer e troque o nome nas duas linhas marcadas com `CANAL`.
+2. Grave a senha ou o token em `compose/observability/secrets/`, no arquivo que o canal pede (`smtp`, `telegram` ou `teams`). Só o container precisa ler:
+
+   ```bash
+   cd compose/observability
+   sudo chown 65534 secrets/telegram && sudo chmod 600 secrets/telegram
+   ```
+
+3. Suba o Alertmanager e mande um alerta de teste:
+
+   ```bash
+   docker compose up -d alertmanager
+   docker compose exec alertmanager amtool alert add TesteDeCanal severity=critical \
+     --annotation=summary="teste de canal" --alertmanager.url=http://localhost:9093
+   ```
+
+Um alerta crítico se repete a cada 4 horas enquanto durar; um aviso, a cada 24 horas.
+
+Os que mais importam no dia a dia:
+
+| Alerta | O que quer dizer | Nível |
+|---|---|---|
+| `CentralOpsCollectionStopped` | Uma coleta falhou em todas as tentativas da última hora | Crítico |
+| `CentralOpsCollectionLagHigh` | Uma coleta está mais de 1 hora atrasada e não vence o volume | Aviso |
+| `CentralOpsParkedNearRetention` | Há lote esperando um destino há mais de 5 dias, e vai ser apagado aos 7 | Crítico |
+| `CentralOpsParkedBacklog` | Há lotes esperando um destino há 30 minutos | Aviso |
+| `CentralOpsRawProcessingToDLQ` | Eventos pararam antes de chegar a um destino | Crítico |
+| `CentralOpsDLQGrowing` | Um destino está recusando eventos | Aviso |
+| `CentralOpsSyslogDroppingEvents` | O receptor syslog está perdendo eventos | Crítico |
+| `CentralOpsSyslogSpoolFilling` | O disco do receptor syslog passou de 70% | Aviso |
+| `CentralOpsSyslogReceiverSilent` | O receptor syslog parou de dar sinal de vida | Crítico |
+
+A lista completa está em [`compose/observability/alerts/`](https://github.com/SEGARK-oficial/CentralOps/tree/main/compose/observability/alerts). Você já tem um Prometheus? Copie essas regras para ele e aponte o `alerting:` para o Alertmanager. No Helm, ligue `monitoring.prometheusRule.enabled` (precisa do Prometheus Operator).
+
 ### Snippets por destino
 
 Trechos para colar nos `exporters:` + `service.pipelines:` da config do Collector. Troque
@@ -349,9 +389,13 @@ Alguns instrumentos úteis para dashboards e alertas (catálogo completo em
 | `collector_quarantine_total` | counter | Eventos em quarentena. |
 | `collector_watermark_lag_seconds{integration_id,stream}` | gauge | **Atraso real** da coleta: `agora − posição do cursor na linha do tempo do fornecedor`. É o único sinal que denuncia um coletor que roda sem erro e mesmo assim está horas para trás. Só existe para fontes com cursor por data. |
 | `collector_cycles_skipped_locked_total{integration_id,stream}` | counter | Ciclos pulados porque o ciclo anterior do mesmo fluxo ainda rodava. Subindo de forma sustentada ⇒ o ciclo passou a durar mais que o intervalo agendado, ou seja, há acúmulo. |
+| `collector_cycles_total{integration_id,stream,outcome}` | counter | Ciclos de coleta por resultado: `ok`, `capped` (bateu no teto), `stalled` (não avançou) e `error`. |
+| `collector_parked_head_age_seconds` | gauge | Idade do lote mais antigo esperando um destino. |
+| `collector_syslog_dropped_total{reason}` | counter | Eventos que o receptor syslog perdeu, com o motivo. |
+| `collector_syslog_spool_used_ratio` | gauge | Quanto do disco do receptor syslog está em uso, de 0 a 1. |
 
-:::tip[O alerta que faltava]
-`collector_cursor_lag_seconds` **não** serve para alertar sobre atraso de dado — ele é derivado da última coleta bem-sucedida e marca zero mesmo num coletor horas atrás. Para atraso real, alerte em cima de `collector_watermark_lag_seconds` (por exemplo, acima de 1800 s por 15 min) **conjugado** com `increase(collector_cycles_skipped_locked_total[15m]) > 0` — os dois juntos, nunca o primeiro sozinho. Watermark parado sem ciclo pulado é fonte sem eventos no período (o caso normal de quem tem [filtro de coleta](../pipelines/collection-filters.md) ligado), e alertar nisso queima o alerta na primeira semana. O contexto está em [Eventos chegando horas depois](../runbooks/collection-lag-backlog.md).
+:::tip[Fonte quieta não é fonte atrasada]
+Não crie alerta só com `collector_watermark_lag_seconds`. Quando a fonte não tem evento novo, esse número sobe mesmo com a coleta em dia, e você passa a ignorar o aviso. A regra `CentralOpsCollectionLagHigh` só dispara quando, além do atraso, algum ciclo da última hora bateu no teto, não avançou ou falhou. `collector_cursor_lag_seconds` também não serve: ele marca zero até em um coletor horas atrás. Mais em [Eventos chegando horas depois](../runbooks/collection-lag-backlog.md).
 :::
 
 ---

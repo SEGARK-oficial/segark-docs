@@ -128,17 +128,27 @@ Cuando el destino está sobrecargado (rechazos por **exceso de solicitudes**, **
 
 Los lotes estacionados se guardan por **7 días** (por defecto). Pasado ese plazo, el data-plane los borra y los eventos se pierden. Para un destino que va a estar fuera por más tiempo, pide al administrador de la plataforma que aumente la retención del estacionamiento (`KAFKA_PARKED_RETENTION_MS`) antes del plazo, o que apague las rutas que apuntan a él.
 
+### Si la cola de espera baja despacio {#se-a-fila-de-espera-cai-devagar}
+
+CentralOps junta los lotes del mismo destino y de la misma organización en una sola solicitud, y mantiene hasta cuatro solicitudes al mismo tiempo. Si aun así la cola no baja, el destino recibe más de lo que logra grabar. En este orden:
+
+1. Averigua en el destino por qué tarda cada solicitud.
+2. Si aguanta más, aumenta `KAFKA_PARKED_INFLIGHT_PER_PARTITION`.
+3. Para ganar tiempo, aumenta `KAFKA_PARKED_RETENTION_MS`.
+
+Los valores predeterminados están en [Configuración](../deployment/configuration.md#data-plane-dedupe-e-estacionamento). Un destino configurado para entregar en orden sigue recibiendo una solicitud por vez.
+
 ## Prevención {#prevenção}
 
 Para reducir la posibilidad de que un destino caiga sin aviso:
 
 - **Prueba la conexión periódicamente.** Usa el botón de **probar conexión** en **Enruta → Destinos** de vez en cuando, especialmente en destinos cuyas credenciales expiran (tokens de corta duración, claves rotadas por el equipo de nube).
 - **Monitorea el estacionamiento y la cola de reenvío.** En **Enruta → Destinos**, el aviso **Esperando que el destino vuelva** y una cola de reenvío que sube son las primeras señales de un destino con problemas.
-- **Usa las alertas listas.** Quien integra CentralOps con Prometheus recibe dos alertas del estacionamiento: **lotes esperando hace 30 minutos** (destino fuera de línea) y **lote estacionado hace más de 5 días** (crítico: cerca del plazo de 7 días).
+- **Activa las alertas listas.** Dos de ellas tratan de la cola de espera: **lotes esperando hace 30 minutos** (aviso) y **lote esperando hace más de 5 días** (crítica, porque a los 7 días se borra). Consulta [Alertas listas](../operations/observability.md#alertas-prontos).
 - **Sigue la salud del pipeline.** La pantalla **Visión general → Salud del pipeline** muestra la salud general de la entrega y ayuda a identificar destinos degradados antes de una caída completa.
 - **Mantén las credenciales al día.** Acuerda con los equipos dueños de los destinos (Splunk, nube, Kafka) un aviso antes de rotar credenciales, para rotar la credencial en CentralOps en la misma ventana.
 
-> El envío automático de notificaciones (Slack, e-mail) cuando la cola de reenvío supera un límite está en el roadmap y aún no está disponible en la interfaz. Por ahora, usa el seguimiento manual descrito arriba.
+> La consola todavía no envía notificaciones. Para recibirlas por correo, Telegram o Teams, usa el Alertmanager que viene con el stack de observabilidad.
 
 ## Cuándo escalar {#quando-escalar}
 

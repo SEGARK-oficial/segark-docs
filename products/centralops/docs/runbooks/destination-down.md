@@ -128,17 +128,27 @@ Quando o destino está sobrecarregado (rejeições por **excesso de requisiçõe
 
 Os lotes estacionados ficam guardados por **7 dias** (padrão). Passado esse prazo, o data-plane os apaga e os eventos se perdem. Para um destino que vai ficar fora por mais tempo, peça ao administrador da plataforma para aumentar a retenção do estacionamento (`KAFKA_PARKED_RETENTION_MS`) antes do prazo, ou para desligar as rotas que apontam para ele.
 
+### Se a fila de espera cai devagar
+
+O CentralOps junta os lotes do mesmo destino e da mesma organização em uma requisição só, e mantém até quatro requisições ao mesmo tempo. Se mesmo assim a fila não cai, o destino está recebendo mais do que consegue gravar. Nesta ordem:
+
+1. Veja no destino por que cada requisição demora.
+2. Se ele aguenta mais, aumente `KAFKA_PARKED_INFLIGHT_PER_PARTITION`.
+3. Para ganhar tempo, aumente `KAFKA_PARKED_RETENTION_MS`.
+
+Os valores padrão estão em [Configuração](../deployment/configuration.md#data-plane-dedupe-e-estacionamento). Destino configurado para entregar em ordem continua recebendo uma requisição por vez.
+
 ## Prevenção
 
 Para reduzir a chance de um destino cair sem aviso:
 
 - **Teste a conexão periodicamente.** Use o botão de **testar conexão** em **Roteia → Destinos** de tempos em tempos, especialmente em destinos cujas credenciais expiram (tokens de curta duração, chaves rotacionadas pela equipe de nuvem).
 - **Monitore o estacionamento e a fila de reenvio.** Em **Roteia → Destinos**, o aviso **Esperando o destino voltar** e uma fila de reenvio que sobe são os primeiros sinais de um destino com problema.
-- **Use os alertas prontos.** Quem integra o CentralOps ao Prometheus recebe dois alertas do estacionamento: **lotes esperando há 30 minutos** (destino fora do ar) e **lote estacionado há mais de 5 dias** (crítico: perto do prazo de 7 dias).
+- **Ligue os alertas prontos.** Dois deles tratam da fila de espera: **lotes esperando há 30 minutos** (aviso) e **lote esperando há mais de 5 dias** (crítico, porque aos 7 dias ele é apagado). Ver [Alertas prontos](../operations/observability.md#alertas-prontos).
 - **Acompanhe a saúde do pipeline.** A tela **Visão geral → Saúde do pipeline** mostra a saúde geral da entrega e ajuda a identificar destinos degradados antes de uma queda completa.
 - **Mantenha as credenciais em dia.** Combine com as equipes donas dos destinos (Splunk, nuvem, Kafka) um aviso antes de rotacionar credenciais, para girar a credencial no CentralOps na mesma janela.
 
-> O envio automático de notificações (Slack, e-mail) quando a fila de reenvio passa de um limite está no roadmap e ainda não está disponível na interface. Por enquanto, use o acompanhamento manual descrito acima.
+> O console ainda não manda notificação. Para receber por e-mail, Telegram ou Teams, use o Alertmanager que vem com a stack de observabilidade.
 
 ## Quando escalar
 
