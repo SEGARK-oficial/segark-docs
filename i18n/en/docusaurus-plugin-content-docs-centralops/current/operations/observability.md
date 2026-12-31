@@ -231,6 +231,46 @@ docker compose up -d
 Then, point the `OTEL_EXPORTER_OTLP_ENDPOINT` of the `collector-*` services to that
 Collector (`http://otel-collector:4318` on the same Docker network, or `http://<host>:4318`).
 
+### Ready-made alerts {#alertas-prontos}
+
+The reference stack ships with the alert rules and Alertmanager. **Out of the box nobody is notified**: alerts only show up on the Prometheus screen until you pick a channel.
+
+To get them by email, Telegram, or Teams:
+
+1. In `compose/observability/alertmanager.yml`, uncomment the channel you want and change the name on the two lines marked `CANAL`.
+2. Save the password or token in `compose/observability/secrets/`, in the file the channel asks for (`smtp`, `telegram`, or `teams`). Only the container needs to read it:
+
+   ```bash
+   cd compose/observability
+   sudo chown 65534 secrets/telegram && sudo chmod 600 secrets/telegram
+   ```
+
+3. Start Alertmanager and send a test alert:
+
+   ```bash
+   docker compose up -d alertmanager
+   docker compose exec alertmanager amtool alert add TesteDeCanal severity=critical \
+     --annotation=summary="teste de canal" --alertmanager.url=http://localhost:9093
+   ```
+
+A critical alert repeats every 4 hours while it lasts; a warning, every 24 hours.
+
+The ones that matter most day to day:
+
+| Alert | What it means | Level |
+|---|---|---|
+| `CentralOpsCollectionStopped` | A collection failed on every attempt in the last hour | Critical |
+| `CentralOpsCollectionLagHigh` | A collection is more than 1 hour behind and cannot keep up with the volume | Warning |
+| `CentralOpsParkedNearRetention` | A batch has been waiting for a destination for more than 5 days, and is deleted at 7 | Critical |
+| `CentralOpsParkedBacklog` | Batches have been waiting for a destination for 30 minutes | Warning |
+| `CentralOpsRawProcessingToDLQ` | Events stopped before reaching a destination | Critical |
+| `CentralOpsDLQGrowing` | A destination is refusing events | Warning |
+| `CentralOpsSyslogDroppingEvents` | The syslog receiver is losing events | Critical |
+| `CentralOpsSyslogSpoolFilling` | The syslog receiver's disk is above 70% | Warning |
+| `CentralOpsSyslogReceiverSilent` | The syslog receiver stopped showing signs of life | Critical |
+
+The full list is in [`compose/observability/alerts/`](https://github.com/SEGARK-oficial/CentralOps/tree/main/compose/observability/alerts). Already have a Prometheus? Copy these rules into it and point its `alerting:` at Alertmanager. In Helm, turn on `monitoring.prometheusRule.enabled` (it needs the Prometheus Operator).
+
 ### Snippets per destination {#snippets-por-destino}
 
 Snippets to paste into the `exporters:` + `service.pipelines:` of the Collector config. Replace
@@ -349,9 +389,13 @@ A few useful instruments for dashboards and alerts (full catalog in
 | `collector_quarantine_total` | counter | Events in quarantine. |
 | `collector_watermark_lag_seconds{integration_id,stream}` | gauge | **Real lag** of collection: `now − cursor position on the vendor's timeline`. It is the only signal that exposes a collector that runs without errors and is still hours behind. It only exists for sources with a date-based cursor. |
 | `collector_cycles_skipped_locked_total{integration_id,stream}` | counter | Cycles skipped because the previous cycle of the same flow was still running. Rising steadily ⇒ the cycle now takes longer than the scheduled interval, that is, there is a backlog. |
+| `collector_cycles_total{integration_id,stream,outcome}` | counter | Collection cycles by result: `ok`, `capped` (hit the cap), `stalled` (did not advance), and `error`. |
+| `collector_parked_head_age_seconds` | gauge | Age of the oldest batch waiting for a destination. |
+| `collector_syslog_dropped_total{reason}` | counter | Events the syslog receiver lost, with the reason. |
+| `collector_syslog_spool_used_ratio` | gauge | How much of the syslog receiver's disk is in use, from 0 to 1. |
 
-:::tip[The alert that was missing]
-`collector_cursor_lag_seconds` is **not** suitable for alerting on data lag — it is derived from the last successful collection and reads zero even on a collector hours behind. For real lag, alert on `collector_watermark_lag_seconds` (for example, above 1800 s for 15 min) **combined with** `increase(collector_cycles_skipped_locked_total[15m]) > 0` — both together, never the first alone. A stalled watermark without a skipped cycle is a source with no events in the period (the normal case for anyone with a [collection filter](../pipelines/collection-filters.md) on), and alerting on that burns out the alert in the first week. The context is in [Events arriving hours late](../runbooks/collection-lag-backlog.md).
+:::tip[A quiet source is not a late source]
+Do not build an alert on `collector_watermark_lag_seconds` alone. When the source has no new events, that number grows even with collection up to date, and you end up ignoring the alert. The `CentralOpsCollectionLagHigh` rule only fires when, besides the lag, some cycle in the last hour hit the cap, did not advance, or failed. `collector_cursor_lag_seconds` does not work either: it reads zero even on a collector that is hours behind. More in [Events arriving hours late](../runbooks/collection-lag-backlog.md).
 :::
 
 ---

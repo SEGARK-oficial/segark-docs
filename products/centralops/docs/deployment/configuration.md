@@ -112,6 +112,11 @@ rota. Veja [Roteamento](../outputs/routing.md).
 | `KAFKA_PARKED_RETENTION_MS` | `604800000` (7 dias) | Quanto tempo um lote espera no estacionamento por um destino fora do ar. Passado o prazo, o lote é apagado. |
 | `KAFKA_PARKED_HOLD_SECONDS` | `30` | Intervalo entre tentativas de entregar um lote estacionado enquanto o destino segue fora. |
 | `KAFKA_PARKED_MAX_INFLIGHT` | `8` | Quantas partições do estacionamento drenam ao mesmo tempo. Um destino lento não segura a volta dos outros enquanto houver vaga. |
+| `KAFKA_PARKED_INFLIGHT_PER_PARTITION` | `4` | Quantas requisições o dreno mantém ao mesmo tempo, por partição. |
+| `KAFKA_PARKED_COALESCE_MAX_EVENTS` | `500` | Máximo de eventos que o dreno junta em uma requisição. `1` desliga a junção. |
+| `KAFKA_PARKED_COALESCE_MAX_BYTES` | `1048576` (1 MiB) | Tamanho máximo dessa requisição. |
+
+No Helm, os ajustes do dreno ficam em `dataPlane.dispatcher.tuning`. Quando usar cada um: [Se a fila de espera cai devagar](../runbooks/destination-down.md#se-a-fila-de-espera-cai-devagar).
 
 ## Contagem diária por integração
 

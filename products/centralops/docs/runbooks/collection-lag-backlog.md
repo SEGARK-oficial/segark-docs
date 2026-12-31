@@ -147,11 +147,22 @@ Depois de pular:
 2. **Ligue o filtro de coleta** (passo 4) antes de qualquer outra coisa. Sem isso, o acúmulo volta a se formar pelo mesmo motivo e você terá de pular de novo.
 3. Se o período pulado for necessário depois, ele só volta por **[backfill](../pipelines/backfill.md) com o filtro desligado** — e o backfill de um intervalo de horas em alto volume não é rápido. Planeje-o para fora do pico.
 
+## Se você chegou aqui por um alerta
+
+- `CentralOpsCollectionStopped`: abra a integração e leia o último erro. Corrija a credencial, a permissão ou a rede. Não use o **Reset** antes disso: ele recomeça de um ponto recente e pula o que ficou sem ler.
+- `CentralOpsCollectionLagHigh`: siga os passos 1 a 4 desta página.
+- `CentralOpsRawProcessorLagHigh`: o processamento não acompanha a entrada. Aumente as réplicas do `collector-raw-processor`. Os eventos esperam até 24 horas.
+- `CentralOpsRawProcessingRetrying`: confira se Postgres, Redis e Kafka estão no ar. Nada se perde enquanto a fila durar (24 horas).
+- `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: veja [Se o broker cair](../integrations/syslog-receiver.md#se-o-broker-cair) e [Rajadas em UDP](../integrations/syslog-receiver.md#rajadas-em-udp).
+- `CentralOpsSyslogReceiverSilent`: veja se o container `syslog-receiver` está no ar e leia o log dele.
+
+Duas causas de coleta parada foram corrigidas na 2.31.0: evento grande demais e busca expirada na Sophos. Se a sua coleta parou por uma delas, atualize e não use o **Reset**. Ela volta de onde parou.
+
 ## Como prevenir
 
 - **Inclua o Atraso dos dados na ronda matinal, sempre lido junto da etiqueta Backlog.** É o único número que denuncia um coletor que roda sem erro e está no passado — mas sozinho ele não distingue isso de uma fonte simplesmente silenciosa, e num fluxo com filtro de coleta o silêncio é o normal. Veja [Saúde do Pipeline](../operations/pipeline-health.md).
 - **Sempre que criar uma regra de roteamento que descarta muito volume, pergunte se o corte cabe na coleta.** Descartar no roteamento economiza entrega; filtrar na coleta economiza transporte. Se o descarte é grande, a economia certa é a segunda.
-- **Alerte fora da plataforma** em `collector_watermark_lag_seconds` (por exemplo, acima de 1800 s por 15 minutos) **em conjunto** com `collector_cycles_skipped_locked_total` — nunca no primeiro sozinho, que dispara em qualquer fluxo esparso. Veja [Observabilidade](../operations/observability.md).
+- **Ligue os alertas prontos.** Eles separam a coleta atrasada da fonte que só está quieta. Ver [Alertas prontos](../operations/observability.md#alertas-prontos).
 - **Depois de conectar uma fonte nova de alto volume**, confira o Atraso dos dados nas primeiras 24 horas: é quando o descompasso entre volume e teto de ciclo aparece.
 
 ## Próximos passos

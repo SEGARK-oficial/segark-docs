@@ -147,11 +147,22 @@ Después de omitir:
 2. **Activa el filtro de recolección** (paso 4) antes que cualquier otra cosa. Sin eso, la acumulación vuelve a formarse por el mismo motivo y tendrás que omitir de nuevo.
 3. Si el período omitido se necesita después, solo vuelve mediante un **[backfill](../pipelines/backfill.md) con el filtro desactivado** — y el backfill de un intervalo de horas con alto volumen no es rápido. Planifícalo fuera del pico.
 
+## Si llegaste aquí por una alerta {#se-você-chegou-aqui-por-um-alerta}
+
+- `CentralOpsCollectionStopped`: abre la integración y lee el último error. Corrige la credencial, el permiso o la red. No uses **Reset** antes de eso: recomienza desde un punto reciente y salta lo que quedó sin leer.
+- `CentralOpsCollectionLagHigh`: sigue los pasos 1 a 4 de esta página.
+- `CentralOpsRawProcessorLagHigh`: el procesamiento no sigue el ritmo de la entrada. Aumenta las réplicas de `collector-raw-processor`. Los eventos esperan hasta 24 horas.
+- `CentralOpsRawProcessingRetrying`: revisa que Postgres, Redis y Kafka estén en línea. No se pierde nada mientras dure la cola (24 horas).
+- `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: consulta [Si el broker se cae](../integrations/syslog-receiver.md#se-o-broker-cair) y [Ráfagas en UDP](../integrations/syslog-receiver.md#rajadas-em-udp).
+- `CentralOpsSyslogReceiverSilent`: mira si el contenedor `syslog-receiver` está en línea y lee su log.
+
+En la 2.31.0 se corrigieron dos causas de recolección detenida: un evento demasiado grande y una búsqueda expirada en Sophos. Si la tuya se detuvo por una de ellas, actualiza y no uses **Reset**. Vuelve desde donde se detuvo.
+
 ## Cómo prevenir {#como-prevenir}
 
 - **Incluye el Retraso de los datos en la ronda matutina, siempre leído junto con la etiqueta Backlog.** Es el único número que delata a un colector que corre sin error y está en el pasado — pero por sí solo no lo distingue de una fuente simplemente silenciosa, y en un flujo con filtro de recolección el silencio es lo normal. Consulta [Salud del pipeline](../operations/pipeline-health.md).
 - **Siempre que crees una regla de enrutamiento que descarte mucho volumen, pregunta si el corte cabe en la recolección.** Descartar en el enrutamiento ahorra entrega; filtrar en la recolección ahorra transporte. Si el descarte es grande, el ahorro correcto es el segundo.
-- **Alerta fuera de la plataforma** sobre `collector_watermark_lag_seconds` (por ejemplo, por encima de 1800 s durante 15 minutos) **en conjunto** con `collector_cycles_skipped_locked_total` — nunca solo sobre el primero, que se dispara en cualquier flujo disperso. Consulta [Observabilidad](../operations/observability.md).
+- **Activa las alertas listas.** Separan la recolección atrasada de la fuente que solo está callada. Consulta [Alertas listas](../operations/observability.md#alertas-prontos).
 - **Después de conectar una fuente nueva de alto volumen**, revisa el Retraso de los datos en las primeras 24 horas: es cuando aparece el desajuste entre el volumen y el tope de ciclo.
 
 ## Próximos pasos {#próximos-passos}
