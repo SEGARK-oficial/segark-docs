@@ -203,12 +203,47 @@ boot (`edition=`) ou a tela **Configurações → Licença**.
 - **Helm:** `helm rollback centralops` volta para a revisão anterior.
 
 :::warning[Antes de voltar, veja se a versão mudou o banco]
-A imagem antiga não sobe com o banco de uma versão mais nova: o boot falha com `Can't locate revision`. Nesse caso, desfaça a migração antes de trocar a imagem. A [2.31.0](#2310) é um desses casos, e a nota dela traz os comandos.
+A imagem antiga não sobe com o banco de uma versão mais nova: o boot falha com `Can't locate revision`. Nesse caso, desfaça a migração antes de trocar a imagem. A [2.32.0](#2320) e a [2.31.0](#2310) são desses casos, e as notas delas trazem os comandos.
 :::
 
 ## Notas da versão
 
 Aqui ficam só as versões que pedem algum cuidado. Leia as que estão entre a sua e a de destino **antes** de atualizar. A lista completa do que mudou está no [histórico de atualizações](../changelog.md).
+
+### 2.32.0
+
+A atualização é a de rotina e não quebra compatibilidade. Nada muda para quem não usar os agentes.
+
+**Novo para você usar:** o [agente de coleta](../integrations/collection-agent.md). Você instala na rede do cliente, ele recebe syslog, guarda em disco se a internet cair e entrega por HTTPS. O cadastro e o acompanhamento ficam em **Coleta -> Agentes**.
+
+**Confira depois de atualizar:**
+
+- Copiou as regras de alerta para o seu Prometheus? Copie de novo. Há dois alertas novos, para agente mudo e para perda de eventos.
+- Usa um compose próprio? Acrescente `SERVICE_ROLE=api` ao serviço da API. Sem isso, ela aparece como `unknown` nas métricas.
+
+**Para voltar à 2.31.0:** desfaça a migração com a imagem nova e só então troque a imagem.
+
+```bash
+# ainda com a imagem nova
+docker compose -f compose/docker-compose.yml stop
+docker compose -f compose/docker-compose.yml start postgres
+docker compose -f compose/docker-compose.yml run --rm --no-deps --entrypoint alembic \
+  centralops downgrade 0009_syslog_source_timezone
+
+# volte IMAGE_TAG para a anterior no compose/.env e suba
+docker compose -f compose/docker-compose.yml up -d
+```
+
+No Enterprise, use os dois `-f` em todos os comandos. No Kubernetes, rode os dois em seguida:
+
+```bash
+kubectl -n centralops exec deploy/centralops-api -- alembic downgrade 0009_syslog_source_timezone
+helm -n centralops rollback centralops
+```
+
+Voltar apaga o cadastro dos agentes e desativa as fontes ligadas a eles. Os agentes instalados param de entregar. Ao atualizar de novo, é preciso cadastrar todos outra vez, e o que estiver na fila deles pode se perder.
+
+Para voltar a uma versão anterior à 2.31.0, siga só a [nota da 2.31.0](#2310). O comando dela desfaz as duas migrações.
 
 ### 2.31.0
 

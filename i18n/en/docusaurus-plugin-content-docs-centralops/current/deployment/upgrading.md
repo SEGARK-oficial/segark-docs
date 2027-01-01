@@ -203,12 +203,47 @@ the boot log (`edition=`) or the **Settings → License** screen.
 - **Helm:** `helm rollback centralops` goes back to the previous revision.
 
 :::warning[Before going back, check whether the version changed the database]
-The old image does not start on the database of a newer version: boot fails with `Can't locate revision`. In that case, undo the migration before changing the image. [2.31.0](#2310) is one of those cases, and its note has the commands.
+The old image does not start on the database of a newer version: boot fails with `Can't locate revision`. In that case, undo the migration before changing the image. [2.32.0](#2320) and [2.31.0](#2310) are among those cases, and their notes have the commands.
 :::
 
 ## Release notes {#notas-da-versão}
 
 Only the versions that need some care are listed here. Read the ones between yours and the target **before** you upgrade. The full list of changes is in the [changelog](/changelog.md).
+
+### 2.32.0 {#2320}
+
+This is a routine upgrade and it does not break compatibility. Nothing changes if you do not use agents.
+
+**New for you to use:** the [collection agent](../integrations/collection-agent.md). You install it in the client's network, it receives syslog, keeps events on disk if the internet drops, and delivers over HTTPS. You create and follow agents in **Collect -> Agents**.
+
+**Check after upgrading:**
+
+- Did you copy the alert rules into your Prometheus? Copy them again. There are two new alerts, for a silent agent and for lost events.
+- Do you use your own compose file? Add `SERVICE_ROLE=api` to the API service. Without it, the API shows as `unknown` in the metrics.
+
+**To go back to 2.31.0:** undo the migration with the new image, and only then change the image.
+
+```bash
+# still on the new image
+docker compose -f compose/docker-compose.yml stop
+docker compose -f compose/docker-compose.yml start postgres
+docker compose -f compose/docker-compose.yml run --rm --no-deps --entrypoint alembic \
+  centralops downgrade 0009_syslog_source_timezone
+
+# set IMAGE_TAG back to the previous one in compose/.env and start
+docker compose -f compose/docker-compose.yml up -d
+```
+
+On Enterprise, use both `-f` files in every command. On Kubernetes, run the two one after the other:
+
+```bash
+kubectl -n centralops exec deploy/centralops-api -- alembic downgrade 0009_syslog_source_timezone
+helm -n centralops rollback centralops
+```
+
+Going back deletes the registered agents and disables the sources linked to them. Installed agents stop delivering. When you upgrade again, you have to create all of them once more, and whatever is in their queues may be lost.
+
+To go back to a version before 2.31.0, follow only the [2.31.0 note](#2310). Its command undoes both migrations.
 
 ### 2.31.0 {#2310}
 

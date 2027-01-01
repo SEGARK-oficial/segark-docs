@@ -155,6 +155,8 @@ After skipping:
 - `CentralOpsRawProcessingRetrying`: check that Postgres, Redis, and Kafka are up. Nothing is lost while the queue lasts (24 hours).
 - `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: see [If the broker goes down](../integrations/syslog-receiver.md#se-o-broker-cair) and [UDP bursts](../integrations/syslog-receiver.md#rajadas-em-udp).
 - `CentralOpsSyslogReceiverSilent`: check that the `syslog-receiver` container is up and read its log.
+- `CentralOpsEdgeAgentSilent`: check that the agent's server is on, has network, and can reach CentralOps over HTTPS. On it, read `journalctl -u centralops-agent`. What it already received is stored on disk.
+- `CentralOpsEdgeAgentDroppingEvents`: open the agent on the screen and look at the queue. If it is full, the problem is the connection to CentralOps. If it is empty, it was a UDP burst: use TCP on the device. See [What can be lost](../integrations/collection-agent.md#o-que-pode-se-perder).
 
 Two causes of stopped collection were fixed in 2.31.0: an event that is too large and an expired search in Sophos. If one of them stopped your collection, upgrade and do not use **Reset**. It resumes where it left off.
 

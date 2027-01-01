@@ -268,6 +268,8 @@ Las que más importan en el día a día:
 | `CentralOpsSyslogDroppingEvents` | El receptor syslog está perdiendo eventos | Crítica |
 | `CentralOpsSyslogSpoolFilling` | El disco del receptor syslog pasó del 70% | Aviso |
 | `CentralOpsSyslogReceiverSilent` | El receptor syslog dejó de dar señales de vida | Crítica |
+| `CentralOpsEdgeAgentSilent` | Un [agente de recolección](../integrations/collection-agent.md) lleva más de 10 minutos sin dar señal | Crítica |
+| `CentralOpsEdgeAgentDroppingEvents` | Un agente de recolección perdió eventos en los últimos 15 minutos | Crítica |
 
 La lista completa está en [`compose/observability/alerts/`](https://github.com/SEGARK-oficial/CentralOps/tree/main/compose/observability/alerts). ¿Ya tienes un Prometheus? Copia esas reglas y apunta su `alerting:` a Alertmanager. En Helm, activa `monitoring.prometheusRule.enabled` (necesita Prometheus Operator).
 
@@ -393,6 +395,8 @@ Algunos instrumentos útiles para dashboards y alertas (catálogo completo en
 | `collector_parked_head_age_seconds` | gauge | Edad del lote más antiguo que espera un destino. |
 | `collector_syslog_dropped_total{reason}` | counter | Eventos que perdió el receptor syslog, con el motivo. |
 | `collector_syslog_spool_used_ratio` | gauge | Cuánto del disco del receptor syslog está en uso, de 0 a 1. |
+| `collector_edge_agent_events_total{agent_id,outcome}` | counter | Eventos entregados por cada agente de recolección. `unknown_source` son los de un equipo sin fuente. |
+| `collector_edge_agent_last_seen_timestamp_seconds{agent_id}` | gauge | Hora de la última señal del agente. |
 
 :::tip[Una fuente callada no es una fuente atrasada]
 No crees una alerta solo con `collector_watermark_lag_seconds`. Cuando la fuente no tiene eventos nuevos, ese número sube aunque la recolección esté al día, y terminas ignorando el aviso. La regla `CentralOpsCollectionLagHigh` solo se dispara cuando, además del retraso, algún ciclo de la última hora llegó al tope, no avanzó o falló. `collector_cursor_lag_seconds` tampoco sirve: marca cero incluso en un colector con horas de retraso. Más en [Eventos que llegan horas después](../runbooks/collection-lag-backlog.md).

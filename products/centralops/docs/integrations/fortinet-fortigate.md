@@ -6,20 +6,21 @@ description: Envie os logs do FortiGate ao CentralOps por syslog, direto ou com 
 
 # Fortinet FortiGate
 
-O FortiGate envia os logs por syslog. Há dois caminhos até o CentralOps, e os dois geram o mesmo evento no final.
+O FortiGate envia os logs por syslog. Há três caminhos até o CentralOps, e todos geram o mesmo evento no final.
 
-| | Direto | Com Vector |
-|---|---|---|
-| Como funciona | O FortiGate envia para o [receptor syslog](./syslog-receiver.md) | O FortiGate envia para um Vector na sua rede, e ele repassa por HTTPS |
-| O que instalar | Nada | Um container com Vector |
-| Se o link com o CentralOps cair | Em UDP, o evento se perde | O Vector guarda em disco e reenvia |
-| Escolha quando | O FortiGate alcança o CentralOps pela rede interna ou VPN | O caminho passa pela internet ou o link é instável |
+| | Direto | Com o agente | Com Vector |
+|---|---|---|---|
+| Como funciona | O FortiGate envia para o [receptor syslog](./syslog-receiver.md) | O FortiGate envia para o [agente de coleta](./collection-agent.md) na rede do cliente, e ele repassa por HTTPS | O FortiGate envia para um Vector na sua rede, e ele repassa por HTTPS |
+| O que instalar | Nada | Um pacote `.deb` ou `.rpm` | Um container com Vector |
+| Se o link com o CentralOps cair | Em UDP, o evento se perde | O agente guarda em disco e reenvia | O Vector guarda em disco e reenvia |
+| Escolha quando | O FortiGate alcança o CentralOps pela rede interna ou VPN | O caminho passa pela internet ou o link é instável | Você já usa o Vector |
 
 ## Antes de começar
 
 - Acesso de administrador no FortiGate e no CentralOps.
 - FortiGate com a hora sincronizada por NTP.
 - **Direto:** porta 514 (UDP ou TCP) liberada do FortiGate até o CentralOps.
+- **Com o agente:** o [agente instalado](./collection-agent.md) e a porta 514 liberada do FortiGate até ele.
 - **Com Vector:** uma máquina com Docker, porta UDP 5514 liberada do FortiGate até ela e saída HTTPS (443) dela até o CentralOps.
 
 ## Passo 1: Criar a integração
@@ -54,6 +55,14 @@ end
 ```
 
 Para enviar por TCP, troque `udp` por `reliable`. Se o receptor usa outra porta no servidor, troque também o `514`.
+
+Vá para o [Passo 3](#passo-3-conferir).
+
+## Passo 2, com o agente: Cadastrar a fonte
+
+1. Siga o [Agente de coleta](./collection-agent.md) até ele aparecer **No ar**.
+2. Na página da integração, em **Fontes syslog**, cadastre a fonte como no caminho direto e, em **Por onde chega**, escolha o agente. O CIDR é o IP do FortiGate na rede do cliente.
+3. Aponte o FortiGate com os mesmos comandos do caminho direto, trocando o servidor pelo IP do agente.
 
 Vá para o [Passo 3](#passo-3-conferir).
 
@@ -135,6 +144,7 @@ Quem usa o mapping de fábrica recebe esta versão sozinho ao atualizar para a 2
 | Sintoma | O que fazer |
 |---|---|
 | Nada chega pelo caminho direto | Veja o log do receptor (`docker compose logs syslog-receiver`). Ele mostra o IP recusado quando a fonte não está cadastrada. Compare com o CIDR: um NAT no caminho troca o IP. |
+| Nada chega pelo agente | Abra o agente na tela e veja **Origens sem cadastro**. Ver a [solução de problemas](./collection-agent.md#solução-de-problemas) dele. |
 | Nada chega ao Vector | Confira o IP no FortiGate e se a UDP 5514 está liberada. `tcpdump -ni any udp port 5514` na máquina do Vector mostra se o pacote chega. |
 | O Vector mostra erro 401 | Token errado, revogado ou trocado. Emita outro, atualize o `.env` e rode `up -d` de novo. |
 | IP, porta e ação vazios | O FortiGate está em outro formato, como CEF. Volte para `set format default`. |

@@ -6,20 +6,21 @@ description: Send FortiGate logs to CentralOps over syslog, directly or through 
 
 # Fortinet FortiGate
 
-The FortiGate sends its logs over syslog. There are two ways to get them to CentralOps, and both produce the same event in the end.
+The FortiGate sends its logs over syslog. There are three ways to get them to CentralOps, and all of them produce the same event in the end.
 
-| | Direct | With Vector |
-|---|---|---|
-| How it works | The FortiGate sends to the [syslog receiver](./syslog-receiver.md) | The FortiGate sends to a Vector on your network, which forwards over HTTPS |
-| What to install | Nothing | A container with Vector |
-| If the link to CentralOps drops | Over UDP, the event is lost | Vector keeps it on disk and resends |
-| Choose it when | The FortiGate reaches CentralOps over the internal network or a VPN | The path crosses the internet or the link is unreliable |
+| | Direct | With the agent | With Vector |
+|---|---|---|---|
+| How it works | The FortiGate sends to the [syslog receiver](./syslog-receiver.md) | The FortiGate sends to the [collection agent](./collection-agent.md) in the client's network, which forwards over HTTPS | The FortiGate sends to a Vector on your network, which forwards over HTTPS |
+| What to install | Nothing | A `.deb` or `.rpm` package | A container with Vector |
+| If the link to CentralOps drops | Over UDP, the event is lost | The agent keeps it on disk and resends | Vector keeps it on disk and resends |
+| Choose it when | The FortiGate reaches CentralOps over the internal network or a VPN | The path crosses the internet or the link is unreliable | You already use Vector |
 
 ## Before you start {#antes-de-começar}
 
 - Administrator access on the FortiGate and in CentralOps.
 - FortiGate clock synchronized over NTP.
 - **Direct:** port 514 (UDP or TCP) open from the FortiGate to CentralOps.
+- **With the agent:** the [agent installed](./collection-agent.md) and port 514 open from the FortiGate to it.
 - **With Vector:** a machine with Docker, UDP port 5514 open from the FortiGate to it, and outbound HTTPS (443) from it to CentralOps.
 
 ## Step 1: Create the integration {#passo-1-criar-a-integração}
@@ -54,6 +55,14 @@ end
 ```
 
 To send over TCP, replace `udp` with `reliable`. If the receiver uses another port on the server, change `514` too.
+
+Go to [Step 3](#passo-3-conferir).
+
+## Step 2, with the agent: Register the source {#passo-2-com-o-agente-cadastrar-a-fonte}
+
+1. Follow [Collection agent](./collection-agent.md) until it shows as **Online**.
+2. On the integration page, under **Syslog sources**, register the source as in the direct path and, in **Arrives through**, choose the agent. The CIDR is the FortiGate's IP in the client's network.
+3. Point the FortiGate with the same commands as the direct path, replacing the server with the agent's IP.
 
 Go to [Step 3](#passo-3-conferir).
 
@@ -135,6 +144,7 @@ If you use the built-in mapping, you get this version automatically when you upg
 | Symptom | What to do |
 |---|---|
 | Nothing arrives on the direct path | Check the receiver log (`docker compose logs syslog-receiver`). It shows the refused IP when the source is not registered. Compare it with the CIDR: a NAT on the way changes the IP. |
+| Nothing arrives through the agent | Open the agent on the screen and look at **Unregistered origins**. See its [troubleshooting](./collection-agent.md#solução-de-problemas). |
 | Nothing reaches Vector | Check the IP on the FortiGate and that UDP 5514 is open. `tcpdump -ni any udp port 5514` on the Vector machine shows whether packets arrive. |
 | Vector shows a 401 error | The token is wrong, revoked, or was rotated. Issue another one, update the `.env`, and run `up -d` again. |
 | Empty IP, port, and action | The FortiGate is using another format, such as CEF. Go back to `set format default`. |

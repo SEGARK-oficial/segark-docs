@@ -268,6 +268,8 @@ Os que mais importam no dia a dia:
 | `CentralOpsSyslogDroppingEvents` | O receptor syslog está perdendo eventos | Crítico |
 | `CentralOpsSyslogSpoolFilling` | O disco do receptor syslog passou de 70% | Aviso |
 | `CentralOpsSyslogReceiverSilent` | O receptor syslog parou de dar sinal de vida | Crítico |
+| `CentralOpsEdgeAgentSilent` | Um [agente de coleta](../integrations/collection-agent.md) está há mais de 10 minutos sem dar sinal | Crítico |
+| `CentralOpsEdgeAgentDroppingEvents` | Um agente de coleta perdeu eventos nos últimos 15 minutos | Crítico |
 
 A lista completa está em [`compose/observability/alerts/`](https://github.com/SEGARK-oficial/CentralOps/tree/main/compose/observability/alerts). Você já tem um Prometheus? Copie essas regras para ele e aponte o `alerting:` para o Alertmanager. No Helm, ligue `monitoring.prometheusRule.enabled` (precisa do Prometheus Operator).
 
@@ -393,6 +395,8 @@ Alguns instrumentos úteis para dashboards e alertas (catálogo completo em
 | `collector_parked_head_age_seconds` | gauge | Idade do lote mais antigo esperando um destino. |
 | `collector_syslog_dropped_total{reason}` | counter | Eventos que o receptor syslog perdeu, com o motivo. |
 | `collector_syslog_spool_used_ratio` | gauge | Quanto do disco do receptor syslog está em uso, de 0 a 1. |
+| `collector_edge_agent_events_total{agent_id,outcome}` | counter | Eventos entregues por agente de coleta. `unknown_source` são os de equipamento sem fonte. |
+| `collector_edge_agent_last_seen_timestamp_seconds{agent_id}` | gauge | Hora do último sinal do agente. |
 
 :::tip[Fonte quieta não é fonte atrasada]
 Não crie alerta só com `collector_watermark_lag_seconds`. Quando a fonte não tem evento novo, esse número sobe mesmo com a coleta em dia, e você passa a ignorar o aviso. A regra `CentralOpsCollectionLagHigh` só dispara quando, além do atraso, algum ciclo da última hora bateu no teto, não avançou ou falhou. `collector_cursor_lag_seconds` também não serve: ele marca zero até em um coletor horas atrás. Mais em [Eventos chegando horas depois](../runbooks/collection-lag-backlog.md).
