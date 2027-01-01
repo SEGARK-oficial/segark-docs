@@ -16,15 +16,13 @@ The console screens (**Enrich → Enrichment**) already have a full form to crea
 
 ## Before you start: the master switch {#antes-de-começar-a-chave-mestra}
 
-All of enrichment sits behind `ENRICHMENT_ENABLED`, which ships **off** from the factory (`ENRICHMENT_ENABLED: bool = False`). With it off, everything in this guide works in the console (create a table, publish a policy, enable it, test with dry-run) and **nothing happens to real traffic**: the worker does not even load the policy.
+Enrichment ships turned on, and what turns it on and off is the **Settings → Enrichment** screen. While it is off, everything in this guide works in the console, but nothing happens to real traffic. The **Overview** tab tells you when that is the case.
 
-Turn it on in the worker's environment before expecting results:
+**Remote** lookups (VirusTotal, AbuseIPDB, GreyNoise, OTX) need one more thing: a Redis instance of their own, set up on the same screen. Without it, local lookups (tables, GeoIP, OpenCTI, TAXII) work and remote ones stay idle.
 
-```bash
-ENRICHMENT_ENABLED=true
-```
-
-**Remote** enrichment has a second requirement, `ENRICH_REDIS_URL`, pointing to a dedicated Redis instance. Without it, local enrichers (tables, OpenCTI, TAXII) work and remote ones (VirusTotal) stay off. The **Execution** tab reports this explicitly, with the reason, instead of making it look like the lookup is up.
+:::note[Environment variables]
+`ENRICHMENT_ENABLED` and `ENRICH_REDIS_URL` apply to the first start. Once the installation exists, the screen is what counts, and changing the variable has no effect.
+:::
 
 ## Through the console {#pelo-console}
 
@@ -51,7 +49,9 @@ The table is born **empty**; creating it only reserves the name and the key form
 
 ### 3. Publish the table's data {#3-publique-os-dados-da-tabela}
 
-Click the newly created table to open the version history. Paste the rows as JSON `{key: {field: value}}`, the same shape the API expects, and write a commit message:
+Click the newly created table. Under **Publish new version**, the **Spreadsheet (CSV)** option takes your inventory file or pasted content. Choose the **Key column** and the **Columns that become context**, then check the preview: it says how many rows are new, how many change, how many go away and how many are invalid. Invalid rows come first, and publishing without them requires your confirmation.
+
+If you prefer JSON, use `{key: {field: value}}`, the same shape the API expects:
 
 ```json
 {
@@ -61,21 +61,21 @@ Click the newly created table to open the version history. Paste the rows as JSO
 }
 ```
 
-Each published version is kept in the history, publishing a new one does not delete the previous one, and you can revert to any version with one click. If a key is not a valid CIDR/IP, it is **discarded and counted** as an invalid row, and the rest of the table is published normally; always check that number before moving on.
+Each published version is kept in the history, publishing a new one does not delete the previous one, and you can revert to any version with one click. If someone else publishes while you are editing, the console warns you and shows what changed instead of erasing their work.
 
 ### 4. Create the policy and write the rule {#4-crie-a-política-e-escreva-a-regra}
 
 On the **Policies** tab, click **New policy** and give it a name (`contexto-de-ativo`). Creating the policy **does not enable it**; it only takes effect after step 6.
 
-Click the newly created policy and, in the rule editor, click **Add rule**. Each rule has the same five fields as the API format, enricher, table, key source, outputs, only as a form instead of JSON:
+Click the newly created policy and, in the rule editor, click **Add rule**. Each rule has the same five fields as the API format, lookup, table, key source, outputs, only as a form instead of JSON:
 
-- **Enricher**: `table_cidr`
+- **Lookup**: **Customer table (network ranges, CIDR)**
 - **Table**: `rede-corporativa`
 - **Key source**: `normalized.src_endpoint.ip` (already filled in)
 - **Outputs**: the result field `site` writes to `_centralops.enrichment.src.site`; add a second output for `criticality`
 - **If not found**: `tag`, instead of doing nothing, marks the event with an "unrecognized" tag, useful for later routing those events to review
 
-The `_centralops.enrichment.` prefix of the "Writes to" field is fixed and not editable. It is not a style preference: outside that root, enrichment would write on top of the normalized event, and the data would not fall under PII redaction (see [What enrichment is](./overview.md#onde-o-resultado-é-escrito)).
+The `_centralops.enrichment.` prefix of the "Writes to" field is fixed and not editable. That way enrichment never writes on top of the original event (see [Where the result is written](./overview.md#onde-o-resultado-é-escrito)). If the field carries personal data, add its path to the route's redaction rules (see [Personal data](./overview.md#dados-pessoais)).
 
 Two fields prevent errors that do not raise errors:
 
@@ -103,15 +103,17 @@ This way the paid query only goes out for what the local table did not resolve.
 
 ### 5. Test before publishing {#5-teste-antes-de-publicar}
 
-Still in the editor, scroll to **Test before publishing**. Paste a sample event and, if the table does not yet have the version you want to test, a JSON of simulated tables, then click **Test**. None of this publishes data or touches real traffic.
+In the editor, the **Test before publishing** panel runs your policy against one event. Paste an event or click **Use a real event**, which brings a recent event from the organization, already normalized. Then click **Test**. The test uses the organization's published tables, publishes nothing and calls no external service.
 
-![Rule editor with dry-run result](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
+![Rule editor with the test result for each rule](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
 
-The result shows the event **after** enrichment, how many hits/misses/errors each rule had, and how many bytes the enrichment would add. Adjust the rule and test again as many times as you need; only publish when the result matches what you expect.
+Each rule answers for itself: **matched**, with the fields it would write; **not found**; **does not apply**, with the condition or field that was missing; or **not tested**, when it depends on an external provider. Below it you see the event as it would leave after the rules. Adjust the rule and test again as many times as you need; only publish when the result matches what you expect.
 
 ### 6. Publish the version and enable {#6-publique-a-versão-e-habilite}
 
-Write a commit message and click **Publish version**. With a published version, the **Enable** button at the top of the modal becomes available; click it for the policy to start applying to new events of this organization.
+The bar at the bottom sums up what this publication changes. Write a message and click **Publish v1**. Once a version is published, click **Enable** at the top of the page so the policy applies to new events of this organization.
+
+If another version took effect while you were editing, the console warns you before saving, tells you what changed and lets you choose between **Reload** and **Publish over it**. What you wrote is not lost.
 
 :::warning[One policy per organization]
 The worker applies **only one** policy per organization. That is why the console **refuses to enable a second one** while another is in force (the API returns `409 enrichment.policy_already_active` with the name of the one in force): to switch, disable the old one and enable the new one.
@@ -129,11 +131,14 @@ In the history, **Load in editor** brings the rules of any old version to review
 
 ### 7. Monitor {#7-acompanhe}
 
-The **Tables** and **Policies** tabs show the configuration state: entries and size of each table, whether a policy is active, how many rules it has.
+Start with the **Overview** tab. It answers two questions for the chosen organization:
 
-To know whether enrichment is **actually working**, use the **Execution** tab. It answers two different questions, on purpose:
+- **Is it working?** The step by step list checks policy, cache, sources, tables and the most recent lookups. It only turns green when lookups are being answered. A complete setup with no lookup shows as "not proven to work yet", and a recent failure takes the green away even if everything worked an hour earlier.
+- **Is it paying off?** Each rule shows how many times it found context, how many it did not and how many got no answer. When the cause can be verified, it appears next to the rule, for example "the table is empty" or "no mapping writes this field".
 
-**Lookups** lists each attempt to fetch data, with the provider's message when it fails. This is where wrong tokens (`401 Unauthorized`), broken DNS and an empty TAXII collection appear, without having to open the worker log. There is one record per table load (one per collection cycle) and one per remote lookup (one per batch). There is no per-event record, and that is a design limit: writing per event would turn the diagnostic log into a bottleneck on the hot path.
+To investigate, open the **Execution** tab. If something fails, the [troubleshooting guide](../runbooks/enrichment.md) explains what to do for each reason.
+
+**Lookups** lists each attempt to fetch data, with the provider's message when it fails. This is where wrong tokens (`401 Unauthorized`), broken DNS and an empty TAXII collection appear, without having to open the worker log. There is one record per table load, which only happens when the version changes or the feed expires, and one per remote lookup, one per batch. There is no per-event record, and that is a design limit: writing per event would turn the diagnostic log into a bottleneck on the hot path.
 
 **Per-rule hit rate** shows how much each rule matched in the window. A rule that was at a 90% hit rate and went to zero **with lookups working** changed format at the source, not credentials. A rule that did not fire at all appears as "Did not fire in the window", not as 0% hit rate: the two situations call for opposite actions, and confusing them sends you to fiddle with the table when the problem is the policy being off.
 
@@ -471,11 +476,11 @@ Two important differences to consider before using an external source:
 
 ### The policy does nothing after being enabled {#a-política-não-faz-nada-depois-de-habilitada}
 
-Open the **Execution** tab and look at **Lookups** first. What you see there separates the two cases:
+Start with the **Overview** tab: if a step is missing, it tells you which one. With everything set up, open the **Execution** tab and look at **Lookups**. What you see there separates the two cases:
 
 | What appears | What it is | What to do |
 |---|---|---|
-| Nothing recorded | No cycle ran with the policy active, or `ENRICHMENT_ENABLED` is off | Check the master flag, whether an integration is collecting, and whether the policy is enabled |
+| Nothing recorded | No cycle ran with the policy active, or enrichment is off | Check **Settings → Enrichment**, whether an integration is collecting, and whether the policy is enabled |
 | Lookup with error (`401`, DNS, timeout) | Credential or network | Fix the source on the **Sources** tab and use **Test connection** |
 | Lookup OK, rule at "Did not fire" | The gate never passed, or the key's field never existed on the event | Review **When to apply** (the tag it expects may never be written, and a gate with an empty field or list never matches) and check **Key source** against a real event in the dry-run |
 | Lookup OK, 0% hit rate | The key exists but does not match the table's content | Compare the field's real value with the keys published in the table |

@@ -16,15 +16,13 @@ Las pantallas de la consola (**Enriquece → Enriquecimiento**) ya tienen un for
 
 ## Antes de empezar: la llave maestra {#antes-de-começar-a-chave-mestra}
 
-Todo el enriquecimiento está detrás de `ENRICHMENT_ENABLED`, que viene **desactivada** de fábrica (`ENRICHMENT_ENABLED: bool = False`). Con ella desactivada, todo lo de esta guía funciona en la consola (crear tabla, publicar política, habilitar, probar con dry-run) y **no pasa nada con el tráfico real**: el worker ni siquiera carga la política.
+El enriquecimiento viene activado de fábrica, y lo que lo enciende y apaga es la pantalla **Configuración → Enriquecimiento**. Apagado, todo lo de esta guía funciona en la consola, pero no pasa nada con el tráfico real. La pestaña **Visión general** avisa cuando es ese el caso.
 
-Actívala en el ambiente del worker antes de esperar resultados:
+Las consultas **remotas** (VirusTotal, AbuseIPDB, GreyNoise, OTX) piden algo más: una instancia Redis solo para ellas, registrada en la misma pantalla. Sin ella, las consultas locales (tablas, GeoIP, OpenCTI, TAXII) funcionan y las remotas quedan paradas.
 
-```bash
-ENRICHMENT_ENABLED=true
-```
-
-El enriquecimiento **remoto** tiene un segundo requisito, `ENRICH_REDIS_URL`, apuntando a una instancia Redis dedicada. Sin ella, los enrichers locales (tablas, OpenCTI, TAXII) funcionan y los remotos (VirusTotal) quedan desactivados. La pestaña **Ejecución** informa esto explícitamente, con el motivo, en vez de dejar que parezca que la consulta está en pie.
+:::note[Variables de entorno]
+`ENRICHMENT_ENABLED` y `ENRICH_REDIS_URL` sirven para el primer arranque. Una vez que la instalación existe, vale lo que está en la pantalla, y cambiar la variable no tiene efecto.
+:::
 
 ## Por la consola {#pelo-console}
 
@@ -51,7 +49,9 @@ La tabla nace **vacía**: crear solo reserva el nombre y el formato de la clave.
 
 ### 3. Publica los datos de la tabla {#3-publique-os-dados-da-tabela}
 
-Haz clic en la tabla recién creada para abrir el historial de versiones. Pega las filas como JSON `{clave: {campo: valor}}`, la misma forma que espera la API, y escribe un mensaje de commit:
+Haz clic en la tabla recién creada. En **Publicar nueva versión**, la opción **Planilla (CSV)** acepta el archivo de tu inventario o el contenido pegado. Elige la **Columna de la clave** y las **Columnas que se vuelven contexto**, y revisa la vista previa: dice cuántas filas son nuevas, cuántas cambian, cuántas salen y cuántas son inválidas. Las inválidas aparecen primero, y la publicación solo sigue sin ellas si lo confirmas.
+
+Si prefieres JSON, usa `{clave: {campo: valor}}`, la misma forma que espera la API:
 
 ```json
 {
@@ -61,21 +61,21 @@ Haz clic en la tabla recién creada para abrir el historial de versiones. Pega l
 }
 ```
 
-Cada versión publicada queda guardada en el historial: publicar una nueva no borra la anterior, y puedes revertir a cualquier versión con un clic. Si alguna clave no es un CIDR/IP válido, se **descarta y se cuenta** como fila inválida; el resto de la tabla se publica normalmente; verifica siempre ese número antes de seguir adelante.
+Cada versión publicada queda guardada en el historial: publicar una nueva no borra la anterior, y puedes revertir a cualquier versión con un clic. Si otra persona publica mientras editas, la consola avisa y muestra qué cambió, en vez de borrar su trabajo.
 
 ### 4. Crea la política y escribe la regla {#4-crie-a-política-e-escreva-a-regra}
 
 En la pestaña **Políticas**, haz clic en **Nueva política** y dale un nombre (`contexto-de-ativo`). Crear la política **no la habilita**: solo pasa a valer después del paso 6.
 
-Haz clic en la política recién creada y, en el editor de reglas, haz clic en **Agregar regla**. Cada regla tiene los mismos cinco campos del formato de la API, enricher, tabla, origen de la clave, salidas, solo que como formulario en vez de JSON:
+Haz clic en la política recién creada y, en el editor de reglas, haz clic en **Agregar regla**. Cada regla tiene los mismos cinco campos del formato de la API, consulta, tabla, origen de la clave, salidas, solo que como formulario en vez de JSON:
 
-- **Enricher**: `table_cidr`
+- **Consulta**: **Tabla del cliente (rangos de red, CIDR)**
 - **Tabla**: `rede-corporativa`
 - **Origen de la clave**: `normalized.src_endpoint.ip` (ya viene completado)
 - **Salidas**: el campo del resultado `site` se graba en `_centralops.enrichment.src.site`; agrega una segunda salida para `criticality`
 - **Si no encuentra**: `tag`, en vez de no hacer nada, marca el evento con una tag de "no reconocido", útil para después enrutar esos eventos a revisión
 
-El prefijo `_centralops.enrichment.` del campo "Graba en" es fijo y no editable. No es una preferencia de estilo: fuera de esa raíz el enriquecimiento escribiría encima del evento normalizado, y el dato no quedaría bajo la redacción de PII (mira [Qué es el enriquecimiento](./overview.md#onde-o-resultado-é-escrito)).
+El prefijo `_centralops.enrichment.` del campo "Graba en" es fijo y no editable. Así el enriquecimiento nunca escribe encima del evento original (mira [Dónde se escribe el resultado](./overview.md#onde-o-resultado-é-escrito)). Si el campo trae datos personales, incluye su ruta en las reglas de enmascaramiento (mira [Datos personales](./overview.md#dados-pessoais)).
 
 Dos campos evitan errores que no dan error:
 
@@ -103,15 +103,17 @@ Así la consulta de pago solo sale para lo que la tabla local no resolvió.
 
 ### 5. Prueba antes de publicar {#5-teste-antes-de-publicar}
 
-Aún en el editor, desplázate hasta **Probar antes de publicar**. Pega un evento de ejemplo y, si la tabla todavía no tiene la versión que quieres probar, un JSON de tablas simuladas, luego haz clic en **Probar**. Nada de esto publica datos ni toca el tráfico real.
+En el editor, el panel **Probar antes de publicar** ejecuta tu política contra un evento. Pega un evento o haz clic en **Usar evento real**, que trae un evento reciente de la organización ya normalizado. Después haz clic en **Probar**. La prueba usa las tablas publicadas de la organización, no publica nada y no consulta servicios externos.
 
-![Editor de reglas con resultado del dry-run](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
+![Editor de reglas con el resultado de la prueba por regla](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
 
-El resultado muestra el evento **después** de enriquecido, cuántos hits/misses/errores tuvo cada regla, y cuántos bytes agregaría el enriquecimiento. Ajusta la regla y prueba de nuevo cuantas veces necesites; publica solo cuando el resultado coincida con lo esperado.
+Cada regla responde por sí misma: **acertó**, con los campos que grabaría; **no encontró**; **no se aplica**, con la condición o el campo que faltó; o **no probada**, cuando depende de un proveedor externo. Debajo queda el evento como saldría después de las reglas. Ajusta la regla y prueba de nuevo cuantas veces necesites; publica solo cuando el resultado coincida con lo esperado.
 
 ### 6. Publica la versión y habilita {#6-publique-a-versão-e-habilite}
 
-Escribe un mensaje de commit y haz clic en **Publicar versión**. Con una versión publicada, el botón **Habilitar** en la parte superior del modal queda disponible; haz clic en él para que la política pase a valer para los eventos nuevos de esta organización.
+La barra inferior resume lo que cambia esta publicación. Escribe un mensaje y haz clic en **Publicar v1**. Con una versión publicada, haz clic en **Habilitar**, en la parte superior de la página, para que la política valga para los eventos nuevos de esta organización.
+
+Si otra versión entró en vigor mientras editabas, la consola avisa antes de guardar, dice qué cambió y te deja elegir entre **Recargar** y **Publicar encima**. Lo que escribiste no se pierde.
 
 :::warning[Una política por organización]
 El worker aplica **una sola** política por organización. Por eso la consola **se niega a habilitar una segunda** mientras otra esté en vigor (la API devuelve `409 enrichment.policy_already_active` con el nombre de la vigente): para cambiar, deshabilita la antigua y habilita la nueva.
@@ -129,11 +131,14 @@ En el historial, **Cargar en el editor** trae las reglas de cualquier versión a
 
 ### 7. Haz seguimiento {#7-acompanhe}
 
-Las pestañas **Tablas** y **Políticas** muestran el estado de la configuración: entradas y tamaño de cada tabla, si una política está activa, cuántas reglas tiene.
+Empieza por la **Visión general**. Responde dos preguntas para la organización elegida:
 
-Para saber si el enriquecimiento está **realmente funcionando**, usa la pestaña **Ejecución**. Responde dos preguntas distintas, a propósito:
+- **¿Está funcionando?** El paso a paso revisa política, caché, fuentes, tablas y las consultas más recientes. Solo queda en verde cuando hay consultas respondidas. Una configuración completa sin consultas aparece como "aún sin prueba de que funciona", y un fallo reciente quita el verde aunque todo haya funcionado una hora antes.
+- **¿Está valiendo la pena?** Cada regla muestra cuántas veces encontró contexto, cuántas no encontró y cuántas quedaron sin respuesta. Cuando se puede saber la causa, aparece al lado, por ejemplo "la tabla está vacía" o "ningún mapeo graba este campo".
 
-**Consultas** lista cada intento de ir a buscar datos, con el mensaje del proveedor cuando falla. Aquí aparecen token incorrecto (`401 Unauthorized`), DNS roto y colección TAXII vacía, sin necesidad de abrir el log del worker. Hay un registro por carga de tabla (uno por ciclo de recolección) y uno por consulta remota (uno por lote). No hay registro por evento, y eso es un límite de diseño: grabar por evento convertiría el log de diagnóstico en un cuello de botella del camino caliente.
+Para investigar, abre la pestaña **Ejecución**. Si algo falla, la [guía de solución de problemas](../runbooks/enrichment.md) explica qué hacer con cada motivo.
+
+**Consultas** lista cada intento de ir a buscar datos, con el mensaje del proveedor cuando falla. Aquí aparecen token incorrecto (`401 Unauthorized`), DNS roto y colección TAXII vacía, sin necesidad de abrir el log del worker. Hay un registro por carga de tabla, que solo ocurre cuando cambia la versión o vence el plazo del feed, y uno por consulta remota, uno por lote. No hay registro por evento, y eso es un límite de diseño: grabar por evento convertiría el log de diagnóstico en un cuello de botella del camino caliente.
 
 **Aprovechamiento por regla** muestra cuánto coincidió cada regla en la ventana. Una regla que venía con 90% de acierto y bajó a cero **con las consultas funcionando** cambió de formato en el origen, no de credencial. Una regla que no se disparó ninguna vez aparece como "No se disparó en la ventana", no como 0% de acierto: las dos situaciones piden acciones opuestas, y confundirlas te lleva a tocar la tabla cuando el problema es que la política está desactivada.
 
@@ -471,11 +476,11 @@ Dos diferencias importantes a considerar antes de usar una fuente externa:
 
 ### La política no hace nada después de habilitada {#a-política-não-faz-nada-depois-de-habilitada}
 
-Abre la pestaña **Ejecución** y mira **Consultas** primero. Lo que ves allí separa los dos casos:
+Empieza por la pestaña **Visión general**: si falta un paso, dice cuál es. Con todo configurado, abre la pestaña **Ejecución** y mira **Consultas**. Lo que ves allí separa los dos casos:
 
 | Qué aparece | Qué es | Qué hacer |
 |---|---|---|
-| Nada registrado | Ningún ciclo corrió con la política activa, o `ENRICHMENT_ENABLED` está desactivada | Verifica la flag maestra, si hay integración recolectando, y si la política está habilitada |
+| Nada registrado | Ningún ciclo corrió con la política activa, o el enriquecimiento está apagado | Verifica **Configuración → Enriquecimiento**, si hay integración recolectando, y si la política está habilitada |
 | Consulta con error (`401`, DNS, timeout) | Credencial o red | Corrige la fuente en la pestaña **Fuentes** y usa **Probar conexión** |
 | Consulta OK, regla en "No se disparó" | El gate nunca pasó, o el campo de la clave nunca existió en el evento | Revisa **Cuándo aplicar** (la tag que espera puede no escribirse nunca, y un gate con campo o lista vacía nunca coincide) y verifica **Origen de la clave** contra un evento real en el dry-run |
 | Consulta OK, acierto en 0% | La clave existe pero no coincide con el contenido de la tabla | Compara el valor real del campo con las claves publicadas en la tabla |

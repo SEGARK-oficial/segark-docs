@@ -190,6 +190,7 @@ const sidebars: SidebarsConfig = {
         'runbooks/high-quarantine-rate',
         'runbooks/slo-burn',
         'runbooks/redis-capacity',
+        'runbooks/enrichment',
         'runbooks/dlq-and-destination-delivery',
         'runbooks/destination-down',
         'runbooks/routing-misroute',

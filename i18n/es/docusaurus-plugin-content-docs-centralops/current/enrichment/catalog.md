@@ -46,7 +46,7 @@ Consulta el paso a paso completo en [Cómo enriquecer un evento](./how-to-enrich
 País, ciudad, coordenadas y ASN a partir de una base MaxMind (`GeoLite2-City`, `GeoLite2-Country` o `GeoLite2-ASN`, gratuitas con cuenta; o las GeoIP2 comerciales). No usa red: el archivo se abre con `mmap` y la consulta cuesta microsegundos, por eso es la fuente adecuada para alimentar la **detección en vuelo** (`_centralops.enrichment.geo.country_iso ne "BR"` es una regla válida).
 
 :::warning[La base no viene con el producto]
-La licencia de MaxMind no permite redistribuir el archivo. Descárgalo con tu cuenta, monta el directorio en el worker (`ENRICH_GEOIP_DIR`, por defecto `/var/lib/centralops/geoip`) y, en la fuente, informa **solo el nombre del archivo** (`file: GeoLite2-City.mmdb`) y el `kind` (`city`, `country` o `asn`). Una ruta con directorio se rechaza. Para ciudad y ASN en el mismo evento, crea dos fuentes, una por base.
+La licencia de MaxMind no permite redistribuir el archivo. Descárgalo con tu cuenta, colócalo en la carpeta `compose/geoip` de la instalación (o apunta `ENRICH_GEOIP_HOST_DIR` a otra) y, en la fuente, informa **solo el nombre del archivo** (`file: GeoLite2-City.mmdb`) y el `kind` (`city`, `country` o `asn`). Una ruta con directorio se rechaza. Para ciudad y ASN en el mismo evento, crea dos fuentes, una por base.
 :::
 
 | Campo | Descripción |
