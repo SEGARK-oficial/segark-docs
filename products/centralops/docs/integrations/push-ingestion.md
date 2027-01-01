@@ -16,7 +16,7 @@ Algumas fontes de segurança não têm uma API de polling — elas **empurram ev
 
 Se o produto não está no catálogo mas exporta JSON, use a [fonte genérica](./custom-json.md): você cria o stream, o CentralOps cria o mapping, e o transporte é este mesmo.
 
-Aparelho que só fala syslog e nenhum lugar para rodar um agente? O [receptor syslog nativo](./syslog-receiver.md) escuta 514/6514 direto e grava no mesmo log desta integração.
+O aparelho fala syslog? Não precisa do edge-collector. Mande direto para o [receptor syslog](./syslog-receiver.md) ou instale o [agente de coleta](./collection-agent.md) na rede do cliente.
 
 ## Quem pode fazer o quê
 

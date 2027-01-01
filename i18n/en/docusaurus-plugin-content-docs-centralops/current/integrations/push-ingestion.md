@@ -16,7 +16,7 @@ Some security sources don't have a polling API — they **push events** to you i
 
 If the product isn't in the catalog but exports JSON, use the [generic source](./custom-json.md): you create the stream, CentralOps creates the mapping, and the transport is this same one.
 
-A device that only speaks syslog and has nowhere to run an agent? The [native syslog receiver](./syslog-receiver.md) listens on 514/6514 directly and writes to the same log as this integration.
+Does the device speak syslog? You do not need the edge-collector. Send straight to the [syslog receiver](./syslog-receiver.md) or install the [collection agent](./collection-agent.md) in the client's network.
 
 ## Who can do what {#quem-pode-fazer-o-quê}
 

@@ -268,6 +268,8 @@ The ones that matter most day to day:
 | `CentralOpsSyslogDroppingEvents` | The syslog receiver is losing events | Critical |
 | `CentralOpsSyslogSpoolFilling` | The syslog receiver's disk is above 70% | Warning |
 | `CentralOpsSyslogReceiverSilent` | The syslog receiver stopped showing signs of life | Critical |
+| `CentralOpsEdgeAgentSilent` | A [collection agent](../integrations/collection-agent.md) has sent no signal for more than 10 minutes | Critical |
+| `CentralOpsEdgeAgentDroppingEvents` | A collection agent lost events in the last 15 minutes | Critical |
 
 The full list is in [`compose/observability/alerts/`](https://github.com/SEGARK-oficial/CentralOps/tree/main/compose/observability/alerts). Already have a Prometheus? Copy these rules into it and point its `alerting:` at Alertmanager. In Helm, turn on `monitoring.prometheusRule.enabled` (it needs the Prometheus Operator).
 
@@ -393,6 +395,8 @@ A few useful instruments for dashboards and alerts (full catalog in
 | `collector_parked_head_age_seconds` | gauge | Age of the oldest batch waiting for a destination. |
 | `collector_syslog_dropped_total{reason}` | counter | Events the syslog receiver lost, with the reason. |
 | `collector_syslog_spool_used_ratio` | gauge | How much of the syslog receiver's disk is in use, from 0 to 1. |
+| `collector_edge_agent_events_total{agent_id,outcome}` | counter | Events delivered by each collection agent. `unknown_source` are the ones from a device with no source. |
+| `collector_edge_agent_last_seen_timestamp_seconds{agent_id}` | gauge | Time of the agent's last signal. |
 
 :::tip[A quiet source is not a late source]
 Do not build an alert on `collector_watermark_lag_seconds` alone. When the source has no new events, that number grows even with collection up to date, and you end up ignoring the alert. The `CentralOpsCollectionLagHigh` rule only fires when, besides the lag, some cycle in the last hour hit the cap, did not advance, or failed. `collector_cursor_lag_seconds` does not work either: it reads zero even on a collector that is hours behind. More in [Events arriving hours late](../runbooks/collection-lag-backlog.md).

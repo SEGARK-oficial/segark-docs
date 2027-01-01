@@ -43,7 +43,7 @@ Estas são as plataformas das quais o CentralOps coleta eventos hoje:
 | Kaspersky | EDR / XDR | Eventos do Security Center e do console em nuvem via syslog (fonte **push**, pela Fonte genérica) |
 | Windows Event Log | Endpoint / OS | Eventos de segurança via WEC/WEF (fonte **push**) |
 
-As fontes marcadas como **push** não têm API de coleta — elas *empurram* os dados para o CentralOps por um edge-collector (Vector/Fluent Bit). A configuração é diferente das demais: veja [Ingestão push](./push-ingestion.md).
+As fontes marcadas como **push** não têm API de coleta — elas *empurram* os dados para o CentralOps por syslog ou por HTTPS. A configuração é diferente das demais: veja [Receptor syslog](./syslog-receiver.md), [Agente de coleta](./collection-agent.md) e [Ingestão push](./push-ingestion.md).
 
 Para configurar qualquer uma delas, abra o menu **Coleta -> Integrações**, clique em "Criar integração" e escolha o vendor desejado. Você encontrará os guias de cada um na seção [Vendors suportados](./adding-new-vendor.md). Várias têm páginas próprias de configuração:
 
@@ -70,6 +70,7 @@ Para configurar qualquer uma delas, abra o menu **Coleta -> Integrações**, cli
 - [Integração Veeam Backup & Replication](./veeam.md)
 - [Integração Vicarius vRx](./vicarius-vrx.md)
 - [Kaspersky (syslog)](./kaspersky.md)
+- [Agente de coleta (syslog de outra rede)](./collection-agent.md)
 - [Ingestão push (FortiGate, Windows Event Log)](./push-ingestion.md)
 
 ## Para onde os eventos vão (destinos)

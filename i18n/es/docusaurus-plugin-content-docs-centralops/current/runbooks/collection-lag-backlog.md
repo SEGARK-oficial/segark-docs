@@ -155,6 +155,8 @@ Después de omitir:
 - `CentralOpsRawProcessingRetrying`: revisa que Postgres, Redis y Kafka estén en línea. No se pierde nada mientras dure la cola (24 horas).
 - `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: consulta [Si el broker se cae](../integrations/syslog-receiver.md#se-o-broker-cair) y [Ráfagas en UDP](../integrations/syslog-receiver.md#rajadas-em-udp).
 - `CentralOpsSyslogReceiverSilent`: mira si el contenedor `syslog-receiver` está en línea y lee su log.
+- `CentralOpsEdgeAgentSilent`: mira si el servidor del agente está encendido, con red y salida HTTPS hacia CentralOps. En él, lee `journalctl -u centralops-agent`. Lo que ya recibió está guardado en disco.
+- `CentralOpsEdgeAgentDroppingEvents`: abre el agente en la pantalla y mira la cola. Llena, el problema es la conexión con CentralOps. Vacía, fue una ráfaga en UDP: usa TCP en el equipo. Consulta [Qué se puede perder](../integrations/collection-agent.md#o-que-pode-se-perder).
 
 En la 2.31.0 se corrigieron dos causas de recolección detenida: un evento demasiado grande y una búsqueda expirada en Sophos. Si la tuya se detuvo por una de ellas, actualiza y no uses **Reset**. Vuelve desde donde se detuvo.
 

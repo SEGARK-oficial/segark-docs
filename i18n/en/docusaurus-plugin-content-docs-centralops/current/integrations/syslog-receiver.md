@@ -9,7 +9,7 @@ description: Point a firewall, Linux, or WEC straight at CentralOps on UDP/TCP 5
 [Push ingestion](./push-ingestion.md) receives JSON over HTTPS from an edge-collector. The **syslog receiver** is the agentless path: the appliance speaks syslog directly to CentralOps, the receiver parses it (RFC 3164, RFC 5424 with structured-data, CEF, and LEEF) and writes it to the **same log** (the `raw` topic) as the push integration. From there on, the pipeline does not know how the event came in.
 
 :::tip[When to use each one]
-**Native receiver**: appliances that only speak syslog (FortiGate, ASA, PAN-OS, pfSense, Linux with `rsyslog`) and networks with no place to run an agent. **Edge-collector (Vector)**: many sources, high volume, or an unreliable link between the appliance and CentralOps, because only a collector near the source keeps what the link would lose. Both use the same integration and can run side by side.
+**Native receiver**: the appliance reaches CentralOps over the internal network or a VPN. **[Collection agent](./collection-agent.md)**: the path crosses the internet or the connection drops. It sits in the client's network, keeps events on disk, and delivers over HTTPS. **[Vector](./push-ingestion.md)**: the source is not syslog. All three use the same integration and can run side by side.
 :::
 
 ## How it works {#como-funciona}
@@ -64,7 +64,7 @@ sudo sysctl --system
 docker compose -f compose/docker-compose.yml restart syslog-receiver
 ```
 
-On our test bench, with 1 CPU and 512 MB, the receiver took 5,000 events per second over UDP without losing any, even with the broker stopped for 30 seconds. At 10,000 per second it lost between 0.5% and 7%. Near that volume, use TCP, more replicas, or an edge-collector.
+On our test bench, with 1 CPU and 512 MB, the receiver took 5,000 events per second over UDP without losing any, even with the broker stopped for 30 seconds. At 10,000 per second it lost between 0.5% and 7%. Near that volume, use TCP, more replicas, or an [agent](./collection-agent.md).
 
 ### On Kubernetes {#no-kubernetes}
 
@@ -83,7 +83,7 @@ The Service uses `externalTrafficPolicy: Local` to preserve the source IP, which
 
 ### Scaling {#escala}
 
-In Compose it is one replica per server, because the published port cannot be shared. For high availability, use the chart, or more than one server behind an L4 load balancer **that preserves the source IP**. If the link between the appliance and CentralOps drops often, use the [edge-collector](./push-ingestion.md): it keeps the events on the source side.
+In Compose it is one replica per server, because the published port cannot be shared. For high availability, use the chart, or more than one server behind an L4 load balancer **that preserves the source IP**. If the link between the appliance and CentralOps drops often, use the [agent](./collection-agent.md): it keeps the events on the source side.
 
 ### Expose it to the internet {#expor-à-internet}
 
@@ -99,7 +99,8 @@ On the push integration page, the **Syslog sources** panel asks for:
 
 | Field | What it is |
 |---|---|
-| Source CIDR | `203.0.113.7/32` for one appliance, `10.0.5.0/24` for a network. Required and never open. |
+| Arrives through | Straight to CentralOps or through one of the client's [agents](./collection-agent.md). With an agent, there is no port or certificate to fill in. |
+| Source CIDR | `203.0.113.7/32` for one appliance, `10.0.5.0/24` for a network. Required. `0.0.0.0/0` is only accepted with an agent. |
 | Port / transport | Optional. Used to separate two sources that share the network (e.g., firewall on UDP, servers on TLS). The port is the container's, `514` or `6514`, even if you publish another one on the server. |
 | Client certificate | Optional, TLS transport only. Paste the PEM certificate, without the private key. See [Two clients on the same IP](#dois-clientes-no-mesmo-ip). |
 | Default stream | Where whatever no rule classifies goes. For the generic source, create the streams first. |
@@ -130,6 +131,8 @@ Via API: `GET/POST /api/syslog/sources`, `PATCH/DELETE /api/syslog/sources/{id}`
 Cloud consoles send the events of several clients from the same IPs. The IP then does not tell whose event it is, and registration refuses two identical sources (`409 syslog.origin_in_use`). Give each client its **own certificate** and paste it into that client's source: everyone uses the same port and the certificate decides. Whoever does not present the right certificate is refused, never delivered to another client.
 
 If both sources already exist, disable one while you add the certificates.
+
+If they are two internal networks with the same addresses, install an [agent](./collection-agent.md) in each client. Each agent has its own sources, and the same network can appear in both.
 
 ## Configure the appliance {#configurar-o-aparelho}
 

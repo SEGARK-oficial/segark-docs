@@ -155,6 +155,8 @@ Depois de pular:
 - `CentralOpsRawProcessingRetrying`: confira se Postgres, Redis e Kafka estão no ar. Nada se perde enquanto a fila durar (24 horas).
 - `CentralOpsSyslogDroppingEvents`, `CentralOpsSyslogSpoolFilling`: veja [Se o broker cair](../integrations/syslog-receiver.md#se-o-broker-cair) e [Rajadas em UDP](../integrations/syslog-receiver.md#rajadas-em-udp).
 - `CentralOpsSyslogReceiverSilent`: veja se o container `syslog-receiver` está no ar e leia o log dele.
+- `CentralOpsEdgeAgentSilent`: veja se o servidor do agente está ligado, com rede e saída HTTPS até o CentralOps. Nele, leia `journalctl -u centralops-agent`. O que ele já recebeu está guardado em disco.
+- `CentralOpsEdgeAgentDroppingEvents`: abra o agente na tela e olhe a fila. Cheia, o problema é a conexão com o CentralOps. Vazia, foi uma rajada em UDP: use TCP no equipamento. Ver [O que pode se perder](../integrations/collection-agent.md#o-que-pode-se-perder).
 
 Duas causas de coleta parada foram corrigidas na 2.31.0: evento grande demais e busca expirada na Sophos. Se a sua coleta parou por uma delas, atualize e não use o **Reset**. Ela volta de onde parou.
 
