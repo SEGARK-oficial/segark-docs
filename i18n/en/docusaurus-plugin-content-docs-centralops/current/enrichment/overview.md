@@ -43,6 +43,42 @@ Enrichment **never** changes the event's original fields, neither the vendor's r
 
 This is deliberate: an event's normalized fields have already passed a conformance validation, and overwriting them afterward would make that validation lie about what was actually delivered. Separating what came from the vendor from what was added also makes it clear, at the destination, what is reported fact and what is context attached by CentralOps.
 
+## Where the context shows up at the destination {#onde-o-contexto-aparece-no-destino}
+
+It depends on the format the destination receives:
+
+| The destination receives | Where the context is |
+|---|---|
+| **The full envelope** (Kafka, S3, Elasticsearch, Sentinel, syslog and others) | In `_centralops.enrichment`, with the tags in `_centralops.enrichment_tags` |
+| **Only the OCSF event** (nano, Chronicle, Datadog, Security Lake and any destination set to send OCSF) | In `enrichments[]`, the field OCSF reserves for this, with the tags in `metadata.labels` |
+
+Each rule that found something becomes one item in the list:
+
+```json
+{
+  "class_uid": 4001,
+  "src_endpoint": { "ip": "10.0.0.5" },
+  "enrichments": [
+    {
+      "name": "src_endpoint.ip",
+      "value": "10.0.0.5",
+      "type": "asset_context",
+      "provider": "table_cidr",
+      "short_desc": "internal-networks",
+      "data": { "src": { "site": "headquarters", "criticality": "high" } }
+    }
+  ]
+}
+```
+
+In Security Lake, `data` arrives as JSON text, because the Parquet format needs one fixed type per column.
+
+### Personal data {#dados-pessoais}
+
+If the route masks or removes a field, its value is masked in `enrichments[]` too. When the route removes the field entirely, or when the rule looks up a field from the raw data (`raw`), which these destinations do not receive, `value` is `unavailable` and the context stays.
+
+The added information can be masked as well. If your table holds the owner's name or e-mail, add the field path to the route's redaction rules, for example `_centralops.enrichment.src.owner`. Do the same for fields that repeat the value you looked up, such as the indicator name in some feeds.
+
 ## Egress: when your data leaves for a third party {#egresso-quando-um-dado-seu-sai-para-um-terceiro}
 
 Some enrichers **query an external service**, which means an indicator from your environment (an IP, a file hash) leaves your infrastructure to check reputation. Others are **100% internal**: they either query something that is already yours (your OpenCTI instance, your own table), or make no network call at all.
@@ -71,7 +107,9 @@ Two ways out: use a **global-scope** token, or the Enterprise edition, which ena
 
 The console has six tabs in **Enrich → Enrichment**:
 
-- **Overview**, the entry tab. It answers "is it working in this organization, and what is missing?" with a list of steps: subsystem on, dedicated cache, sources and tables in order, policy in effect. Each blocking step comes with the reason and the button that takes you to where it is resolved, and those that depend on a global administrator are marked as such. A step that does not affect your organization appears in gray, with no alarm — an organization that only uses customer tables is not warned about the external-lookup cache.
+- **Overview**, the entry tab. It answers two questions for the chosen organization. *Is it working?*: a list of steps checks the policy in effect, the dedicated cache, the sources, the tables and the most recent lookups. Green only appears when lookups are being answered, and three failures in a row are enough to remove it. Each blocking step comes with the reason and the button that takes you to where it is resolved. *Is it paying off?*: each rule shows how many times it found context, how many it did not and how many got no answer.
+
+  ![Enrichment overview of an organization](/img/centralops/console/console-enriquecimento-visao-geral.png)
 
 - **Catalog**, all available enrichment sources, with mode (per event/per batch), key types it accepts, and egress badge. Clicking a card already opens the source registration with the enricher chosen.
 - **Sources**, the configured sources: the instance of an enricher in this organization, with the address and the credential. Enrichers that require a credential (OpenCTI, VirusTotal) need a source before they appear in a rule. The list shows, per source, the egress badge, whether there is a credential, the result of the **last test** with the provider's message, and how many child organizations it is shared with. The **Test** button queries the service for real and returns the provider's actual error, without publishing anything; the result is saved, so "never tested" and "tested and failing" are distinct states on the screen.
@@ -79,11 +117,11 @@ The console has six tabs in **Enrich → Enrichment**:
 
   ![Organization enrichment tables](/img/centralops/console/console-enriquecimento-tabelas.png)
 
-- **Policies**, the policies already created, whether they are active, and how many rules they have. The **New policy** button creates a policy, and each card opens the rule editor; writing rules, testing with a dry run, and enabling are steps of the same modal. The editor opens already with the rules of the current version, because publishing replaces the entire list, it does not merge.
+- **Policies**, the policies already created, whether they are in effect, and how many rules they have. The **New policy** button creates a policy, and each card opens its page: writing rules, testing, publishing and enabling all happen there. The editor opens with the rules of the current version, because publishing replaces the entire list.
 
   ![Enrichment policies](/img/centralops/console/console-enriquecimento-politicas.png)
 
-- **Execution**, to answer "is this working?". It shows which policy is actually in force (the worker applies one per organization, the oldest enabled). It lists each lookup attempt with the provider's message when it fails, and the hit rate of each rule in the window. The two readings together distinguish a credential problem (the lookup fails) from a data problem (the lookup works and the hit rate drops), which call for opposite actions.
+- **Execution**, to investigate. It lists each lookup attempt, with the provider's message when it fails, and the hit rate of each rule in the window. The two readings separate a credential problem (the lookup fails) from a data problem (the lookup answers and the hit rate drops). The [troubleshooting guide](../runbooks/enrichment.md) says what to do in each case.
 
 The guide [How to enrich an event](./how-to-enrich.md) shows the complete step by step through the console, with the REST API as an alternative for automation and scripts.
 
@@ -91,7 +129,7 @@ The guide [How to enrich an event](./how-to-enrich.md) shows the complete step b
 
 Batch enrichment (VirusTotal, AbuseIPDB, OTX, GreyNoise) needs a **dedicated cache** shared between the collection processes. Without it, these sources do not run — this is a design decision, not a failure: the rest of the product's cache holds duplicate control, whose silent removal would reappear as a redelivered event in the SIEM.
 
-This address, along with the lookup budgets, the automatic pause of a failing source, and the table memory limits, lives in **Administration → Configuration → Enrichment**, and only a global administrator edits it. These are parameters of the entire installation: one cache, one budget, one limit for all organizations.
+This address, along with the lookup budgets, the automatic pause of a failing source, and the table memory limits, lives in **Settings → Enrichment**, and only a global administrator edits it. These are parameters of the entire installation: one cache, one budget, one limit for all organizations.
 
 Two things to know about this screen:
 

@@ -16,15 +16,13 @@ As telas do console (**Enriquece → Enriquecimento**) já têm formulário comp
 
 ## Antes de começar: a chave mestra
 
-O enriquecimento inteiro está atrás de `ENRICHMENT_ENABLED`, que vem **desligada** de fábrica (`ENRICHMENT_ENABLED: bool = False`). Com ela desligada, tudo neste guia funciona no console (criar tabela, publicar política, habilitar, testar com dry-run) e **nada acontece com o tráfego real**: o worker nem carrega a política.
+O enriquecimento vem ligado de fábrica, e quem liga e desliga é a tela **Configurações → Enriquecimento**. Desligado, tudo neste guia funciona no console, mas nada acontece com o tráfego real. A aba **Visão geral** avisa quando é esse o caso.
 
-Ligue no ambiente do worker antes de esperar resultado:
+As consultas **remotas** (VirusTotal, AbuseIPDB, GreyNoise, OTX) pedem mais uma coisa: uma instância Redis só para elas, cadastrada na mesma tela. Sem ela, as consultas locais (tabelas, GeoIP, OpenCTI, TAXII) funcionam e as remotas ficam paradas.
 
-```bash
-ENRICHMENT_ENABLED=true
-```
-
-O enriquecimento **remoto** tem um segundo requisito, `ENRICH_REDIS_URL`, apontando para uma instância Redis dedicada. Sem ela, os enrichers locais (tabelas, OpenCTI, TAXII) funcionam e os remotos (VirusTotal) ficam desligados. A aba **Execução** reporta isso explicitamente, com o motivo, em vez de deixar parecer que a consulta está de pé.
+:::note[Variáveis de ambiente]
+`ENRICHMENT_ENABLED` e `ENRICH_REDIS_URL` servem para a primeira subida. Depois que a instalação existe, vale o que está na tela, e mudar a variável não tem efeito.
+:::
 
 ## Pelo console
 
@@ -51,7 +49,9 @@ A tabela nasce **vazia**, criar só reserva o nome e o formato da chave. Os dado
 
 ### 3. Publique os dados da tabela
 
-Clique na tabela recém-criada para abrir o histórico de versões. Cole as linhas como JSON `{chave: {campo: valor}}`, a mesma forma que a API espera, e escreva uma mensagem de commit:
+Clique na tabela recém-criada. Em **Publicar nova versão**, a opção **Planilha (CSV)** aceita o arquivo do seu inventário ou o conteúdo colado. Escolha a **Coluna da chave** e as **Colunas que viram contexto**, e confira a prévia: ela diz quantas linhas são novas, quantas mudam, quantas saem e quantas são inválidas. As inválidas aparecem primeiro, e a publicação só segue sem elas se você confirmar.
+
+Quem prefere JSON usa `{chave: {campo: valor}}`, a mesma forma que a API espera:
 
 ```json
 {
@@ -61,21 +61,21 @@ Clique na tabela recém-criada para abrir o histórico de versões. Cole as linh
 }
 ```
 
-Cada versão publicada fica guardada no histórico, publicar uma nova não apaga a anterior, e dá para reverter para qualquer versão com um clique. Se alguma chave não for um CIDR/IP válido, ela é **descartada e contada** como linha inválida, o resto da tabela é publicado normalmente; confira sempre esse número antes de seguir em frente.
+Cada versão publicada fica guardada no histórico, publicar uma nova não apaga a anterior, e dá para reverter para qualquer versão com um clique. Se outra pessoa publicar enquanto você edita, o console avisa e mostra o que mudou, em vez de apagar o trabalho dela.
 
 ### 4. Crie a política e escreva a regra
 
 Na aba **Políticas**, clique em **Nova política** e dê um nome (`contexto-de-ativo`). Criar a política **não a habilita**, ela só passa a valer depois do passo 6.
 
-Clique na política recém-criada e, no editor de regras, clique em **Adicionar regra**. Cada regra tem os mesmos cinco campos do formato da API, enricher, tabela, origem da chave, saídas, só que como formulário em vez de JSON:
+Clique na política recém-criada e, no editor de regras, clique em **Adicionar regra**. Cada regra tem os mesmos cinco campos do formato da API, consulta, tabela, origem da chave, saídas, só que como formulário em vez de JSON:
 
-- **Enricher**: `table_cidr`
+- **Consulta**: **Tabela do cliente (faixas de rede, CIDR)**
 - **Tabela**: `rede-corporativa`
 - **Origem da chave**: `normalized.src_endpoint.ip` (já vem preenchido)
 - **Saídas**: campo do resultado `site` grava em `_centralops.enrichment.src.site`; adicione uma segunda saída para `criticality`
 - **Se não encontrar**: `tag`, em vez de não fazer nada, marca o evento com uma tag de "não reconhecido", útil para depois rotear esses eventos para revisão
 
-O prefixo `_centralops.enrichment.` do campo "Grava em" é fixo e não editável. Não é preferência de estilo: fora dessa raiz o enriquecimento escreveria em cima do evento normalizado, e o dado não ficaria sob a redação de PII (veja [O que é o enriquecimento](./overview.md#onde-o-resultado-é-escrito)).
+O prefixo `_centralops.enrichment.` do campo "Grava em" é fixo e não editável. Assim o enriquecimento nunca escreve em cima do evento original (veja [Onde o resultado é escrito](./overview.md#onde-o-resultado-é-escrito)). Se o campo trouxer dado pessoal, inclua o caminho dele na redação da rota (veja [Dados pessoais](./overview.md#dados-pessoais)).
 
 Dois campos evitam erro que não dá erro:
 
@@ -103,15 +103,17 @@ Assim a consulta paga só sai para o que a tabela local não resolveu.
 
 ### 5. Teste antes de publicar
 
-Ainda no editor, role até **Testar antes de publicar**. Cole um evento de exemplo e, se a tabela ainda não tiver a versão que você quer testar, um JSON de tabelas simuladas, depois clique **Testar**. Nada disso publica dado nem toca em tráfego real.
+No editor, o painel **Testar antes de publicar** roda a sua política contra um evento. Cole um evento ou clique em **Usar evento real**, que traz um evento recente da organização já normalizado. Depois clique em **Testar**. O teste usa as tabelas publicadas da organização, não publica nada e não consulta serviço externo.
 
-![Editor de regras com resultado do dry-run](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
+![Editor de regras com o resultado do teste por regra](/img/centralops/console/console-enriquecimento-editor-regras-dryrun.png)
 
-O resultado mostra o evento **depois** de enriquecido, quantos hits/misses/erros cada regra teve, e quantos bytes o enriquecimento acrescentaria. Ajuste a regra e teste de novo quantas vezes precisar, só publique quando o resultado bater com o esperado.
+Cada regra responde por si: **acertou**, com os campos que gravaria; **não achou**; **não se aplica**, com a condição ou o campo que faltou; ou **não testada**, quando depende de um provedor externo. Abaixo fica o evento como sairia depois das regras. Ajuste a regra e teste de novo quantas vezes precisar, só publique quando o resultado bater com o esperado.
 
 ### 6. Publique a versão e habilite
 
-Escreva uma mensagem de commit e clique **Publicar versão**. Com uma versão publicada, o botão **Habilitar** no topo do modal fica disponível, clique nele para a política passar a valer para eventos novos desta organização.
+A barra no rodapé resume o que esta publicação muda. Escreva uma mensagem e clique em **Publicar v1**. Com uma versão publicada, clique em **Habilitar**, no topo da página, para a política valer para os eventos novos desta organização.
+
+Se outra versão entrou em vigor enquanto você editava, o console avisa antes de gravar, diz o que mudou e deixa você escolher entre **Recarregar** e **Publicar por cima**. O que você escreveu não se perde.
 
 :::warning[Uma política por organização]
 O worker aplica **uma só** política por organização. Por isso o console **recusa habilitar uma segunda** enquanto outra estiver em vigor (a API devolve `409 enrichment.policy_already_active` com o nome da vigente): para trocar, desabilite a antiga e habilite a nova.
@@ -129,11 +131,14 @@ No histórico, **Carregar no editor** traz as regras de qualquer versão antiga 
 
 ### 7. Acompanhe
 
-As abas **Tabelas** e **Políticas** mostram o estado da configuração: entradas e tamanho de cada tabela, se uma política está ativa, quantas regras tem.
+Comece pela **Visão geral**. Ela responde duas perguntas para a organização escolhida:
 
-Para saber se o enriquecimento está **de fato funcionando**, use a aba **Execução**. Ela responde duas perguntas diferentes, de propósito:
+- **Está funcionando?** O passo a passo confere política, cache, fontes, tabelas e as consultas mais recentes. Só fica verde quando há consulta respondida. Configuração completa sem consulta aparece como "ainda sem prova de que funciona", e falha recente tira o verde mesmo que tudo tenha funcionado uma hora antes.
+- **Está valendo a pena?** Cada regra mostra quantas vezes achou contexto, quantas não achou e quantas ficaram sem resposta. Quando dá para saber a causa, ela aparece ao lado, por exemplo "a tabela está vazia" ou "nenhum mapeamento grava este campo".
 
-**Consultas** lista cada tentativa de ir buscar dado, com a mensagem do provedor quando falha. É aqui que aparecem token errado (`401 Unauthorized`), DNS quebrado e coleção TAXII vazia, sem precisar abrir log de worker. Há um registro por carga de tabela (uma por ciclo de coleta) e um por consulta remota (uma por lote). Não há registro por evento, e isso é limite de projeto: gravar por evento transformaria o log de diagnóstico em gargalo do caminho quente.
+Para investigar, abra a aba **Execução**. Se algo falhar, o [guia de solução de problemas](../runbooks/enrichment.md) explica o que fazer com cada motivo.
+
+**Consultas** lista cada tentativa de ir buscar dado, com a mensagem do provedor quando falha. É aqui que aparecem token errado (`401 Unauthorized`), DNS quebrado e coleção TAXII vazia, sem precisar abrir log de worker. Há um registro por carga de tabela, que só acontece quando a versão muda ou o prazo do feed vence, e um por consulta remota, um por lote. Não há registro por evento, e isso é limite de projeto: gravar por evento transformaria o log de diagnóstico em gargalo do caminho quente.
 
 **Aproveitamento por regra** mostra quanto cada regra casou na janela. Uma regra que vinha em 90% de acerto e foi a zero **com as consultas funcionando** mudou de formato na origem, não de credencial. Regra que não disparou nenhuma vez aparece como "Não disparou na janela", não como 0% de acerto: as duas situações pedem ações opostas, e confundi-las manda você mexer na tabela quando o problema é a política estar desligada.
 
@@ -471,11 +476,11 @@ Duas diferenças importantes a considerar antes de usar uma fonte externa:
 
 ### A política não faz nada depois de habilitada
 
-Abra a aba **Execução** e olhe **Consultas** primeiro. O que você vê ali separa os dois casos:
+Comece pela aba **Visão geral**: se faltar um passo, ela diz qual é. Com tudo configurado, abra a aba **Execução** e olhe **Consultas**. O que você vê ali separa os dois casos:
 
 | O que aparece | O que é | O que fazer |
 |---|---|---|
-| Nada registrado | Nenhum ciclo rodou com a política ativa, ou `ENRICHMENT_ENABLED` está desligada | Confira a flag mestra, se há integração coletando, e se a política está habilitada |
+| Nada registrado | Nenhum ciclo rodou com a política ativa, ou o enriquecimento está desligado | Confira **Configurações → Enriquecimento**, se há integração coletando, e se a política está habilitada |
 | Consulta com erro (`401`, DNS, timeout) | Credencial ou rede | Corrija a fonte na aba **Fontes** e use **Testar conexão** |
 | Consulta OK, regra em "Não disparou" | O gate nunca passou, ou o campo da chave nunca existiu no evento | Revise **Quando aplicar** (a tag que ela espera pode nunca ser escrita, e um gate com campo ou lista vazia nunca casa) e confira **Origem da chave** contra um evento real no dry-run |
 | Consulta OK, acerto em 0% | A chave existe mas não casa com o conteúdo da tabela | Compare o valor real do campo com as chaves publicadas na tabela |

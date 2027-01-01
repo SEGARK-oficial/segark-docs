@@ -43,6 +43,42 @@ O enriquecimento **nunca** altera os campos originais do evento, nem o dado brut
 
 Isso é proposital: os campos normalizados de um evento já passaram por uma validação de conformidade, e sobrescrevê-los depois faria essa validação mentir sobre o que realmente foi entregue. Separar o que veio do fornecedor do que foi acrescentado também deixa claro, no destino, o que é fato relatado e o que é contexto anexado pelo CentralOps.
 
+## Onde o contexto aparece no destino
+
+Depende do formato que o destino recebe:
+
+| O destino recebe | Onde está o contexto |
+|---|---|
+| **O envelope completo** (Kafka, S3, Elasticsearch, Sentinel, syslog e outros) | Em `_centralops.enrichment`, com as etiquetas em `_centralops.enrichment_tags` |
+| **Só o evento OCSF** (nano, Chronicle, Datadog, Security Lake e qualquer destino configurado para enviar OCSF) | Em `enrichments[]`, o campo que o OCSF reserva para isso, com as etiquetas em `metadata.labels` |
+
+Cada regra que encontrou algo vira um item da lista:
+
+```json
+{
+  "class_uid": 4001,
+  "src_endpoint": { "ip": "10.0.0.5" },
+  "enrichments": [
+    {
+      "name": "src_endpoint.ip",
+      "value": "10.0.0.5",
+      "type": "asset_context",
+      "provider": "table_cidr",
+      "short_desc": "redes-internas",
+      "data": { "src": { "site": "matriz", "criticality": "alta" } }
+    }
+  ]
+}
+```
+
+No Security Lake, `data` chega como texto JSON, porque o formato Parquet exige um tipo fixo por coluna.
+
+### Dados pessoais
+
+Se a rota mascara ou remove um campo, o valor também sai mascarado em `enrichments[]`. Quando a rota remove o campo por completo, ou quando a regra consulta um campo do dado bruto (`raw`), que esses destinos não recebem, `value` traz `unavailable` e o contexto continua lá.
+
+A própria informação acrescentada também pode ser mascarada. Se a sua tabela guarda o nome ou o e-mail do responsável, inclua na redação da rota o caminho do campo, por exemplo `_centralops.enrichment.src.dono`. Faça o mesmo com campos que repetem o valor consultado, como o nome do indicador em alguns feeds.
+
 ## Egresso: quando um dado seu sai para um terceiro
 
 Alguns enrichers **consultam um serviço externo**, o que significa que um indicador do seu ambiente (um IP, um hash de arquivo) sai da sua infraestrutura para checar reputação. Outros são **100% internos**: ou consultam algo que já é seu (sua instância do OpenCTI, sua própria tabela), ou não fazem chamada de rede nenhuma.
@@ -71,7 +107,9 @@ Duas saídas: usar um token de **escopo global**, ou a edição Enterprise, que 
 
 O console tem seis abas em **Enriquece → Enriquecimento**:
 
-- **Visão geral**, a aba de entrada. Responde "está funcionando nesta organização, e o que falta?" numa lista de passos: subsistema ligado, cache dedicado, fontes e tabelas em ordem, política em vigor. Cada passo que bloqueia traz o motivo e o botão que leva ao lugar de resolver, e os que dependem de administrador global vêm marcados como tal. Um passo que não afeta a sua organização aparece em cinza, sem alarme — uma organização que só usa tabelas do cliente não é avisada sobre o cache de consultas externas.
+- **Visão geral**, a aba de entrada. Responde duas perguntas para a organização escolhida. *Está funcionando?*: uma lista de passos confere a política em vigor, o cache dedicado, as fontes, as tabelas e as consultas mais recentes. O verde só aparece com consulta respondida, e três falhas seguidas já bastam para ele sair. Cada passo que bloqueia traz o motivo e o botão que leva ao lugar de resolver. *Está valendo a pena?*: cada regra mostra quantas vezes achou contexto, quantas não achou e quantas ficaram sem resposta.
+
+  ![Visão geral do enriquecimento de uma organização](/img/centralops/console/console-enriquecimento-visao-geral.png)
 
 - **Catálogo**, todas as fontes de enriquecimento disponíveis, com modo (por evento/por lote), tipos de chave que aceita e selo de egresso. Clicar num card já abre o cadastro de fonte com o enricher escolhido.
 - **Fontes**, as fontes configuradas: a instância de um enricher nesta organização, com o endereço e a credencial. Enrichers que exigem credencial (OpenCTI, VirusTotal) precisam de uma fonte antes de aparecerem numa regra. A lista mostra, por fonte, o selo de egresso, se há credencial, o resultado do **último teste** com a mensagem do provedor, e com quantas organizações filhas ela é compartilhada. O botão **Testar** consulta o serviço de verdade e devolve o erro real do provedor, sem publicar nada; o resultado fica gravado, então "nunca testada" e "testada e falhando" são estados distintos na tela.
@@ -79,11 +117,11 @@ O console tem seis abas em **Enriquece → Enriquecimento**:
 
   ![Tabelas de enriquecimento da organização](/img/centralops/console/console-enriquecimento-tabelas.png)
 
-- **Políticas**, as políticas já criadas, se estão ativas e quantas regras têm. O botão **Nova política** cria uma política, e cada card abre o editor de regras, escrever regras, testar com dry-run e habilitar são passos do mesmo modal. O editor abre já com as regras da versão vigente, porque publicar substitui a lista inteira, não faz merge.
+- **Políticas**, as políticas já criadas, se estão em vigor e quantas regras têm. O botão **Nova política** cria uma política, e cada card abre a página dela: escrever regras, testar, publicar e habilitar ficam ali. O editor já abre com as regras da versão vigente, porque publicar substitui a lista inteira.
 
   ![Políticas de enriquecimento](/img/centralops/console/console-enriquecimento-politicas.png)
 
-- **Execução**, para responder "isso está funcionando?". Mostra qual política está de fato valendo (o worker aplica uma por organização, a mais antiga habilitada). Lista cada tentativa de consulta com a mensagem do provedor quando falha, e o aproveitamento de cada regra na janela. As duas leituras juntas distinguem problema de credencial (a consulta falha) de problema de dado (a consulta funciona e o acerto cai), que pedem ações opostas.
+- **Execução**, para investigar. Lista cada tentativa de consulta, com a mensagem do provedor quando falha, e o aproveitamento de cada regra na janela. As duas leituras separam problema de credencial (a consulta falha) de problema de dado (a consulta responde e o acerto cai). O [guia de solução de problemas](../runbooks/enrichment.md) diz o que fazer em cada caso.
 
 O guia [Como enriquecer um evento](./how-to-enrich.md) mostra o passo a passo completo pelo console, com a API REST como alternativa para automação e scripts.
 
@@ -91,7 +129,7 @@ O guia [Como enriquecer um evento](./how-to-enrich.md) mostra o passo a passo co
 
 O enriquecimento por lote (VirusTotal, AbuseIPDB, OTX, GreyNoise) precisa de um **cache dedicado** compartilhado entre os processos de coleta. Sem ele essas fontes não rodam — é uma decisão de projeto, não uma falha: o cache do restante do produto guarda o controle de duplicidade, cuja remoção silenciosa reapareceria como evento reentregue no SIEM.
 
-Esse endereço, junto dos orçamentos de consulta, da pausa automática de fonte com falha e dos limites de memória das tabelas, fica em **Administração → Configuração → Enriquecimento**, e só um administrador global edita. São parâmetros da instalação inteira: um cache, um orçamento, um limite para todas as organizações.
+Esse endereço, junto dos orçamentos de consulta, da pausa automática de fonte com falha e dos limites de memória das tabelas, fica em **Configurações → Enriquecimento**, e só um administrador global edita. São parâmetros da instalação inteira: um cache, um orçamento, um limite para todas as organizações.
 
 Duas coisas a saber sobre essa tela:
 
